@@ -1,0 +1,219 @@
+---
+// "How Davish sync works" (sync roadmap, stage 7): what is sent, how it is
+// encrypted and what the server sees, in plain words. It follows
+// docs/sync-spec.md in the app repo, which is a draft: sync is not
+// available yet, and the page says so first. Change it with the spec, never
+// ahead of it. English and Vietnamese; other languages lead to English.
+import type { Locale } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Footer from './Footer.astro'
+import Nav from './Nav.astro'
+
+interface Props {
+  locale: 'en' | 'vi'
+}
+const { locale } = Astro.props
+const spec = 'https://github.com/2hjaito/davish/blob/main/docs/sync-spec.md'
+const langs: Locale[] = ['en', 'vi']
+
+const en = {
+  title: 'How Davish sync works',
+  description:
+    'What Davish sync sends, how it is encrypted on your computer, and what the server can and cannot see.',
+  status:
+    'Not available yet. Sync is being built; this page describes its design, which may still change. Davish today keeps everything on your computer.',
+  sections: [
+    {
+      h: 'Optional, and off unless you turn it on',
+      p: [
+        'Davish works fully without an account. With no account, nothing leaves your computer.',
+        'If you turn sync on, Davish still reads and writes its own files first. Syncing runs in the background and never blocks the app.',
+      ],
+    },
+    {
+      h: 'What syncs, and what never does',
+      p: ['Syncs: your servers (name, host, port, user, how it logs in, the path to its key file but not the key, colour, tag, group, jump host, proxy command), the settings on an allowlist, and saved commands.'],
+      list: [
+        'Never synced: passwords, key passphrases and private keys. A server that logs in with a password asks for it again on each computer.',
+        'Never synced: the app lock, the sudo prompt and update settings.',
+        'Never synced: the host keys you trusted. A changed host key is always a red warning, whatever sync says.',
+        'A new field does not sync until it has been reviewed and added to the list.',
+      ],
+    },
+    {
+      h: 'Encrypted on your computer',
+      p: [
+        'Everything is encrypted on your computer before it is sent, with a key the server never has (XChaCha20-Poly1305). That key is protected by a sync passphrase that only you know. It is not your account password and is never sent.',
+        'When you turn sync on, Davish also shows a recovery key once. If you lose both the passphrase and the recovery key, nobody can recover your synced data, including us.',
+      ],
+    },
+    {
+      h: 'What the server sees',
+      list: [
+        'Your e-mail address, and whether it is verified.',
+        'Your devices: the name, system and Davish version you see on your account page, and when each was last seen.',
+        'For each record: an id, its size, a version number and when it changed. Not what kind of record it is, and not any of its contents.',
+        'How many records you have, roughly. The plan is to pad sizes to steps to hide some of it.',
+      ],
+      p: [
+        'The server cannot read your servers or settings, and cannot change them without your computers noticing. It could still withhold or delete what it stores, or refuse to answer.',
+      ],
+    },
+    {
+      h: 'Adding a computer',
+      p: [
+        'On a new computer, Davish shows a code; you confirm it on this website. That signs the computer in, but it cannot read anything until you also type your sync passphrase there. Every new device appears in the device list of your other computers, so an unexpected one stands out.',
+        'You can sign a device out from your account page. It keeps what it had already downloaded. Davish then offers to change the key from one of your computers, so that what changes afterwards is encrypted with a key the signed-out device does not get.',
+      ],
+    },
+    {
+      h: 'Nothing arrives that runs by itself',
+      p: [
+        'A saved command that comes from sync is shown and runs only when you press run. A proxy command asks for confirmation the first time, as it does after an import. Every record is checked again before it is saved, as if you had typed it.',
+      ],
+    },
+    {
+      h: 'Leaving',
+      p: [
+        'Export to an encrypted .davish file works with no account and with sync off. Deleting your account removes your devices, keys and records from the server at once; copies in the server’s backups age out within 35 days.',
+      ],
+    },
+  ],
+  more: 'The full design, including the threat model, is in the sync specification.',
+  specLink: 'Read the specification',
+}
+
+const vi: typeof en = {
+  title: 'Cách Davish sync hoạt động',
+  description:
+    'Davish sync gửi gì, mã hóa trên máy bạn ra sao, và máy chủ thấy được gì, không thấy được gì.',
+  status:
+    'Chưa có. Sync đang được xây dựng; trang này mô tả thiết kế, có thể còn thay đổi. Hiện tại Davish giữ mọi thứ trên máy của bạn.',
+  sections: [
+    {
+      h: 'Tùy chọn, và tắt trừ khi bạn bật',
+      p: [
+        'Davish chạy đầy đủ mà không cần tài khoản. Không có tài khoản thì không có gì rời khỏi máy của bạn.',
+        'Khi bật sync, Davish vẫn đọc và ghi file của chính nó trước. Việc sync chạy nền và không bao giờ chặn app.',
+      ],
+    },
+    {
+      h: 'Cái gì được sync, cái gì không bao giờ',
+      p: ['Được sync: danh sách server (tên, host, cổng, user, cách đăng nhập, đường dẫn tới file key nhưng không phải key, màu, nhãn, nhóm, jump host, proxy command), các cài đặt nằm trong danh sách cho phép, và lệnh hay dùng.'],
+      list: [
+        'Không bao giờ sync: mật khẩu, passphrase của key và private key. Server đăng nhập bằng mật khẩu sẽ hỏi lại mật khẩu trên mỗi máy.',
+        'Không bao giờ sync: khóa app, hộp hỏi sudo và cài đặt cập nhật.',
+        'Không bao giờ sync: các host key bạn đã tin. Host key đổi thì luôn hiện cảnh báo đỏ, bất kể sync nói gì.',
+        'Một trường mới chỉ được sync sau khi đã được xem xét và thêm vào danh sách.',
+      ],
+    },
+    {
+      h: 'Mã hóa ngay trên máy bạn',
+      p: [
+        'Mọi thứ được mã hóa trên máy bạn trước khi gửi đi, bằng một khóa mà máy chủ không bao giờ có (XChaCha20-Poly1305). Khóa đó được bảo vệ bằng passphrase sync chỉ bạn biết. Nó không phải mật khẩu tài khoản và không bao giờ được gửi đi.',
+        'Khi bật sync, Davish cũng hiện một khóa khôi phục, chỉ một lần. Nếu mất cả passphrase lẫn khóa khôi phục thì không ai lấy lại được dữ liệu đã sync, kể cả chúng tôi.',
+      ],
+    },
+    {
+      h: 'Máy chủ thấy được gì',
+      list: [
+        'Địa chỉ e-mail của bạn, và đã xác thực hay chưa.',
+        'Thiết bị của bạn: tên, hệ điều hành và phiên bản Davish như trên trang tài khoản, và lần cuối mỗi máy kết nối.',
+        'Với mỗi bản ghi: một id, kích thước, số phiên bản và lúc thay đổi. Không biết đó là loại bản ghi gì, và không thấy nội dung.',
+        'Số bản ghi của bạn, ở mức ước chừng. Dự kiến độn kích thước lên theo bậc để che bớt.',
+      ],
+      p: [
+        'Máy chủ không đọc được server hay cài đặt của bạn, và không sửa được chúng mà máy bạn không phát hiện. Nó vẫn có thể giữ lại hoặc xóa những gì nó lưu, hoặc không trả lời.',
+      ],
+    },
+    {
+      h: 'Thêm một máy',
+      p: [
+        'Trên máy mới, Davish hiện một mã; bạn xác nhận mã đó trên trang web này. Việc đó đăng nhập máy mới, nhưng máy chưa đọc được gì cho tới khi bạn nhập passphrase sync trên máy đó. Mọi thiết bị mới đều hiện trong danh sách thiết bị trên các máy khác của bạn, nên máy lạ sẽ dễ thấy.',
+        'Bạn có thể đăng xuất một thiết bị ở trang tài khoản. Nó vẫn giữ những gì đã tải về. Sau đó Davish đề nghị đổi khóa từ một máy của bạn, để những thay đổi về sau được mã hóa bằng khóa mà thiết bị đã đăng xuất không nhận được.',
+      ],
+    },
+    {
+      h: 'Không có gì tự chạy khi về máy',
+      p: [
+        'Lệnh hay dùng đến từ sync chỉ được hiện ra và chạy khi bạn bấm chạy. Proxy command hỏi xác nhận ở lần đầu, giống như sau khi import. Mọi bản ghi được kiểm tra lại trước khi lưu, như thể bạn tự gõ.',
+      ],
+    },
+    {
+      h: 'Rời đi',
+      p: [
+        'Xuất ra file .davish mã hóa chạy được khi không có tài khoản và khi tắt sync. Xóa tài khoản sẽ xóa ngay thiết bị, khóa và bản ghi của bạn khỏi máy chủ; bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày.',
+      ],
+    },
+  ],
+  more: 'Thiết kế đầy đủ, gồm cả mô hình mối đe dọa, nằm trong đặc tả sync (tiếng Anh).',
+  specLink: 'Đọc đặc tả',
+}
+
+const c = locale === 'vi' ? vi : en
+---
+
+<Base locale={locale} suffix="sync/" title={`${c.title} · Davish`} description={c.description} langs={langs}>
+  <div class="frame">
+    <Nav locale={locale} suffix="sync/" langs={langs} fallback="/sync/" />
+    <main class="changelog sync">
+      <h1>{c.title}</h1>
+      <p class="status">{c.status}</p>
+      {
+        c.sections.map((s) => (
+          <section>
+            <h2>{s.h}</h2>
+            {s.p?.slice(0, s.list ? 1 : undefined).map((p) => <p>{p}</p>)}
+            {s.list && (
+              <ul>
+                {s.list.map((li) => (
+                  <li>{li}</li>
+                ))}
+              </ul>
+            )}
+            {s.list && s.p?.slice(1).map((p) => <p>{p}</p>)}
+          </section>
+        ))
+      }
+      <p class="muted more">
+        {c.more} <a href={spec}>{c.specLink}</a>
+      </p>
+    </main>
+    <Footer locale={locale} />
+  </div>
+  <script is:inline>
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
+      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+    )
+  </script>
+</Base>
+
+<style>
+  .status {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border: 1px solid #e5a000;
+    border-radius: 10px;
+  }
+  section h2 {
+    margin: 40px 0 10px;
+    font-size: 22px;
+  }
+  section p,
+  section li {
+    color: var(--fg-muted);
+    line-height: 1.65;
+  }
+  section p + p {
+    margin-top: 10px;
+  }
+  section ul {
+    margin: 10px 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 6px;
+  }
+  .more {
+    margin-top: 40px;
+  }
+</style>

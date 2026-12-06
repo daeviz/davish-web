@@ -1,0 +1,61 @@
+name: site
+
+# Builds davish.app and publishes it on GitHub Pages. The build checks out
+# the parts of the app repo it shows (scripts/app.mjs) and the blog posts
+# (scripts/blog.mjs), so it also runs:
+# - when the app repo asks, after a release or a change to its changelogs
+#   or screenshots (repository_dispatch "app-changed", sent with a token
+#   that has "Contents: Read and write" on this repo only), so the download
+#   buttons point at the new files;
+# - once a day, in case such a request was missed;
+# - by hand.
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [app-changed]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Build
+        env:
+          # Read the latest release without the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

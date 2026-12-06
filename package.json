@@ -1,0 +1,22 @@
+{
+  "name": "davish-web",
+  "private": true,
+  "type": "module",
+  "description": "davish.app: the landing page, the docs, the changelog and the blog. Moved out of the app repo (2hjaito/davish, ADR 0025).",
+  "scripts": {
+    "predev": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource/be-vietnam-pro": "5.3.0",
+    "@tabler/icons": "3.50.0",
+    "astro": "7.4.12",
+    "sharp": "0.35.5"
+  }
+}

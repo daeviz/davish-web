@@ -26,6 +26,12 @@ npm run build    # into dist/
 
 To build against your own copy of the app instead of a fresh checkout, link it: `ln -s ../../dangth/davish .app` (any path works). `APP_REF=some-branch` checks out another branch of the app. For the blog, link the posts the same way: `ln -s ../blog-davish .blog`.
 
+## Account pages
+
+`/login/`, `/register/`, `/account/` and `/device/` (in every language) are the website's side of Davish's optional account: static HTML plus one script, `src/scripts/account.ts`, which calls [davish-api](https://github.com/daeviz/davish-api) from the browser. The session is an `httpOnly` cookie the API sets; changes carry the CSRF token from `/v1/me`. Nothing about anyone's servers is shown here.
+
+The API is `https://api.davish.app`, or `http://localhost:8080` under `npm run dev` (the API's default `WEB_URL` is this dev server); `PUBLIC_API_URL` overrides both. After the build, `scripts/csp.mjs` gives these pages a strict Content-Security-Policy that allows only this site's scripts and requests to the API.
+
 ## Deploy
 
 `.github/workflows/site.yml` builds and publishes on every push to `main`, once a day, by hand, and when the app repo sends a `repository_dispatch` of type `app-changed` (after a release, so the download buttons point at the new files).

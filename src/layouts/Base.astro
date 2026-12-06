@@ -19,8 +19,10 @@ interface Props {
   description?: string
   /** The languages this page exists in, for hreflang; all of them when left out. */
   langs?: Locale[]
+  /** Keep the page out of search results (the account pages). */
+  noindex?: boolean
 }
-const { locale, suffix = '', title, description, langs } = Astro.props
+const { locale, suffix = '', title, description, langs, noindex } = Astro.props
 const t = dicts[locale]
 const pageTitle = title ?? t.title
 const pageDescription = description ?? t.description
@@ -38,6 +40,7 @@ const image = new URL((ogOwn[locale] ?? og).src, site).href
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="color-scheme" content="dark light" />
+    {noindex && <meta name="robots" content="noindex" />}
     <script is:inline>
       // Before paint: JavaScript is on, and the theme the visitor chose
       // (shared with the docs) or the system's.

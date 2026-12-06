@@ -1,0 +1,345 @@
+---
+// The account pages: sign in, create an account, the account itself and
+// the page where the app's device code is confirmed (sync-roadmap, stage 7).
+// The HTML is static; src/scripts/account.ts talks to davish-api. Nothing
+// about the person's servers is ever shown here.
+import { dicts, locales, type Locale } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Footer from './Footer.astro'
+import Nav from './Nav.astro'
+
+type View = 'login' | 'register' | 'account' | 'device'
+
+interface Props {
+  locale: Locale
+  view: View
+}
+const { locale, view } = Astro.props
+const t = dicts[locale]
+const a = t.account
+const base = locales.find((l) => l.id === locale)!.path
+const page = (name: View) => `${base}${name}/`
+const titles = { login: a.login.title, register: a.register.title, account: a.home.title, device: a.device.title }
+---
+
+<Base locale={locale} suffix={`${view}/`} title={`${titles[view]} · Davish`} description={a.optional} noindex>
+  <div class="frame">
+    <Nav locale={locale} suffix={`${view}/`} />
+    <main class="account" data-account={view} data-base={base} data-strings={JSON.stringify(a)}>
+      <noscript><p class="note">JavaScript is needed for this page.</p></noscript>
+
+      {
+        view === 'login' && (
+          <>
+            <h1>{a.login.heading}</h1>
+            <p class="muted">{a.optional}</p>
+            <p class="loading" data-view="loading">{a.loading}</p>
+            <form data-view="form" hidden>
+              <label>
+                {a.email}
+                <input name="email" type="email" autocomplete="username" required maxlength="254" />
+              </label>
+              <label>
+                {a.password}
+                <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
+              </label>
+              <button class="btn primary" type="submit">{a.login.submit}</button>
+              <p class="muted switch">
+                {a.login.none} <a href={page('register')}>{a.login.register}</a>
+              </p>
+            </form>
+          </>
+        )
+      }
+
+      {
+        view === 'register' && (
+          <>
+            <h1>{a.register.heading}</h1>
+            <p class="muted">{a.optional}</p>
+            <p class="loading" data-view="loading">{a.loading}</p>
+            <form data-view="form" hidden>
+              <label>
+                {a.email}
+                <input name="email" type="email" autocomplete="username" required maxlength="254" />
+              </label>
+              <label>
+                {a.password}
+                <input
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  minlength="10"
+                  maxlength="256"
+                  aria-describedby="pw-hint"
+                />
+                <small id="pw-hint" class="muted">{a.register.hint}</small>
+              </label>
+              <button class="btn primary" type="submit">{a.register.submit}</button>
+              <p class="muted switch">
+                {a.register.have} <a href={page('login')}>{a.register.login}</a>
+              </p>
+            </form>
+          </>
+        )
+      }
+
+      {
+        view === 'account' && (
+          <>
+            <h1>{a.home.heading}</h1>
+            <p class="loading" data-view="loading">{a.loading}</p>
+            <section data-view="home" hidden>
+              <p class="who">
+                <span class="muted">{a.home.signedIn}</span> <strong data-email />{' '}
+                <span class="tag warn" data-unverified hidden>
+                  {a.home.unverified}
+                </span>
+              </p>
+              <h2>{a.home.devices}</h2>
+              <p class="muted">{a.home.devicesLead}</p>
+              <ul class="devices" data-devices />
+              <p class="muted" data-none hidden>
+                {a.home.none}
+              </p>
+              <p class="note left">{a.home.private}</p>
+              <button class="btn outline" type="button" data-logout>
+                {a.home.logout}
+              </button>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'device' && (
+          <>
+            <h1>{a.device.heading}</h1>
+            <p class="loading" data-view="loading">{a.loading}</p>
+            <form data-view="form" hidden>
+              <p class="muted">{a.device.lead}</p>
+              <label>
+                {a.device.code}
+                <input
+                  name="code"
+                  class="code"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  required
+                  maxlength="12"
+                  placeholder="XXXX-XXXX"
+                />
+              </label>
+              <button class="btn primary" type="submit">{a.device.next}</button>
+            </form>
+            <section data-view="confirm" hidden>
+              <p>{a.device.asking}</p>
+              <dl class="asking">
+                <dt>{a.device.code}</dt>
+                <dd class="code" data-code />
+                <dt>{a.device.name}</dt>
+                <dd data-name />
+                <dt>{a.device.os}</dt>
+                <dd data-os />
+                <dt>{a.device.version}</dt>
+                <dd data-version />
+              </dl>
+              <p class="muted" data-expires />
+              <p class="warn-box">{a.device.check}</p>
+              <div class="row">
+                <button class="btn primary" type="button" data-approve>
+                  {a.device.approve}
+                </button>
+                <button class="btn outline" type="button" data-deny>
+                  {a.device.deny}
+                </button>
+              </div>
+            </section>
+            <section data-view="done" hidden>
+              <p class="done" data-done />
+              <button class="btn outline" type="button" data-again>
+                {a.device.again}
+              </button>
+            </section>
+          </>
+        )
+      }
+
+      <p class="message" data-message role="alert" hidden></p>
+    </main>
+    <Footer locale={locale} />
+  </div>
+</Base>
+
+<script>
+  import '../scripts/account'
+</script>
+
+<style>
+  /* display: grid below must not show what the script hid. */
+  .account :global([hidden]) {
+    display: none !important;
+  }
+  .account {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 96px 24px 64px;
+  }
+  .account h1 {
+    margin-bottom: 12px;
+  }
+  .account h2 {
+    margin: 36px 0 6px;
+    font-size: 20px;
+  }
+  form,
+  section {
+    display: grid;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  input {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 400;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  small {
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .code {
+    font-family: var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .account :global(button) {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  [data-logout] {
+    justify-self: start;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .switch {
+    font-size: 15px;
+  }
+  .loading {
+    margin-top: 28px;
+    color: var(--fg-subtle);
+  }
+  .message {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    font-size: 15px;
+  }
+  .message[data-kind='error'] {
+    border-color: #e5484d;
+    color: #e5484d;
+  }
+  .message[data-kind='ok'] {
+    border-color: var(--ok);
+  }
+  .who {
+    margin-top: 8px;
+  }
+  .note.left {
+    text-align: left;
+    margin: 12px 0 0;
+  }
+  :global(.tag) {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--raise);
+    color: var(--fg-muted);
+  }
+  .tag.warn {
+    color: #e5a000;
+  }
+  .devices {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  .devices :global(.device) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .devices :global(.device p) {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  .devices :global(.device.gone) {
+    opacity: 0.55;
+  }
+  .devices :global(.btn.small) {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .asking {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .asking dt {
+    color: var(--fg-muted);
+  }
+  .asking dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .warn-box {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #e5a000;
+    font-size: 15px;
+  }
+  .row {
+    display: flex;
+    gap: 12px;
+  }
+  .done {
+    font-weight: 600;
+  }
+</style>

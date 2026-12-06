@@ -9,9 +9,11 @@ name: site
 #   buttons point at the new files;
 # - once a day, in case such a request was missed;
 # - by hand.
+# A pull request is built too, to check it, but not published.
 on:
   push:
     branches: [main]
+  pull_request:
   repository_dispatch:
     types: [app-changed]
   schedule:
@@ -21,8 +23,10 @@ on:
 permissions:
   contents: read
 
+# One publish at a time; a pull request's build only replaces its own
+# older one.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -42,11 +46,13 @@ jobs:
         run: |
           npm ci
           npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

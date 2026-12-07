@@ -388,12 +388,21 @@ function wireLogout() {
   })
 }
 
-/** The account page shows one section at a time, named in the address (#security). */
-function panels() {
-  const names = ['overview', 'security', 'delete']
+/**
+ * The account page shows one section at a time, named in the address
+ * (#security). Moving between them changes only the right side: the page is
+ * not loaded again. A section may load what it shows the first time it opens.
+ */
+function panels(onOpen: Record<string, () => void> = {}) {
+  const names = ['overview', 'devices', 'security', 'delete']
+  const opened = new Set<string>()
   const pick = () => {
     const want = location.hash.slice(1)
     const name = names.includes(want) ? want : 'overview'
+    if (!opened.has(name)) {
+      opened.add(name)
+      onOpen[name]?.()
+    }
     root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name))
     root.querySelectorAll<HTMLAnchorElement>('[data-tab]').forEach((a) => {
       if (a.dataset.tab === name) a.setAttribute('aria-current', 'page')
@@ -405,6 +414,8 @@ function panels() {
 }
 
 async function accountPage() {
+  // The devices' own address from before is now a section of this page.
+  if (root.dataset.account === 'account/devices') history.replaceState(null, '', `${page('account')}#devices`)
   const user = await me()
   if (!user) return location.replace(signInFor())
   wireLogout()
@@ -478,7 +489,7 @@ async function accountPage() {
   }
   await render()
   show('home')
-  panels()
+  panels({ devices: () => void devicesSection().catch((e: unknown) => say(explain(e))) })
 
   // A picture of one's own: the file goes from this page straight to
   // Cloudinary, with fields the API signed for this account's one place;
@@ -652,10 +663,8 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
   return li
 }
 
-async function devicesPage() {
-  if (!(await me())) return location.replace(signInFor())
-  wireLogout()
-  await fillSide(await call<Account>('GET', '/v1/account'))
+/** The devices section: loaded when it is first opened. */
+async function devicesSection() {
   const load = async () => {
     const { devices } = await call<{ devices: Device[] }>('GET', '/v1/devices')
     const active = devices.filter((d) => !d.revoked_at)
@@ -679,7 +688,6 @@ async function devicesPage() {
     }
   }
   await load()
-  show('home')
 }
 
 async function devicePage() {
@@ -739,7 +747,7 @@ const pages: Record<string, () => Promise<unknown>> = {
   'link-account': linkPage,
   'delete-account': deleteLinkPage,
   account: accountPage,
-  'account/devices': devicesPage,
+  'account/devices': accountPage,
   device: devicePage,
 }
 

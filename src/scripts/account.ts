@@ -19,6 +19,7 @@ interface User {
 }
 
 interface Account {
+  id: string
   email: string
   email_verified: boolean
   devices: number
@@ -359,6 +360,58 @@ async function deleteLinkPage() {
   })
 }
 
+const SVG = 'http://www.w3.org/2000/svg'
+
+/**
+ * The default picture, in the manner of GitHub's: a 5 by 5 pattern, mirrored
+ * left to right, in one colour, all drawn from the SHA-256 of the account's
+ * id, so it is the same on every visit and different for each account. It
+ * says nothing about the person (not even a letter of the address).
+ */
+async function drawIdenticon(box: HTMLElement, seed: string) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
+  const hue = ((h[0]! << 8) | h[1]!) % 360
+  const svg = document.createElementNS(SVG, 'svg')
+  svg.setAttribute('viewBox', '-0.75 -0.75 6.5 6.5')
+  svg.setAttribute('shape-rendering', 'crispEdges')
+  const bg = document.createElementNS(SVG, 'rect')
+  bg.setAttribute('x', '-1')
+  bg.setAttribute('y', '-1')
+  bg.setAttribute('width', '8')
+  bg.setAttribute('height', '8')
+  bg.setAttribute('fill', `hsl(${hue} 45% 92%)`)
+  svg.append(bg)
+  let on = 0
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 3; x++) {
+      // One bit per cell of the left half and the middle column.
+      const bit = y * 3 + x
+      if (!((h[2 + (bit >> 3)]! >> (bit & 7)) & 1)) continue
+      on++
+      for (const cx of x === 2 ? [2] : [x, 4 - x]) {
+        const r = document.createElementNS(SVG, 'rect')
+        r.setAttribute('x', String(cx))
+        r.setAttribute('y', String(y))
+        r.setAttribute('width', '1')
+        r.setAttribute('height', '1')
+        r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
+        svg.append(r)
+      }
+    }
+  }
+  // An empty pattern would look like a missing picture: fill the middle.
+  if (on === 0) {
+    const r = document.createElementNS(SVG, 'rect')
+    r.setAttribute('x', '1')
+    r.setAttribute('y', '1')
+    r.setAttribute('width', '3')
+    r.setAttribute('height', '3')
+    r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
+    svg.append(r)
+  }
+  box.replaceChildren(svg)
+}
+
 async function accountPage() {
   const user = await me()
   if (!user) return location.replace(signInFor())
@@ -374,12 +427,12 @@ async function accountPage() {
   const render = async () => {
     account = await call<Account>('GET', '/v1/account')
     const connected = account.providers ?? []
-    el('[data-initial]').textContent = account.email.slice(0, 1).toUpperCase()
+    await drawIdenticon(el('[data-identicon]'), account.id)
     const img = el<HTMLImageElement>('[data-avatar]')
     if (account.avatar_url) img.src = account.avatar_url
     else img.removeAttribute('src')
     img.hidden = !account.avatar_url
-    el('[data-initial]').hidden = Boolean(account.avatar_url)
+    el('[data-identicon]').hidden = Boolean(account.avatar_url)
     el('[data-photo-actions]').hidden = !account.avatar_upload && !account.avatar_uploaded
     el('[data-photo-pick]').hidden = !account.avatar_upload
     el('[data-photo-pick-text]').hidden = !account.avatar_upload

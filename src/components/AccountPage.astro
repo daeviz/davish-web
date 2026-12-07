@@ -397,7 +397,7 @@ const wide = view === 'account' || view === 'account/devices'
             <div class="stack" data-view="home" hidden>
               <header class="me">
                 <div class="avatar-box">
-                  <span class="avatar" data-initial aria-hidden="true" />
+                  <span class="avatar identicon" data-identicon aria-hidden="true" />
                   <img class="avatar" data-avatar alt="" width="64" height="64" referrerpolicy="no-referrer" hidden />
                   <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
                     <Icon name="camera" size={15} />
@@ -990,6 +990,16 @@ const wide = view === 'account' || view === 'account/devices'
     color: #fff;
     font: 700 24px var(--display);
     flex-shrink: 0;
+  }
+  /* The default picture: a pattern drawn from the account's id. */
+  .identicon {
+    overflow: hidden;
+    background: var(--raise);
+  }
+  .identicon :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
   .avatar-edit {
     position: absolute;

@@ -396,7 +396,13 @@ const wide = view === 'account' || view === 'account/devices'
             </p>
             <div class="stack" data-view="home" hidden>
               <header class="me">
-                <span class="avatar" data-initial aria-hidden="true" />
+                <div class="avatar-box">
+                  <span class="avatar identicon" data-identicon aria-hidden="true" />
+                  <img class="avatar" data-avatar alt="" width="64" height="64" referrerpolicy="no-referrer" hidden />
+                  <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
+                    <Icon name="camera" size={15} />
+                  </button>
+                </div>
                 <div class="me-text">
                   <h1>{a.home.heading}</h1>
                   <p>
@@ -405,6 +411,14 @@ const wide = view === 'account' || view === 'account/devices'
                       {a.home.unverified}
                     </span>
                   </p>
+                  <p class="photo-actions" data-photo-actions hidden>
+                    <button class="link-btn" type="button" data-photo-pick-text />
+                    <button class="link-btn muted-link" type="button" data-photo-remove hidden>
+                      {a.photo.remove}
+                    </button>
+                  </p>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
+                  <p class="message" data-message role="alert" hidden />
                 </div>
                 <button class="btn outline small" type="button" data-logout>
                   <Icon name="logout" size={16} />
@@ -961,16 +975,59 @@ const wide = view === 'account' || view === 'account/devices'
     gap: 16px;
     margin-bottom: 6px;
   }
+  .avatar-box {
+    position: relative;
+    flex-shrink: 0;
+  }
   .avatar {
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
+    object-fit: cover;
     background: linear-gradient(135deg, var(--accent), #8b5cf6);
     color: #fff;
     font: 700 24px var(--display);
     flex-shrink: 0;
+  }
+  /* The default picture: a pattern drawn from the account's id. */
+  .identicon {
+    overflow: hidden;
+    background: var(--raise);
+  }
+  .identicon :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .avatar-edit {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    background: var(--raise);
+    color: var(--fg);
+  }
+  .avatar-edit:hover {
+    background: var(--line-strong);
+  }
+  .photo-actions {
+    display: flex;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .muted-link {
+    color: var(--fg-muted);
+  }
+  .me-text .message {
+    margin-top: 8px;
   }
   .me-text {
     flex: 1;

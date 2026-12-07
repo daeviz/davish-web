@@ -19,6 +19,7 @@ interface User {
 }
 
 interface Account {
+  id: string
   email: string
   email_verified: boolean
   devices: number
@@ -26,6 +27,9 @@ interface Account {
   sync_enabled: boolean
   has_password: boolean
   providers: string[] | null
+  avatar_url: string
+  avatar_uploaded: boolean
+  avatar_upload: boolean
 }
 
 interface Device {
@@ -356,6 +360,58 @@ async function deleteLinkPage() {
   })
 }
 
+const SVG = 'http://www.w3.org/2000/svg'
+
+/**
+ * The default picture, in the manner of GitHub's: a 5 by 5 pattern, mirrored
+ * left to right, in one colour, all drawn from the SHA-256 of the account's
+ * id, so it is the same on every visit and different for each account. It
+ * says nothing about the person (not even a letter of the address).
+ */
+async function drawIdenticon(box: HTMLElement, seed: string) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
+  const hue = ((h[0]! << 8) | h[1]!) % 360
+  const svg = document.createElementNS(SVG, 'svg')
+  svg.setAttribute('viewBox', '-0.75 -0.75 6.5 6.5')
+  svg.setAttribute('shape-rendering', 'crispEdges')
+  const bg = document.createElementNS(SVG, 'rect')
+  bg.setAttribute('x', '-1')
+  bg.setAttribute('y', '-1')
+  bg.setAttribute('width', '8')
+  bg.setAttribute('height', '8')
+  bg.setAttribute('fill', `hsl(${hue} 45% 92%)`)
+  svg.append(bg)
+  let on = 0
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 3; x++) {
+      // One bit per cell of the left half and the middle column.
+      const bit = y * 3 + x
+      if (!((h[2 + (bit >> 3)]! >> (bit & 7)) & 1)) continue
+      on++
+      for (const cx of x === 2 ? [2] : [x, 4 - x]) {
+        const r = document.createElementNS(SVG, 'rect')
+        r.setAttribute('x', String(cx))
+        r.setAttribute('y', String(y))
+        r.setAttribute('width', '1')
+        r.setAttribute('height', '1')
+        r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
+        svg.append(r)
+      }
+    }
+  }
+  // An empty pattern would look like a missing picture: fill the middle.
+  if (on === 0) {
+    const r = document.createElementNS(SVG, 'rect')
+    r.setAttribute('x', '1')
+    r.setAttribute('y', '1')
+    r.setAttribute('width', '3')
+    r.setAttribute('height', '3')
+    r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
+    svg.append(r)
+  }
+  box.replaceChildren(svg)
+}
+
 async function accountPage() {
   const user = await me()
   if (!user) return location.replace(signInFor())
@@ -371,7 +427,17 @@ async function accountPage() {
   const render = async () => {
     account = await call<Account>('GET', '/v1/account')
     const connected = account.providers ?? []
-    el('[data-initial]').textContent = account.email.slice(0, 1).toUpperCase()
+    await drawIdenticon(el('[data-identicon]'), account.id)
+    const img = el<HTMLImageElement>('[data-avatar]')
+    if (account.avatar_url) img.src = account.avatar_url
+    else img.removeAttribute('src')
+    img.hidden = !account.avatar_url
+    el('[data-identicon]').hidden = Boolean(account.avatar_url)
+    el('[data-photo-actions]').hidden = !account.avatar_upload && !account.avatar_uploaded
+    el('[data-photo-pick]').hidden = !account.avatar_upload
+    el('[data-photo-pick-text]').hidden = !account.avatar_upload
+    el('[data-photo-pick-text]').textContent = account.avatar_uploaded ? t.photo.change : t.photo.upload
+    el('[data-photo-remove]').hidden = !account.avatar_uploaded
     el('[data-email]').textContent = account.email
     el('[data-unverified]').hidden = account.email_verified
     el('[data-verify-box]').hidden = account.email_verified
@@ -405,6 +471,56 @@ async function accountPage() {
   }
   await render()
   show('home')
+
+  // A picture of one's own: the file goes from this page straight to
+  // Cloudinary, with fields the API signed for this account's one place;
+  // the API then checks Cloudinary's signature on the answer before showing
+  // it (davish-api docs/WEB.md, "Profile picture").
+  const file = el<HTMLInputElement>('[data-photo-file]')
+  const photoBox = el('[data-photo-actions]')
+  root.querySelectorAll('[data-photo-pick], [data-photo-pick-text]').forEach((b) =>
+    b.addEventListener('click', () => file.click()),
+  )
+  file.addEventListener('change', () => {
+    const picked = file.files?.[0]
+    file.value = ''
+    if (!picked) return
+    say('', 'error', photoBox)
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) return say(t.photo.badType, 'error', photoBox)
+    if (picked.size > 5 * 1024 * 1024) return say(t.photo.tooBig, 'error', photoBox)
+    void busy(el('.me'), async () => {
+      try {
+        const sign = await call<{ url: string; fields: Record<string, string> }>('POST', '/v1/account/avatar/upload')
+        const form = new FormData()
+        for (const [k, v] of Object.entries(sign.fields)) form.append(k, v)
+        form.append('file', picked)
+        let answer: { version?: number; signature?: string }
+        try {
+          const res = await fetch(sign.url, { method: 'POST', body: form })
+          answer = (await res.json()) as typeof answer
+          if (!res.ok) throw new Error('upload')
+        } catch {
+          return say(t.photo.failed, 'error', photoBox)
+        }
+        await call('PUT', '/v1/account/avatar', { version: answer.version, signature: answer.signature })
+        await render()
+      } catch (e) {
+        say(explain(e, { invalid_request: t.photo.failed, not_found: t.photo.failed }), 'error', photoBox)
+      }
+    })
+  })
+  el('[data-photo-remove]').addEventListener('click', () => {
+    if (!confirm(t.photo.confirmRemove)) return
+    void busy(el('.me'), async () => {
+      say('', 'error', photoBox)
+      try {
+        await call('DELETE', '/v1/account/avatar')
+        await render()
+      } catch (e) {
+        say(explain(e), 'error', photoBox)
+      }
+    })
+  })
 
   const resend = el<HTMLButtonElement>('[data-resend]')
   resend.addEventListener('click', () =>

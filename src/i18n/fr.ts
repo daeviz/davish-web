@@ -318,6 +318,15 @@ export const fr: Dict = {
       logout: "Se déconnecter",
       private: "Vos serveurs et réglages ne sont jamais affichés sur ce site.",
     },
+    photo: {
+      upload: "Ajouter une photo",
+      change: "Changer la photo",
+      remove: "Retirer la photo",
+      confirmRemove: "Retirer votre photo ?",
+      badType: "Choisissez une image PNG, JPEG ou WebP.",
+      tooBig: "Choisissez une image de moins de 5 Mo.",
+      failed: "La photo n’a pas pu être envoyée. Réessayez.",
+    },
     remove: {
       open: "Supprimer le compte…",
       heading: "Supprimer votre compte",

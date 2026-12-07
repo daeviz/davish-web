@@ -335,13 +335,27 @@ p {
   color: var(--accent);
 }
 
-@media (max-width: 960px) {
+/* The smallest phones: the logo alone. */
+@media (max-width: 380px) {
+  .brand span {
+    display: none;
+  }
+}
+
+/* The account link keeps only its icon before the nav runs out of room. */
+@media (max-width: 1200px) {
+  .nav-btn.account span {
+    display: none;
+  }
+}
+
+@media (max-width: 1060px) {
   .links {
     display: none;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .nav {
     gap: 12px;
     padding: 0 16px;
@@ -349,7 +363,7 @@ p {
   .nav .actions {
     gap: 2px;
   }
-  .nav-btn.discord,
+  .nav-btn.nav-discord,
   .nav-btn .mono,
   .lang .nav-btn span,
   .nav-btn.account span,

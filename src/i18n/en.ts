@@ -292,6 +292,15 @@ export const en = {
       logout: "Sign out",
       private: "Your servers and settings are never shown on this website.",
     },
+    photo: {
+      upload: "Upload a photo",
+      change: "Change photo",
+      remove: "Remove photo",
+      confirmRemove: "Remove your photo?",
+      badType: "Choose a PNG, JPEG or WebP image.",
+      tooBig: "Choose an image under 5 MB.",
+      failed: "The photo could not be uploaded. Try again.",
+    },
     remove: {
       open: "Delete account…",
       heading: 'Delete your account',

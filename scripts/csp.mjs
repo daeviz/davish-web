@@ -7,7 +7,7 @@
 // Scripts and styles may come from this site only; the few inline ones the
 // build writes (the theme switch before paint) are allowed by their hash, so
 // any other inline script, injected or not, is refused. Requests may go to
-// the API only.
+// the API, and to Cloudinary to upload a profile picture.
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -41,9 +41,11 @@ for (const lang of langs) {
       "default-src 'none'",
       `script-src 'self' ${inline(html, 'script').join(' ')}`,
       `style-src 'self' ${inline(html, 'style').join(' ')}`,
-      "img-src 'self' data:",
+      // Profile pictures: uploaded ones at Cloudinary, or GitHub's or Google's.
+      "img-src 'self' data: https://res.cloudinary.com https://avatars.githubusercontent.com https://*.googleusercontent.com",
       "font-src 'self'",
-      `connect-src ${api}`,
+      // The API, and Cloudinary for the one upload of a picture.
+      `connect-src ${api} https://api.cloudinary.com`,
       "base-uri 'none'",
       "form-action 'none'",
       "object-src 'none'",

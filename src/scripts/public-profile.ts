@@ -61,7 +61,7 @@ function linkItem(l: Link): HTMLLIElement | null {
 
 async function start() {
   const name = decodeURIComponent(location.search.slice(1)).toLowerCase()
-  if (!/^[a-z0-9-]{3,30}$/.test(name)) {
+  if (name.length > 20 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
     el('[data-missing]').textContent = fill(t.missing, { u: name.slice(0, 30) })
     return show('missing')
   }

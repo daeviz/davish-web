@@ -379,6 +379,7 @@ export const ko: Dict = {
     license: "Davish는 GPL-3.0 라이선스의 자유 소프트웨어예요.",
     changelog: "변경 기록",
     blog: "블로그",
+    privacy: "개인정보 처리방침",
     issues: "문제 신고",
     language: "언어",
   },

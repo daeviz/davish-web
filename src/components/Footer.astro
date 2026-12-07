@@ -1,5 +1,5 @@
 ---
-// The page's foot, shared by the landing page and the changelog.
+// The page's foot, shared by every page but the docs.
 import { blogFor } from '../lib/blog'
 import { dicts, locales, type Locale } from '../i18n'
 import { links } from '../lib/release'
@@ -13,6 +13,8 @@ const here = locales.find((l) => l.id === locale)!
 const docs = locale === 'en' ? '/docs/' : `/${locale}/docs/`
 const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
 const blog = blogFor(locale)
+// The privacy policy is in English and Vietnamese; other languages read the English one.
+const privacy = locale === 'vi' ? '/vi/privacy/' : '/privacy/'
 ---
 
 <footer class="foot">
@@ -25,5 +27,6 @@ const blog = blogFor(locale)
     <a href={changelog}>{t.footer.changelog}</a>
     <a href={blog}>{t.footer.blog}</a>
     <a href={links.issues}>{t.footer.issues}</a>
+    <a href={privacy}>{t.footer.privacy}</a>
   </nav>
 </footer>

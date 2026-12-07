@@ -358,6 +358,7 @@ export const zh: Dict = {
     license: 'Davish 是基于 GPL-3.0 的自由软件。',
     changelog: '更新日志',
     blog: '博客',
+    privacy: '隐私',
     issues: '报告问题',
     language: '语言',
   },

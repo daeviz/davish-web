@@ -1,0 +1,248 @@
+---
+// The privacy policy (sync roadmap, stage 7). It says only what the app, this
+// website and davish-api do, as their code and docs/sync-spec.md describe:
+// change it with them, never ahead of them. English and Vietnamese; other
+// languages lead to English.
+import type { Locale } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Footer from './Footer.astro'
+import Nav from './Nav.astro'
+
+/** Who runs the account service, where to write, and where it runs. */
+const owner = {
+  operator: { en: 'Tran Huu Dang (Vietnam)', vi: 'Tran Huu Dang (Việt Nam)' },
+  contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)' },
+  host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam' },
+}
+const updated = '2026-12-07'
+
+interface Props {
+  locale: 'en' | 'vi'
+}
+const { locale } = Astro.props
+const langs: Locale[] = ['en', 'vi']
+
+const en = {
+  title: 'Privacy',
+  description: 'What the Davish app, davish.app and the optional Davish account keep about you, and for how long.',
+  updated: `Last changed ${updated}.`,
+  sections: [
+    {
+      h: 'In short',
+      list: [
+        'The Davish app needs no account and sends nothing about you to us.',
+        'The account is optional. If you make one, the server keeps your e-mail address, your devices and your synced data, which is encrypted on your computer with a key the server never has.',
+        'No ads, no analytics, no tracking, no selling of data.',
+      ],
+    },
+    {
+      h: 'Who runs it',
+      p: [
+        `The Davish account service is run by ${owner.operator.en}. Write to ${owner.contact.en} about anything on this page.`,
+      ],
+    },
+    {
+      h: 'The app',
+      p: [
+        'Davish connects to the servers you add, over SSH, from your computer. Everything it keeps (servers, settings, saved commands, logs) stays on your computer.',
+        'Besides SSH, its only Internet connection is the update check: it asks GitHub Releases for the newest version when it opens and every 6 hours, and downloads an update from GitHub when you install one. Nothing about you is sent. You can turn the check off in Settings → Updates. GitHub’s own privacy statement applies to those requests.',
+      ],
+    },
+    {
+      h: 'This website',
+      p: [
+        'davish.app is a static site served by GitHub Pages, so GitHub sees your IP address and browser as for any site it serves. The site has no analytics and sets no cookies; the light or dark theme you pick is kept in your browser only.',
+        'The account pages talk to api.davish.app from your browser. Signing in there sets one cookie that keeps you signed in (below).',
+      ],
+    },
+    {
+      h: 'The account, if you make one',
+      p: ['The server keeps:'],
+      list: [
+        'your e-mail address and whether it is confirmed;',
+        'a hash of your login password (Argon2id), never the password itself; or, if you sign in with GitHub or Google, that account’s id and e-mail address;',
+        'website sessions, each ending after 30 days unused and 90 days at most;',
+        'your devices: the name, system and Davish version each one reports, when it was connected, when it was last seen (no IP address) and whether it was signed out;',
+        'your synced data, encrypted on your computer before it is sent: for each record an id, its size, a version and when it changed, never what kind of record it is or anything in it; earlier versions are kept for a while so a change can be undone;',
+        'your encryption keys, themselves encrypted with your sync passphrase, which the server never receives;',
+        'your profile picture, if you upload one: it is kept at Cloudinary as a 256-pixel square (not the original file), under a random name; the server keeps only that name. If you sign in with GitHub or Google, the link to the picture they show is kept instead, and your browser loads it from them.',
+      ],
+      after: [
+        'Passwords and passphrases of your servers, your private keys and the host keys you trusted never leave your computer, with or without an account.',
+      ],
+    },
+    {
+      h: 'E-mail',
+      p: [
+        'We send messages only to confirm your address, reset your password, connect a sign-in, delete your account, and tell you about a new device or a security event (an old sign-in token used again, a password changed). No newsletters and no tracking in them. They are delivered by Resend, which receives your address and the message.',
+      ],
+    },
+    {
+      h: 'Signing in with GitHub or Google',
+      p: [
+        'Only if you choose to. We ask for your e-mail address and your profile (from which we keep only the link to your picture), read them once, and throw the provider’s token away right after. GitHub’s and Google’s own privacy terms apply on their side.',
+      ],
+    },
+    {
+      h: 'Where it runs, and logs',
+      p: [
+        `The API and its database run on ${owner.host.en}. Its logs record each request’s path, status and timing, never its contents, tokens, passwords or your full IP address. A shortened IP address is used for rate limits and kept 24 hours. Cloudinary (pictures) and Resend (e-mail) run outside Vietnam, so what they receive leaves it.`,
+      ],
+    },
+    {
+      h: 'How long, and leaving',
+      p: [
+        'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
+        'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file.',
+        `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact.en}.`,
+      ],
+    },
+    {
+      h: 'Changes',
+      p: [
+        'When this page changes, the date at the top changes, and a change in what we keep is also noted in the changelog.',
+      ],
+    },
+  ],
+}
+
+const vi: typeof en = {
+  title: 'Quyền riêng tư',
+  description: 'App Davish, davish.app và tài khoản Davish (tùy chọn) giữ gì về bạn, và giữ bao lâu.',
+  updated: `Thay đổi lần cuối ${updated}.`,
+  sections: [
+    {
+      h: 'Tóm tắt',
+      list: [
+        'App Davish không cần tài khoản và không gửi gì về bạn cho chúng tôi.',
+        'Tài khoản là tùy chọn. Nếu bạn tạo, máy chủ giữ địa chỉ e-mail, các thiết bị và dữ liệu đã sync của bạn, dữ liệu này được mã hóa ngay trên máy bạn bằng một khóa máy chủ không bao giờ có.',
+        'Không quảng cáo, không analytics, không theo dõi, không bán dữ liệu.',
+      ],
+    },
+    {
+      h: 'Ai vận hành',
+      p: [
+        `Dịch vụ tài khoản Davish do ${owner.operator.vi} vận hành. Mọi câu hỏi về trang này, gửi tới ${owner.contact.vi}.`,
+      ],
+    },
+    {
+      h: 'App',
+      p: [
+        'Davish kết nối tới các server bạn thêm, qua SSH, từ máy của bạn. Mọi thứ nó lưu (server, cài đặt, lệnh hay dùng, log) nằm trên máy của bạn.',
+        'Ngoài SSH, kết nối Internet duy nhất là kiểm tra cập nhật: app hỏi GitHub Releases phiên bản mới nhất khi mở và mỗi 6 giờ, và tải bản cập nhật từ GitHub khi bạn cài. Không gửi gì về bạn. Bạn tắt được việc kiểm tra trong Cài đặt → Cập nhật. Các yêu cầu đó tuân theo chính sách quyền riêng tư của GitHub.',
+      ],
+    },
+    {
+      h: 'Trang web này',
+      p: [
+        'davish.app là trang tĩnh do GitHub Pages phục vụ, nên GitHub thấy địa chỉ IP và trình duyệt của bạn như với mọi trang nó phục vụ. Trang không có analytics và không đặt cookie; giao diện sáng hay tối bạn chọn chỉ lưu trong trình duyệt của bạn.',
+        'Các trang tài khoản gọi tới api.davish.app từ trình duyệt của bạn. Đăng nhập ở đó đặt một cookie để giữ đăng nhập (xem bên dưới).',
+      ],
+    },
+    {
+      h: 'Tài khoản, nếu bạn tạo',
+      p: ['Máy chủ giữ:'],
+      list: [
+        'địa chỉ e-mail của bạn và đã xác thực hay chưa;',
+        'bản băm mật khẩu đăng nhập (Argon2id), không bao giờ là mật khẩu; hoặc, nếu bạn đăng nhập bằng GitHub hay Google, id và địa chỉ e-mail của tài khoản đó;',
+        'phiên đăng nhập web, mỗi phiên hết sau 30 ngày không dùng và tối đa 90 ngày;',
+        'thiết bị của bạn: tên, hệ điều hành và phiên bản Davish mỗi máy báo, lúc kết nối, lần cuối thấy (không lưu IP) và đã đăng xuất hay chưa;',
+        'dữ liệu đã sync, được mã hóa trên máy bạn trước khi gửi: với mỗi bản ghi là id, kích thước, số phiên bản và lúc thay đổi, không bao giờ biết đó là loại bản ghi gì hay nội dung bên trong; các phiên bản cũ được giữ một thời gian để có thể hoàn tác;',
+        'các khóa mã hóa, chính chúng được mã hóa bằng passphrase sync mà máy chủ không bao giờ nhận;',
+        'ảnh đại diện, nếu bạn tải lên: lưu ở Cloudinary dưới dạng ảnh vuông 256 pixel (không phải file gốc), với một tên ngẫu nhiên; máy chủ chỉ giữ tên đó. Nếu bạn đăng nhập bằng GitHub hoặc Google, máy chủ giữ link tới ảnh họ hiển thị, và trình duyệt của bạn tải ảnh từ họ.',
+      ],
+      after: [
+        'Mật khẩu và passphrase của server, private key và các host key bạn đã tin không bao giờ rời máy bạn, dù có tài khoản hay không.',
+      ],
+    },
+    {
+      h: 'E-mail',
+      p: [
+        'Chúng tôi chỉ gửi thư để xác thực địa chỉ, đặt lại mật khẩu, kết nối cách đăng nhập, xóa tài khoản, và báo khi có thiết bị mới hoặc sự kiện bảo mật (token đăng nhập cũ bị dùng lại, mật khẩu bị đổi). Không bản tin, không theo dõi trong thư. Thư được gửi qua Resend, bên này nhận địa chỉ của bạn và nội dung thư.',
+      ],
+    },
+    {
+      h: 'Đăng nhập bằng GitHub hoặc Google',
+      p: [
+        'Chỉ khi bạn chọn. Chúng tôi xin địa chỉ e-mail và hồ sơ (từ hồ sơ chỉ giữ link ảnh đại diện), đọc một lần, và bỏ token của bên cung cấp ngay sau đó. Phía GitHub và Google tuân theo điều khoản quyền riêng tư của họ.',
+      ],
+    },
+    {
+      h: 'Chạy ở đâu, và log',
+      p: [
+        `API và cơ sở dữ liệu chạy trên ${owner.host.vi}. Log ghi đường dẫn, mã trạng thái và thời gian của mỗi yêu cầu, không bao giờ ghi nội dung, token, mật khẩu hay địa chỉ IP đầy đủ. Một địa chỉ IP đã rút gọn được dùng để giới hạn số lần thử và giữ 24 giờ. Cloudinary (ảnh) và Resend (e-mail) chạy ngoài Việt Nam, nên những gì họ nhận được sẽ ra khỏi Việt Nam.`,
+      ],
+    },
+    {
+      h: 'Giữ bao lâu, và rời đi',
+      p: [
+        'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
+        'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa.',
+        `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact.vi}.`,
+      ],
+    },
+    {
+      h: 'Thay đổi',
+      p: [
+        'Khi trang này đổi, ngày ở đầu trang đổi theo, và thay đổi về những gì chúng tôi lưu cũng được ghi trong nhật ký thay đổi.',
+      ],
+    },
+  ],
+}
+
+const c = locale === 'vi' ? vi : en
+---
+
+<Base locale={locale} suffix="privacy/" title={`${c.title} · Davish`} description={c.description} langs={langs}>
+  <div class="frame">
+    <Nav locale={locale} suffix="privacy/" langs={langs} fallback="/privacy/" />
+    <main class="changelog privacy">
+      <h1>{c.title}</h1>
+      <p class="muted">{c.updated}</p>
+      {
+        c.sections.map((s) => (
+          <section>
+            <h2>{s.h}</h2>
+            {s.p?.map((p) => <p>{p}</p>)}
+            {s.list && (
+              <ul>
+                {s.list.map((li) => (
+                  <li>{li}</li>
+                ))}
+              </ul>
+            )}
+            {s.after?.map((p) => <p>{p}</p>)}
+          </section>
+        ))
+      }
+    </main>
+    <Footer locale={locale} />
+  </div>
+  <script is:inline>
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
+      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+    )
+  </script>
+</Base>
+
+<style>
+  section h2 {
+    margin: 40px 0 10px;
+    font-size: 22px;
+  }
+  section p,
+  section li {
+    color: var(--fg-muted);
+    line-height: 1.65;
+  }
+  section p + p,
+  section ul + p {
+    margin-top: 10px;
+  }
+  section ul {
+    margin: 10px 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 6px;
+  }
+</style>

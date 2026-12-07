@@ -359,6 +359,7 @@ export const vi: Dict = {
     license: 'Davish là phần mềm tự do theo giấy phép GPL-3.0.',
     changelog: 'Nhật ký thay đổi',
     blog: 'Blog',
+    privacy: 'Quyền riêng tư',
     issues: 'Báo lỗi',
     language: 'Ngôn ngữ',
   },

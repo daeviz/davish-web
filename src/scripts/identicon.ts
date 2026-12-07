@@ -6,6 +6,12 @@ const SVG = 'http://www.w3.org/2000/svg'
  * id, so it is the same on every visit and different for each account. It
  * says nothing about the person (not even a letter of the address).
  */
+/** The pattern's hue for a seed, 0 to 359: the cover on the account page uses it too. */
+export async function hueOf(seed: string): Promise<number> {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
+  return ((h[0]! << 8) | h[1]!) % 360
+}
+
 export async function drawIdenticon(box: HTMLElement, seed: string) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
   const hue = ((h[0]! << 8) | h[1]!) % 360

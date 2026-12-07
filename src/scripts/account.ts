@@ -9,7 +9,7 @@
 // shown: each error code has a translated text here. One-time tokens from
 // e-mail links leave the address bar as soon as they are read.
 import type { Dict } from '../i18n/en'
-import { drawIdenticon } from './identicon'
+import { drawIdenticon, hueOf } from './identicon'
 import { API, clearHint, saveHint } from './signed-in'
 
 type Strings = Dict['account']
@@ -385,10 +385,14 @@ async function fillSide(account: Account) {
   img.hidden = !account.avatar_url
   ident.hidden = Boolean(account.avatar_url)
   if (!account.avatar_url) await drawIdenticon(ident, account.id)
+  el('[data-title]').textContent = account.name || account.email
   el('[data-email]').textContent = account.email
-  el('[data-name]').textContent = account.name ?? ''
-  el('[data-name]').hidden = !account.name
+  el('[data-since-short]').textContent = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
+    new Date(account.created_at),
+  )
   el('[data-unverified]').hidden = account.email_verified
+  // The cover takes the default picture's colour, so each account has its own.
+  el('[data-cover]').style.setProperty('--hue', String(await hueOf(account.id)))
 }
 
 function wireLogout() {
@@ -407,16 +411,20 @@ function wireLogout() {
  * not loaded again. A section may load what it shows the first time it opens.
  */
 function panels(onOpen: Record<string, () => void> = {}) {
-  const names = ['overview', 'profile', 'devices', 'security', 'data', 'delete']
+  const names = ['overview', 'profile', 'devices', 'security', 'data']
   const opened = new Set<string>()
   const pick = () => {
-    const want = location.hash.slice(1)
+    let want = location.hash.slice(1)
+    // Deleting the account sits at the end of the security section.
+    const toDelete = want === 'delete'
+    if (toDelete) want = 'security'
     const name = names.includes(want) ? want : 'overview'
     if (!opened.has(name)) {
       opened.add(name)
       onOpen[name]?.()
     }
     root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name))
+    if (toDelete) requestAnimationFrame(() => el('#delete').scrollIntoView({ block: 'start' }))
     root.querySelectorAll<HTMLAnchorElement>('[data-tab]').forEach((a) => {
       if (a.dataset.tab === name) a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')
@@ -458,9 +466,6 @@ async function accountPage() {
     el('[data-sync]').textContent = account.sync_enabled ? t.home.syncOn : t.home.syncOff
     el('[data-devices-count]').textContent = String(account.devices)
     el('[data-records-count]').textContent = String(account.records)
-    el('[data-since]').textContent = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(
-      new Date(account.created_at),
-    )
 
     el('[data-password-state]').textContent = account.has_password ? t.home.passwordSet : t.home.passwordNone
     el('[data-password-open]').textContent = account.has_password ? t.home.change : t.home.set

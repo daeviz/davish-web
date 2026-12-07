@@ -264,6 +264,7 @@ export const vi: Dict = {
     },
     home: {
       title: "Tài khoản",
+      stats: "Số liệu",
       overview: "Tổng quan",
       security: "Đăng nhập và bảo mật",
       since: "Thành viên từ",

@@ -293,6 +293,10 @@ p {
 .acct.signed .nav-avatar {
   display: grid !important;
 }
+/* Signed in, the visitor has the app already: no Download button. */
+.actions:has(.acct.signed) .nav-btn.get {
+  display: none;
+}
 .acct.signed .nav-btn.account {
   padding: 0 5px;
 }

@@ -263,6 +263,7 @@ export const zh: Dict = {
     },
     home: {
       title: "你的账号",
+      stats: "概况",
       overview: "概览",
       security: "登录与安全",
       since: "注册于",

@@ -286,6 +286,7 @@ export const ko: Dict = {
     },
     home: {
       title: "내 계정",
+      stats: "한눈에 보기",
       overview: "개요",
       security: "로그인 및 보안",
       since: "가입일",

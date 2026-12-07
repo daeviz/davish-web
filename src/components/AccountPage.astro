@@ -400,7 +400,7 @@ const wide = view === 'account' || view === 'account/devices'
                   <div class="avatar-box">
                     <span class="avatar identicon" data-identicon aria-hidden="true" />
                     <img class="avatar" data-avatar alt="" width="88" height="88" referrerpolicy="no-referrer" hidden />
-                    {view === 'account' && (
+                    {wide && (
                       <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
                         <Icon name="camera" size={15} />
                       </button>
@@ -410,7 +410,7 @@ const wide = view === 'account' || view === 'account/devices'
                   <span class="chip warn" data-unverified hidden>
                     {a.home.unverified}
                   </span>
-                  {view === 'account' && (
+                  {wide && (
                     <>
                       <p class="photo-actions" data-photo-actions hidden>
                         <button class="link-btn" type="button" data-photo-pick-text />
@@ -428,7 +428,7 @@ const wide = view === 'account' || view === 'account/devices'
                     <Icon name="layout-dashboard" size={18} />
                     {a.home.overview}
                   </a>
-                  <a href={page('account/devices')} aria-current={view === 'account/devices' ? 'page' : undefined}>
+                  <a href={`${page('account')}#devices`} data-tab="devices">
                     <Icon name="device-laptop" size={18} />
                     {a.devices.title}
                   </a>
@@ -452,7 +452,7 @@ const wide = view === 'account' || view === 'account/devices'
               </aside>
 
               <div class="pane">
-                {view === 'account' && (
+                {wide && (
                   <>
                     <section class="panel" data-panel="overview">
                       <h1 class="pane-title">{a.home.overview}</h1>
@@ -473,7 +473,7 @@ const wide = view === 'account' || view === 'account/devices'
                           </span>
                           <span class="tile-text" data-sync />
                         </div>
-                        <a class="tile" href={page('account/devices')}>
+                        <a class="tile" href="#devices">
                           <strong data-devices-count />
                           <span>{a.home.devicesStat}</span>
                         </a>
@@ -615,8 +615,8 @@ const wide = view === 'account' || view === 'account/devices'
                   </>
                 )}
 
-                {view === 'account/devices' && (
-                  <section class="panel">
+                {wide && (
+                  <section class="panel" data-panel="devices" hidden>
                     <h1 class="pane-title">{a.devices.heading}</h1>
                     <p class="muted lead">{a.devices.lead}</p>
                     <p class="result warn" data-reuse hidden>
@@ -645,7 +645,7 @@ const wide = view === 'account' || view === 'account/devices'
                 )}
               </div>
             </div>
-            {view === 'account' && (
+            {wide && (
               <div class="card narrow" data-view="gone" hidden>
                 <p class="result ok">
                   <Icon name="circle-check" size={20} />
@@ -675,6 +675,11 @@ const wide = view === 'account' || view === 'account/devices'
     max-width: 440px;
     margin: 0 auto;
     padding: 72px 20px 72px;
+  }
+  /* Sections differ in height: keep the scrollbar's room, so switching one
+     never moves the column on the left. */
+  :global(html:has(.account.wide)) {
+    scrollbar-gutter: stable;
   }
   .account.wide {
     max-width: 1120px;

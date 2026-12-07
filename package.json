@@ -4,14 +4,15 @@
   "type": "module",
   "description": "davish.app: the landing page, the docs, the changelog and the blog. Moved out of the app repo (2hjaito/davish, ADR 0025).",
   "scripts": {
-    "predev": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs",
+    "predev": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs && node scripts/blog-svg.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs",
+    "prebuild": "node scripts/app.mjs && node scripts/changelog.mjs && node scripts/blog.mjs && node scripts/blog-svg.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "postbuild": "node scripts/csp.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.43.1",
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",

@@ -9,7 +9,7 @@
 // shown: each error code has a translated text here. One-time tokens from
 // e-mail links leave the address bar as soon as they are read.
 import type { Dict } from '../i18n/en'
-import { drawIdenticon, hueOf } from './identicon'
+import { drawIdenticon } from './identicon'
 import { API, clearHint, saveHint } from './signed-in'
 
 type Strings = Dict['account']
@@ -35,6 +35,8 @@ interface Account {
   has_password: boolean
   providers: string[] | null
   avatar_url: string
+  /** An uploaded cover picture, or "" for Davish's wallpaper. */
+  cover_url?: string
   avatar_uploaded: boolean
   avatar_upload: boolean
 }
@@ -391,8 +393,13 @@ async function fillSide(account: Account) {
     new Date(account.created_at),
   )
   el('[data-unverified]').hidden = account.email_verified
-  // The cover takes the default picture's colour, so each account has its own.
-  el('[data-cover]').style.setProperty('--hue', String(await hueOf(account.id)))
+  // A cover of one's own, or Davish's own wallpaper.
+  const cover = el<HTMLImageElement>('[data-cover-img]')
+  if (account.cover_url) cover.src = account.cover_url
+  else cover.removeAttribute('src')
+  cover.hidden = !account.cover_url
+  el('[data-cover-pick]').hidden = !account.avatar_upload
+  el('[data-cover-remove]').hidden = !account.cover_url
 }
 
 function wireLogout() {
@@ -521,51 +528,59 @@ async function accountPage() {
   // Cloudinary, with fields the API signed for this account's one place;
   // the API then checks Cloudinary's signature on the answer before showing
   // it (davish-api docs/WEB.md, "Profile picture").
-  const file = el<HTMLInputElement>('[data-photo-file]')
-  const photoBox = el('[data-photo-actions]')
-  root.querySelectorAll('[data-photo-pick], [data-photo-pick-text]').forEach((b) =>
-    b.addEventListener('click', () => file.click()),
-  )
-  file.addEventListener('change', () => {
-    const picked = file.files?.[0]
-    file.value = ''
-    if (!picked) return
-    say('', 'error', photoBox)
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) return say(t.photo.badType, 'error', photoBox)
-    if (picked.size > 5 * 1024 * 1024) return say(t.photo.tooBig, 'error', photoBox)
-    void busy(el('.who'), async () => {
-      try {
-        const sign = await call<{ url: string; fields: Record<string, string> }>('POST', '/v1/account/avatar/upload')
-        const form = new FormData()
-        for (const [k, v] of Object.entries(sign.fields)) form.append(k, v)
-        form.append('file', picked)
-        let answer: { version?: number; signature?: string }
+  // Pictures of one's own (the photo, and the cover): the file goes from
+  // this page straight to Cloudinary, with fields the API signed for this
+  // account's one place; the API then checks Cloudinary's signature on the
+  // answer before showing it (davish-api docs/WEB.md).
+  const pictures = (kind: 'avatar' | 'cover', input: HTMLInputElement, near: HTMLElement, pickers: string) => {
+    root.querySelectorAll(pickers).forEach((b) => b.addEventListener('click', () => input.click()))
+    input.addEventListener('change', () => {
+      const picked = input.files?.[0]
+      input.value = ''
+      if (!picked) return
+      say('', 'error', near)
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) return say(t.photo.badType, 'error', near)
+      if (picked.size > 5 * 1024 * 1024) return say(t.photo.tooBig, 'error', near)
+      void busy(el('.profile-head'), async () => {
         try {
-          const res = await fetch(sign.url, { method: 'POST', body: form })
-          answer = (await res.json()) as typeof answer
-          if (!res.ok) throw new Error('upload')
-        } catch {
-          return say(t.photo.failed, 'error', photoBox)
+          const sign = await call<{ url: string; fields: Record<string, string> }>('POST', `/v1/account/${kind}/upload`)
+          const form = new FormData()
+          for (const [k, v] of Object.entries(sign.fields)) form.append(k, v)
+          form.append('file', picked)
+          let answer: { version?: number; signature?: string }
+          try {
+            const res = await fetch(sign.url, { method: 'POST', body: form })
+            answer = (await res.json()) as typeof answer
+            if (!res.ok) throw new Error('upload')
+          } catch {
+            return say(t.photo.failed, 'error', near)
+          }
+          await call('PUT', `/v1/account/${kind}`, { version: answer.version, signature: answer.signature })
+          await render()
+        } catch (e) {
+          say(explain(e, { invalid_request: t.photo.failed, not_found: t.photo.failed }), 'error', near)
         }
-        await call('PUT', '/v1/account/avatar', { version: answer.version, signature: answer.signature })
-        await render()
-      } catch (e) {
-        say(explain(e, { invalid_request: t.photo.failed, not_found: t.photo.failed }), 'error', photoBox)
-      }
+      })
     })
-  })
-  el('[data-photo-remove]').addEventListener('click', () => {
-    if (!confirm(t.photo.confirmRemove)) return
-    void busy(el('.who'), async () => {
-      say('', 'error', photoBox)
-      try {
-        await call('DELETE', '/v1/account/avatar')
-        await render()
-      } catch (e) {
-        say(explain(e), 'error', photoBox)
-      }
+  }
+  const remove = (kind: 'avatar' | 'cover', button: string, question: string, near: HTMLElement) =>
+    el(button).addEventListener('click', () => {
+      if (!confirm(question)) return
+      void busy(el('.profile-head'), async () => {
+        say('', 'error', near)
+        try {
+          await call('DELETE', `/v1/account/${kind}`)
+          await render()
+        } catch (e) {
+          say(explain(e), 'error', near)
+        }
+      })
     })
-  })
+  const photoBox = el('[data-photo-actions]')
+  pictures('avatar', el<HTMLInputElement>('[data-photo-file]'), photoBox, '[data-photo-pick], [data-photo-pick-text]')
+  remove('avatar', '[data-photo-remove]', t.photo.confirmRemove, photoBox)
+  pictures('cover', el<HTMLInputElement>('[data-cover-file]'), photoBox, '[data-cover-pick]')
+  remove('cover', '[data-cover-remove]', t.cover.confirmRemove, photoBox)
 
   const resend = el<HTMLButtonElement>('[data-resend]')
   resend.addEventListener('click', () =>

@@ -329,6 +329,11 @@ export const vi: Dict = {
       appNote: "Server và cài đặt của bạn nằm trên máy bạn: Xuất trong app Davish ghi chúng ra file .davish đã mã hóa, không cần tài khoản.",
       failed: "Không tạo được file. Hãy thử lại.",
     },
+    cover: {
+      change: "Đổi ảnh bìa",
+      remove: "Xóa ảnh bìa",
+      confirmRemove: "Xóa ảnh bìa? Hình nền của Davish sẽ hiện lại.",
+    },
     photo: {
       upload: "Tải ảnh lên",
       change: "Đổi ảnh",

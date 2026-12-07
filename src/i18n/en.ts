@@ -330,6 +330,11 @@ export const en = {
       appNote: "Your servers and settings are on your computer: Export in the Davish app writes them to an encrypted .davish file, with no account needed.",
       failed: "The file could not be made. Try again.",
     },
+    cover: {
+      change: "Change cover",
+      remove: "Remove cover",
+      confirmRemove: "Remove your cover picture? Davish's wallpaper shows again.",
+    },
     photo: {
       upload: "Upload a photo",
       change: "Change photo",

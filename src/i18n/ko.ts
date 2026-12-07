@@ -14,6 +14,8 @@ export const ko: Dict = {
     changelog: "변경 기록",
     blog: "블로그",
     account: "계정",
+    devices: "기기",
+    signOut: "로그아웃",
   },
   hero: {
     title: "내 Linux 서버를 위한 데스크톱.",
@@ -282,6 +284,10 @@ export const ko: Dict = {
     },
     home: {
       title: "내 계정",
+      overview: "개요",
+      security: "로그인 및 보안",
+      since: "가입일",
+      sections: "계정 메뉴",
       heading: "내 계정",
       unverified: "미확인",
       unverifiedLead: "이메일 주소가 아직 확인되지 않았습니다. 보내 드린 링크를 열어 두면 필요할 때 비밀번호를 재설정할 수 있습니다.",

@@ -389,242 +389,271 @@ const wide = view === 'account' || view === 'account/devices'
       {(view === 'sign-in' || view === 'register') && <p class="aside-note">{a.optional}</p>}
 
       {
-        view === 'account' && (
+        wide && (
           <>
             <p class="loading" data-view="loading">
               {a.loading}
             </p>
-            <div class="stack" data-view="home" hidden>
-              <header class="me">
-                <div class="avatar-box">
-                  <span class="avatar identicon" data-identicon aria-hidden="true" />
-                  <img class="avatar" data-avatar alt="" width="64" height="64" referrerpolicy="no-referrer" hidden />
-                  <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
-                    <Icon name="camera" size={15} />
-                  </button>
-                </div>
-                <div class="me-text">
-                  <h1>{a.home.heading}</h1>
-                  <p>
-                    <span data-email />{' '}
-                    <span class="chip warn" data-unverified hidden>
-                      {a.home.unverified}
-                    </span>
-                  </p>
-                  <p class="photo-actions" data-photo-actions hidden>
-                    <button class="link-btn" type="button" data-photo-pick-text />
-                    <button class="link-btn muted-link" type="button" data-photo-remove hidden>
-                      {a.photo.remove}
-                    </button>
-                  </p>
-                  <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
+            <div class="shell" data-view="home" hidden>
+              <aside class="side">
+                <div class="who">
+                  <div class="avatar-box">
+                    <span class="avatar identicon" data-identicon aria-hidden="true" />
+                    <img class="avatar" data-avatar alt="" width="88" height="88" referrerpolicy="no-referrer" hidden />
+                    {view === 'account' && (
+                      <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
+                        <Icon name="camera" size={15} />
+                      </button>
+                    )}
+                  </div>
+                  <p class="who-email" data-email />
+                  <span class="chip warn" data-unverified hidden>
+                    {a.home.unverified}
+                  </span>
+                  {view === 'account' && (
+                    <>
+                      <p class="photo-actions" data-photo-actions hidden>
+                        <button class="link-btn" type="button" data-photo-pick-text />
+                        <button class="link-btn muted-link" type="button" data-photo-remove hidden>
+                          {a.photo.remove}
+                        </button>
+                      </p>
+                      <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
+                    </>
+                  )}
                   <p class="message" data-message role="alert" hidden />
                 </div>
+                <nav class="side-nav" aria-label={a.home.sections}>
+                  <a href={`${page('account')}#overview`} data-tab="overview">
+                    <Icon name="layout-dashboard" size={18} />
+                    {a.home.overview}
+                  </a>
+                  <a href={page('account/devices')} aria-current={view === 'account/devices' ? 'page' : undefined}>
+                    <Icon name="device-laptop" size={18} />
+                    {a.devices.title}
+                  </a>
+                  <a href={`${page('account')}#security`} data-tab="security">
+                    <Icon name="shield-lock" size={18} />
+                    {a.home.security}
+                  </a>
+                  <a class="danger-link" href={`${page('account')}#delete`} data-tab="delete">
+                    <Icon name="trash" size={18} />
+                    {a.remove.heading}
+                  </a>
+                </nav>
                 <button class="btn outline small" type="button" data-logout>
                   <Icon name="logout" size={16} />
                   {a.home.logout}
                 </button>
-              </header>
+                <p class="side-note">
+                  <Icon name="lock" size={14} />
+                  {a.home.private}
+                </p>
+              </aside>
 
-              <div class="notice" data-verify-box hidden>
-                <Icon name="mail" size={20} />
-                <div>
-                  <p>{a.home.unverifiedLead}</p>
-                  <button class="link-btn" type="button" data-resend>
-                    {a.home.resend}
-                  </button>
+              <div class="pane">
+                {view === 'account' && (
+                  <>
+                    <section class="panel" data-panel="overview">
+                      <h1 class="pane-title">{a.home.overview}</h1>
+                      <div class="notice" data-verify-box hidden>
+                        <Icon name="mail" size={20} />
+                        <div>
+                          <p>{a.home.unverifiedLead}</p>
+                          <button class="link-btn" type="button" data-resend>
+                            {a.home.resend}
+                          </button>
+                          <p class="message" data-message role="alert" hidden />
+                        </div>
+                      </div>
+                      <div class="tiles four">
+                        <div class="tile">
+                          <span class="tile-top">
+                            {a.home.sync} <span class="chip" data-sync-chip />
+                          </span>
+                          <span class="tile-text" data-sync />
+                        </div>
+                        <a class="tile" href={page('account/devices')}>
+                          <strong data-devices-count />
+                          <span>{a.home.devicesStat}</span>
+                        </a>
+                        <div class="tile">
+                          <strong data-records-count />
+                          <span>{a.home.recordsStat}</span>
+                        </div>
+                        <div class="tile">
+                          <strong class="date" data-since />
+                          <span>{a.home.since}</span>
+                        </div>
+                      </div>
+                      <section class="card">
+                        <div class="card-head">
+                          <h2>{a.home.methods}</h2>
+                          <a class="manage" href="#security">
+                            {a.home.security} →
+                          </a>
+                        </div>
+                        <ul class="summary" data-methods-summary />
+                      </section>
+                    </section>
+
+                    <section class="panel" data-panel="security" hidden>
+                      <h1 class="pane-title">{a.home.security}</h1>
+                      <section class="card">
+                        <div class="card-head">
+                          <h2>{a.home.methods}</h2>
+                        </div>
+              <ul class="items">
+                <li class="item-wrap">
+                  <div class="item">
+                    <span class="item-icon">
+                      <Icon name="key" />
+                    </span>
+                    <div class="item-text">
+                      <strong>{a.home.emailPassword}</strong>
+                      <span class="muted" data-password-state />
+                    </div>
+                    <button class="btn outline small" type="button" data-password-open />
+                  </div>
+                  <form class="sub-form" data-password hidden>
+                    <label data-current>
+                      {a.home.current}
+                      <input name="current" type="password" autocomplete="current-password" maxlength="256" />
+                    </label>
+                    <label>
+                      {a.newPassword}
+                      <input
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        minlength="10"
+                        maxlength="256"
+                        aria-describedby="pw-hint"
+                      />
+                      <small id="pw-hint" class="muted">
+                        {a.passwordHint}
+                      </small>
+                    </label>
+                    <div class="pair start">
+                      <button class="btn primary small" type="submit">
+                        {a.home.save}
+                      </button>
+                      <button class="btn outline small" type="button" data-password-close>
+                        {a.home.cancel}
+                      </button>
+                    </div>
+                  </form>
+                  <p class="message" data-message role="alert" hidden />
+                </li>
+                {providers.map((p) => (
+                  <li class="item-wrap" data-provider-row={p.id} hidden>
+                    <div class="item">
+                      <span class="item-icon">
+                        <Icon name={p.icon} />
+                      </span>
+                      <div class="item-text">
+                        <strong>{p.name}</strong>
+                      </div>
+                      <span class="chip ok" data-provider-on hidden>
+                        {a.home.connected}
+                      </span>
+                      <a class="btn outline small" data-provider={p.id} hidden>
+                        {a.home.connect}
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+                      </section>
+                    </section>
+
+                    <section class="panel" data-panel="delete" hidden>
+                      <h1 class="pane-title">{a.remove.heading}</h1>
+                      <section class="card danger-zone">
+                        <div class="card-head">
+                          <p class="muted" data-delete-lead />
+                          <button class="btn outline small danger-outline" type="button" data-delete-open>
+                            {a.remove.open}
+                          </button>
+                        </div>
+              <div class="stack-sm" data-delete-body hidden>
+                <form class="sub-form" data-delete hidden>
+                  <label>
+                    {a.password}
+                    <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
+                  </label>
+                  <label>
+                    {a.remove.typeEmail}
+                    <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
+                  </label>
+                  <div class="pair start">
+                    <button class="btn danger small" type="submit">
+                      {a.remove.submit}
+                    </button>
+                    <button class="btn outline small" type="button" data-delete-close>
+                      {a.home.cancel}
+                    </button>
+                  </div>
+                  <p class="message" data-message role="alert" hidden />
+                </form>
+                <div class="stack-sm" data-delete-mail hidden>
+                  <p class="muted">{a.remove.byMail}</p>
+                  <div class="pair start">
+                    <button class="btn danger small" type="button" data-delete-request>
+                      {a.remove.sendLink}
+                    </button>
+                    <button class="btn outline small" type="button" data-delete-close>
+                      {a.home.cancel}
+                    </button>
+                  </div>
                   <p class="message" data-message role="alert" hidden />
                 </div>
               </div>
+                      </section>
+                    </section>
+                  </>
+                )}
 
-              <section class="card">
-                <div class="card-head">
-                  <h2>{a.home.sync}</h2>
-                  <span class="chip" data-sync-chip />
-                </div>
-                <p class="muted" data-sync />
-                <div class="tiles">
-                  <a class="tile" href={page('account/devices')}>
-                    <strong data-devices-count />
-                    <span>{a.home.devicesStat}</span>
-                  </a>
-                  <div class="tile">
-                    <strong data-records-count />
-                    <span>{a.home.recordsStat}</span>
-                  </div>
-                </div>
-                <a class="manage" href={page('account/devices')}>
-                  {a.home.manage} →
-                </a>
-              </section>
-
-              <section class="card">
-                <div class="card-head">
-                  <h2>{a.home.methods}</h2>
-                </div>
-                <ul class="items">
-                  <li class="item-wrap">
-                    <div class="item">
-                      <span class="item-icon">
-                        <Icon name="key" />
-                      </span>
-                      <div class="item-text">
-                        <strong>{a.home.emailPassword}</strong>
-                        <span class="muted" data-password-state />
+                {view === 'account/devices' && (
+                  <section class="panel">
+                    <h1 class="pane-title">{a.devices.heading}</h1>
+                    <p class="muted lead">{a.devices.lead}</p>
+                    <p class="result warn" data-reuse hidden>
+                      <Icon name="alert-triangle" size={20} />
+                      <span>{a.devices.reuse}</span>
+                    </p>
+                    <section class="card">
+                      <div class="card-head">
+                        <h2>{a.devices.active}</h2>
                       </div>
-                      <button class="btn outline small" type="button" data-password-open />
-                    </div>
-                    <form class="sub-form" data-password hidden>
-                      <label data-current>
-                        {a.home.current}
-                        <input name="current" type="password" autocomplete="current-password" maxlength="256" />
-                      </label>
-                      <label>
-                        {a.newPassword}
-                        <input
-                          name="password"
-                          type="password"
-                          autocomplete="new-password"
-                          required
-                          minlength="10"
-                          maxlength="256"
-                          aria-describedby="pw-hint"
-                        />
-                        <small id="pw-hint" class="muted">
-                          {a.passwordHint}
-                        </small>
-                      </label>
-                      <div class="pair start">
-                        <button class="btn primary small" type="submit">
-                          {a.home.save}
-                        </button>
-                        <button class="btn outline small" type="button" data-password-close>
-                          {a.home.cancel}
-                        </button>
+                      <ul class="items" data-active />
+                      <p class="muted" data-none hidden>
+                        {a.devices.none}
+                      </p>
+                    </section>
+                    <section class="card" data-revoked-block hidden>
+                      <div class="card-head">
+                        <h2>{a.devices.revoked}</h2>
                       </div>
-                    </form>
-                    <p class="message" data-message role="alert" hidden />
-                  </li>
-                  {providers.map((p) => (
-                    <li class="item-wrap" data-provider-row={p.id} hidden>
-                      <div class="item">
-                        <span class="item-icon">
-                          <Icon name={p.icon} />
-                        </span>
-                        <div class="item-text">
-                          <strong>{p.name}</strong>
-                        </div>
-                        <span class="chip ok" data-provider-on hidden>
-                          {a.home.connected}
-                        </span>
-                        <a class="btn outline small" data-provider={p.id} hidden>
-                          {a.home.connect}
-                        </a>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section class="card danger-zone">
-                <div class="card-head">
-                  <h2>{a.remove.heading}</h2>
-                  <button class="btn outline small danger-outline" type="button" data-delete-open>
-                    {a.remove.open}
-                  </button>
-                </div>
-                <div class="stack-sm" data-delete-body hidden>
-                  <p class="muted" data-delete-lead />
-                  <form class="sub-form" data-delete hidden>
-                    <label>
-                      {a.password}
-                      <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
-                    </label>
-                    <label>
-                      {a.remove.typeEmail}
-                      <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
-                    </label>
-                    <div class="pair start">
-                      <button class="btn danger small" type="submit">
-                        {a.remove.submit}
-                      </button>
-                      <button class="btn outline small" type="button" data-delete-close>
-                        {a.home.cancel}
-                      </button>
-                    </div>
-                    <p class="message" data-message role="alert" hidden />
-                  </form>
-                  <div class="stack-sm" data-delete-mail hidden>
-                    <p class="muted">{a.remove.byMail}</p>
-                    <div class="pair start">
-                      <button class="btn danger small" type="button" data-delete-request>
-                        {a.remove.sendLink}
-                      </button>
-                      <button class="btn outline small" type="button" data-delete-close>
-                        {a.home.cancel}
-                      </button>
-                    </div>
-                    <p class="message" data-message role="alert" hidden />
-                  </div>
-                </div>
-              </section>
-
-              <p class="aside-note">
-                <Icon name="lock" size={15} />
-                {a.home.private}
-              </p>
+                      <ul class="items" data-revoked />
+                    </section>
+                    <template data-device-icon>
+                      <Icon name="device-laptop" />
+                    </template>
+                  </section>
+                )}
+              </div>
             </div>
-            <div class="card narrow" data-view="gone" hidden>
-              <p class="result ok">
-                <Icon name="circle-check" size={20} />
-                <span>{a.remove.gone}</span>
-              </p>
-            </div>
-            <p class="message" data-message="page" role="alert" hidden />
-          </>
-        )
-      }
-
-      {
-        view === 'account/devices' && (
-          <>
-            <a class="back" href={page('account')}>
-              ← {a.devices.back}
-            </a>
-            <h1>{a.devices.heading}</h1>
-            <p class="muted">{a.devices.lead}</p>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <div class="stack" data-view="home" hidden>
-              <p class="result warn" data-reuse hidden>
-                <Icon name="alert-triangle" size={20} />
-                <span>{a.devices.reuse}</span>
-              </p>
-              <section class="card">
-                <div class="card-head">
-                  <h2>{a.devices.active}</h2>
-                </div>
-                <ul class="items" data-active />
-                <p class="muted" data-none hidden>
-                  {a.devices.none}
+            {view === 'account' && (
+              <div class="card narrow" data-view="gone" hidden>
+                <p class="result ok">
+                  <Icon name="circle-check" size={20} />
+                  <span>{a.remove.gone}</span>
                 </p>
-              </section>
-              <section class="card" data-revoked-block hidden>
-                <div class="card-head">
-                  <h2>{a.devices.revoked}</h2>
-                </div>
-                <ul class="items" data-revoked />
-              </section>
-              <p class="aside-note">
-                <Icon name="lock" size={15} />
-                {a.home.private}
-              </p>
-            </div>
+              </div>
+            )}
             <p class="message" data-message="page" role="alert" hidden />
-            <template data-device-icon>
-              <Icon name="device-laptop" />
-            </template>
           </>
         )
       }
@@ -648,7 +677,8 @@ const wide = view === 'account' || view === 'account/devices'
     padding: 72px 20px 72px;
   }
   .account.wide {
-    max-width: 680px;
+    max-width: 1120px;
+    padding: 40px 24px 56px;
   }
   .account :global(.icon) {
     flex-shrink: 0;
@@ -968,13 +998,7 @@ const wide = view === 'account' || view === 'account/devices'
     color: #e5a000;
   }
 
-  /* The account */
-  .me {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 6px;
-  }
+  /* The account: a column on the left, one section on the right. */
   .avatar-box {
     position: relative;
     flex-shrink: 0;
@@ -982,8 +1006,8 @@ const wide = view === 'account' || view === 'account/devices'
   .avatar {
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
     object-fit: cover;
     background: linear-gradient(135deg, var(--accent), #8b5cf6);
@@ -1026,21 +1050,6 @@ const wide = view === 'account' || view === 'account/devices'
   .muted-link {
     color: var(--fg-muted);
   }
-  .me-text .message {
-    margin-top: 8px;
-  }
-  .me-text {
-    flex: 1;
-    min-width: 0;
-  }
-  .me-text h1 {
-    font-size: 28px;
-  }
-  .me-text p {
-    margin: 4px 0 0;
-    color: var(--fg-muted);
-    overflow-wrap: anywhere;
-  }
   .notice {
     display: flex;
     gap: 12px;
@@ -1077,6 +1086,26 @@ const wide = view === 'account' || view === 'account/devices'
   a.tile:hover {
     text-decoration: none;
     outline: 1px solid var(--line-strong);
+  }
+  .tiles.four {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  }
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--fg);
+    font-weight: 650;
+    font-size: 15px;
+  }
+  .tile-text {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .tile strong.date {
+    font-size: 20px;
+    line-height: 1.5;
   }
   .tile strong {
     color: var(--fg);
@@ -1147,6 +1176,148 @@ const wide = view === 'account' || view === 'account/devices'
     border-color: rgba(229, 72, 77, 0.35);
   }
 
+  .shell {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: 84px;
+    display: grid;
+    gap: 18px;
+    padding: 24px 18px 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+  .who {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .who-email {
+    margin: 4px 0 0;
+    font-weight: 600;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .who .message {
+    width: 100%;
+    text-align: left;
+  }
+  .side-nav {
+    display: grid;
+    gap: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .side-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--fg-muted);
+    font-weight: 550;
+    font-size: 15px;
+  }
+  .side-nav a:hover {
+    background: var(--raise);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .side-nav a[aria-current] {
+    background: var(--raise);
+    color: var(--fg);
+  }
+  .side-nav a.danger-link,
+  .side-nav a.danger-link:hover {
+    color: #e5484d;
+  }
+  .side > .btn {
+    width: 100%;
+  }
+  .side-note {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    color: var(--fg-subtle);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .side-note :global(.icon) {
+    margin-top: 2px;
+  }
+  .pane,
+  .panel {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+  .pane-title {
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: -8px 0 0;
+  }
+  .summary {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  /* The script makes these rows, so the chip style is given to them here. */
+  .summary :global(.chip) {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--raise);
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+  .summary :global(.chip.ok) {
+    background: color-mix(in srgb, var(--ok) 15%, transparent);
+    color: var(--ok);
+  }
+  .summary :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .shell {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+    .side-nav {
+      display: flex;
+      overflow-x: auto;
+    }
+    .side-nav a {
+      white-space: nowrap;
+    }
+    .tiles.four {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tiles.four > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* The device code */
   .asking-q {
     margin: 0;
@@ -1189,12 +1360,6 @@ const wide = view === 'account' || view === 'account/devices'
     }
     .card {
       padding: 22px 18px;
-    }
-    .me {
-      flex-wrap: wrap;
-    }
-    .me .btn {
-      order: 3;
     }
   }
 </style>

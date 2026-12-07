@@ -5,7 +5,7 @@ export const vi: Dict = {
   title: 'Davish: desktop cho server Linux của bạn',
   description:
     'Terminal, file, Docker, log, database và nhiều hơn nữa qua SSH, trong một app desktop cho macOS, Windows và Linux. Không cài gì lên server.',
-  nav: { features: 'Tính năng', security: 'Bảo mật', download: 'Tải về', docs: 'Tài liệu', theme: 'Sáng hoặc tối', changelog: 'Thay đổi', blog: 'Blog', account: 'Tài khoản' },
+  nav: { features: 'Tính năng', security: 'Bảo mật', download: 'Tải về', docs: 'Tài liệu', theme: 'Sáng hoặc tối', changelog: 'Thay đổi', blog: 'Blog', account: 'Tài khoản', devices: 'Thiết bị', signOut: 'Đăng xuất' },
   hero: {
     title: 'Một desktop cho server Linux của bạn.',
     lead: 'Terminal, file, dịch vụ, Docker, log, database và git qua SSH, gom vào một nơi dùng như một hệ điều hành.',
@@ -262,6 +262,10 @@ export const vi: Dict = {
     },
     home: {
       title: "Tài khoản",
+      overview: "Tổng quan",
+      security: "Đăng nhập và bảo mật",
+      since: "Thành viên từ",
+      sections: "Các mục tài khoản",
       heading: "Tài khoản của bạn",
       unverified: "Chưa xác thực",
       unverifiedLead: "Địa chỉ e-mail của bạn chưa được xác thực. Mở link chúng tôi đã gửi, để sau này có thể đặt lại mật khẩu khi cần.",

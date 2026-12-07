@@ -647,7 +647,10 @@ async function accountPage() {
       try {
         const res = await fetch(`${API}/v1/account/export`, { credentials: 'include' })
         if (!res.ok) throw new Error(String(res.status))
-        const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'davish-account.json'
+        // The API's header names the file, when the browser lets the page read it.
+        const name =
+          /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ??
+          `davish-account-${new Date().toISOString().slice(0, 10)}.json`
         const url = URL.createObjectURL(await res.blob())
         const link = document.createElement('a')
         link.href = url

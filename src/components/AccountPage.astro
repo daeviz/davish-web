@@ -231,7 +231,7 @@ const wide = view === 'account' || view === 'account/devices'
                 <section data-view="done" hidden>
                   <p class="result ok">
                     <Icon name="circle-check" size={20} />
-                    <span>{a.verify.done}</span>
+                    <span data-done-text>{a.verify.done}</span>
                   </p>
                   <a class="btn primary wide-btn" href={page('account')}>
                     {a.toAccount}
@@ -240,7 +240,7 @@ const wide = view === 'account' || view === 'account/devices'
                 <section data-view="bad" hidden>
                   <p class="result bad">
                     <Icon name="alert-triangle" size={20} />
-                    <span>{a.verify.bad}</span>
+                    <span data-bad-text>{a.verify.bad}</span>
                   </p>
                   <a class="btn outline wide-btn" href={page('account')}>
                     {a.toAccount}
@@ -406,6 +406,7 @@ const wide = view === 'account' || view === 'account/devices'
                       </button>
                     )}
                   </div>
+                  <p class="who-name" data-name hidden />
                   <p class="who-email" data-email />
                   <span class="chip warn" data-unverified hidden>
                     {a.home.unverified}
@@ -428,6 +429,10 @@ const wide = view === 'account' || view === 'account/devices'
                     <Icon name="layout-dashboard" size={18} />
                     {a.home.overview}
                   </a>
+                  <a href={`${page('account')}#profile`} data-tab="profile">
+                    <Icon name="user" size={18} />
+                    {a.profile.heading}
+                  </a>
                   <a href={`${page('account')}#devices`} data-tab="devices">
                     <Icon name="device-laptop" size={18} />
                     {a.devices.title}
@@ -435,6 +440,10 @@ const wide = view === 'account' || view === 'account/devices'
                   <a href={`${page('account')}#security`} data-tab="security">
                     <Icon name="shield-lock" size={18} />
                     {a.home.security}
+                  </a>
+                  <a href={`${page('account')}#data`} data-tab="data">
+                    <Icon name="database-export" size={18} />
+                    {a.data.heading}
                   </a>
                   <a class="danger-link" href={`${page('account')}#delete`} data-tab="delete">
                     <Icon name="trash" size={18} />
@@ -495,6 +504,121 @@ const wide = view === 'account' || view === 'account/devices'
                         </div>
                         <ul class="summary" data-methods-summary />
                       </section>
+                    </section>
+
+                    <section class="panel" data-panel="profile" hidden>
+                      <h1 class="pane-title">{a.profile.heading}</h1>
+                      <section class="card">
+                        <ul class="items">
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="id" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.name}</strong>
+                                <span class="muted" data-name-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-name-open>
+                                {a.profile.edit}
+                              </button>
+                            </div>
+                            <form class="sub-form" data-name-form hidden>
+                              <label>
+                                {a.profile.name}
+                                <input name="name" type="text" autocomplete="name" maxlength="64" />
+                                <small class="muted">{a.profile.nameHint}</small>
+                              </label>
+                              <div class="pair start">
+                                <button class="btn primary small" type="submit">
+                                  {a.home.save}
+                                </button>
+                                <button class="btn outline small" type="button" data-name-close>
+                                  {a.home.cancel}
+                                </button>
+                              </div>
+                            </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="mail" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.email}</strong>
+                                <span class="muted" data-email-state />
+                                <span class="muted" data-email-pending hidden />
+                              </div>
+                              <button class="btn outline small" type="button" data-email-open>
+                                {a.profile.changeEmail}
+                              </button>
+                            </div>
+                            <form class="sub-form" data-email-form hidden>
+                              <label>
+                                {a.profile.newEmail}
+                                <input name="email" type="email" autocomplete="email" required maxlength="254" />
+                              </label>
+                              <label data-email-password>
+                                {a.password}
+                                <input name="password" type="password" autocomplete="current-password" maxlength="256" />
+                              </label>
+                              <small class="muted">{a.profile.emailHint}</small>
+                              <div class="pair start">
+                                <button class="btn primary small" type="submit">
+                                  {a.profile.sendLink}
+                                </button>
+                                <button class="btn outline small" type="button" data-email-close>
+                                  {a.home.cancel}
+                                </button>
+                              </div>
+                            </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                        </ul>
+                      </section>
+                    </section>
+
+                    <section class="panel" data-panel="data" hidden>
+                      <h1 class="pane-title">{a.data.heading}</h1>
+                      <p class="muted lead">{a.data.lead}</p>
+                      <section class="card">
+                        <ul class="items">
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="file-download" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.data.accountTitle}</strong>
+                                <span class="muted">{a.data.accountText}</span>
+                              </div>
+                              <button class="btn outline small" type="button" data-export>
+                                {a.data.download}
+                              </button>
+                            </div>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item gone">
+                              <span class="item-icon">
+                                <Icon name="lock" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.data.syncTitle}</strong>
+                                <span class="muted">{a.data.syncText}</span>
+                              </div>
+                              <button class="btn outline small" type="button" disabled>
+                                {a.data.soon}
+                              </button>
+                            </div>
+                          </li>
+                        </ul>
+                      </section>
+                      <p class="side-note">
+                        <Icon name="info-circle" size={14} />
+                        {a.data.appNote}
+                      </p>
                     </section>
 
                     <section class="panel" data-panel="security" hidden>
@@ -1202,6 +1326,16 @@ const wide = view === 'account' || view === 'account/devices'
     justify-items: center;
     gap: 8px;
     text-align: center;
+  }
+  .who-name {
+    margin: 4px 0 0;
+    font: 700 18px var(--display);
+    overflow-wrap: anywhere;
+  }
+  .who-name:not([hidden]) + .who-email {
+    margin: 0;
+    font-weight: 400;
+    color: var(--fg-muted);
   }
   .who-email {
     margin: 4px 0 0;

@@ -402,7 +402,10 @@ async function fillSide(account: Account) {
   img.hidden = !account.avatar_url
   ident.hidden = Boolean(account.avatar_url)
   if (!account.avatar_url) await drawIdenticon(ident, account.id)
-  el('[data-title]').textContent = account.name || account.email
+  // The name, else the username; never the e-mail address as a title.
+  const title = el('[data-title]')
+  title.textContent = account.name || (account.username ? `@${account.username}` : t.profile.addName)
+  title.classList.toggle('placeholder', !account.name && !account.username)
   el('[data-email]').textContent = account.email
   el('[data-since-short]').textContent = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
     new Date(account.created_at),

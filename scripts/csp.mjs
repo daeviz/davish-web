@@ -24,7 +24,7 @@ const views = [
   'account/devices',
   'device',
 ]
-const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/']
+const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/', 'ar/']
 
 const hash = (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
 const inline = (html, tag) =>

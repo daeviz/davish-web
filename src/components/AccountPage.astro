@@ -454,7 +454,7 @@ const wide = view === 'account' || view === 'account/devices'
                   </div>
                 </div>
                 <a class="manage" href={page('account/devices')}>
-                  {a.home.manage} →
+                  {a.home.manage} {locale === 'ar' ? '←' : '→'}
                 </a>
               </section>
 
@@ -589,7 +589,7 @@ const wide = view === 'account' || view === 'account/devices'
         view === 'account/devices' && (
           <>
             <a class="back" href={page('account')}>
-              ← {a.devices.back}
+              {locale === 'ar' ? '→' : '←'} {a.devices.back}
             </a>
             <h1>{a.devices.heading}</h1>
             <p class="muted">{a.devices.lead}</p>
@@ -757,7 +757,7 @@ const wide = view === 'account' || view === 'account/devices'
     text-align: center;
   }
   .wide .loading {
-    text-align: left;
+    text-align: start;
   }
   .back {
     color: var(--fg-muted);
@@ -1003,7 +1003,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .avatar-edit {
     position: absolute;
-    right: -2px;
+    inset-inline-end: -2px;
     bottom: -2px;
     display: grid;
     place-items: center;

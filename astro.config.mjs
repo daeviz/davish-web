@@ -6,9 +6,9 @@ import { existsSync, realpathSync } from 'node:fs'
 import { satteri } from '@astrojs/markdown-satteri'
 import { blogSafe } from './src/lib/blog-safe.mjs'
 
-const group = (en, vi, zh, ko, fr, dir) => ({
+const group = (en, vi, zh, ko, fr, ar, dir) => ({
   label: en,
-  translations: { vi, 'zh-CN': zh, ko, fr },
+  translations: { vi, 'zh-CN': zh, ko, fr, ar },
   items: [{ autogenerate: { directory: `docs/${dir}` } }],
 })
 
@@ -21,7 +21,7 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [blogSafe] }) },
   integrations: [
     starlight({
-      title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish' },
+      title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish', ar: 'توثيق Davish' },
       favicon: '/favicon.svg',
       defaultLocale: 'root',
       locales: {
@@ -30,6 +30,7 @@ export default defineConfig({
         zh: { label: '简体中文', lang: 'zh-CN' },
         ko: { label: '한국어', lang: 'ko' },
         fr: { label: 'Français', lang: 'fr' },
+        ar: { label: 'العربية', lang: 'ar', dir: 'rtl' },
       },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/2hjaito/davish' },
@@ -45,11 +46,11 @@ export default defineConfig({
         LanguageSelect: './src/components/docs/LanguageSelect.astro',
       },
       sidebar: [
-        group('Get started', 'Bắt đầu', '入门', '시작하기', 'Prise en main', 'start'),
-        group('On the server', 'Trên server', '服务器上', '서버에서', 'Sur le serveur', 'on-the-server'),
-        group('Services and apps', 'Dịch vụ và ứng dụng', '服务与应用', '서비스와 앱', 'Services et apps', 'services-and-apps'),
-        group('Network and security', 'Mạng và bảo mật', '网络与安全', '네트워크와 보안', 'Réseau et sécurité', 'network-and-security'),
-        group('The desktop', 'Desktop', '桌面', '데스크톱', 'Le bureau', 'the-desktop'),
+        group('Get started', 'Bắt đầu', '入门', '시작하기', 'Prise en main', 'ابدأ', 'start'),
+        group('On the server', 'Trên server', '服务器上', '서버에서', 'Sur le serveur', 'على الخادم', 'on-the-server'),
+        group('Services and apps', 'Dịch vụ và ứng dụng', '服务与应用', '서비스와 앱', 'Services et apps', 'الخدمات والتطبيقات', 'services-and-apps'),
+        group('Network and security', 'Mạng và bảo mật', '网络与安全', '네트워크와 보안', 'Réseau et sécurité', 'الشبكة والأمان', 'network-and-security'),
+        group('The desktop', 'Desktop', '桌面', '데스크톱', 'Le bureau', 'سطح المكتب', 'the-desktop'),
       ],
     }),
   ],

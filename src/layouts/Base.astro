@@ -33,7 +33,7 @@ const image = new URL((ogOwn[locale] ?? og).src, site).href
 ---
 
 <!doctype html>
-<html lang={t.lang}>
+<html lang={t.lang} dir={t.lang === 'ar' ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

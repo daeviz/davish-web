@@ -38,7 +38,7 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
   <div class="frame fill">
     <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={langs} fallback={english} />
     <main class="changelog blog-post">
-      <p class="back"><a href={blogPath(locale)}>← {b.back}</a></p>
+      <p class="back"><a href={blogPath(locale)}>{locale === 'ar' ? '→' : '←'} {b.back}</a></p>
       <h1>{post.data.title}</h1>
       <p class="meta">
         {post.data.author} · <time datetime={post.data.date.toISOString()}>{day.format(post.data.date)}</time>

@@ -10,10 +10,11 @@ const langs = [
   { id: 'zh', prefix: '/zh', name: '简体中文', hreflang: 'zh-CN' },
   { id: 'ko', prefix: '/ko', name: '한국어', hreflang: 'ko' },
   { id: 'fr', prefix: '/fr', name: 'Français', hreflang: 'fr' },
+  { id: 'ar', prefix: '/ar', name: 'العربية', hreflang: 'ar' },
 ] as const
 const current = Astro.locals.starlightRoute.locale ?? 'en'
 const here = langs.find((l) => l.id === current) ?? langs[0]
-const rest = Astro.url.pathname.replace(/^\/(vi|zh|ko|fr)(?=\/)/, '')
+const rest = Astro.url.pathname.replace(/^\/(vi|zh|ko|fr|ar)(?=\/)/, '')
 ---
 
 <div class="lang">
@@ -42,7 +43,7 @@ const rest = Astro.url.pathname.replace(/^\/(vi|zh|ko|fr)(?=\/)/, '')
   }
   .lang ul {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     top: 100%;
     z-index: 20;
     margin: 0;

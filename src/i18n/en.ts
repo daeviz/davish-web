@@ -171,7 +171,7 @@ export const en = {
   voices: {
     title: 'What people say',
     note: 'Taken from public posts and issues.',
-    translated: (from: 'en' | 'zh') => (from === 'zh' ? 'Translated from Chinese' : 'Translated from English'),
+    translated: (from: 'en' | 'zh'): string => (from === 'zh' ? 'Translated from Chinese' : 'Translated from English'),
     more: (n: number) => `See ${n} more`,
     less: 'Show fewer',
   },

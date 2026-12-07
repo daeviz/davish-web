@@ -11,6 +11,20 @@
   --sl-font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 
+:lang(ar) {
+  --sl-font: 'Be Vietnam Pro', 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+:lang(ar) * {
+  letter-spacing: 0 !important;
+}
+
+/* Code stays left to right inside a right-to-left page. */
+:lang(ar) :is(pre, code, kbd) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* Starlight keeps its colors in a cascade layer, which anything here
    overrides whatever the selector, so each theme sets only its own. */
 :root[data-theme='dark'] {

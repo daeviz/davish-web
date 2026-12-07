@@ -13,8 +13,8 @@ const here = locales.find((l) => l.id === locale)!
 const docs = locale === 'en' ? '/docs/' : `/${locale}/docs/`
 const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
 const blog = blogFor(locale)
-// The privacy policy is in English and Vietnamese; other languages read the English one.
-const privacy = locale === 'vi' ? '/vi/privacy/' : '/privacy/'
+// The privacy policy is in English, Vietnamese and Arabic; other languages read the English one.
+const privacy = locale === 'vi' || locale === 'ar' ? `/${locale}/privacy/` : '/privacy/'
 ---
 
 <footer class="foot">

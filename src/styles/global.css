@@ -261,6 +261,11 @@ p {
   text-decoration: none;
 }
 
+.nav-btn.account[aria-current] {
+  color: var(--fg);
+  background: var(--raise);
+}
+
 .nav-btn.get {
   color: var(--accent);
   font-weight: 650;
@@ -341,7 +346,13 @@ p {
     gap: 12px;
     padding: 0 16px;
   }
+  .nav .actions {
+    gap: 2px;
+  }
+  .nav-btn.discord,
+  .nav-btn .mono,
   .lang .nav-btn span,
+  .nav-btn.account span,
   .nav-btn.get span {
     display: none;
   }

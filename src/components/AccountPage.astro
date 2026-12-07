@@ -633,9 +633,8 @@ const wide = view === 'account' || view === 'account/devices'
                                   name="username"
                                   type="text"
                                   autocomplete="username"
-                                  minlength="3"
-                                  maxlength="30"
-                                  pattern="[a-zA-Z0-9\-]{3,30}"
+                                  maxlength="20"
+                                  pattern="[a-zA-Z0-9]+(\-[a-zA-Z0-9]+)*"
                                   spellcheck="false"
                                 />
                                 <small class="muted" data-username-hint />

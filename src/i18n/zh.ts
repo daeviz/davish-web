@@ -290,6 +290,15 @@ export const zh: Dict = {
       logout: "退出登录",
       private: "你的服务器和设置永远不会显示在本网站上。",
     },
+    photo: {
+      upload: "上传照片",
+      change: "更换照片",
+      remove: "移除照片",
+      confirmRemove: "移除你的照片？",
+      badType: "请选择 PNG、JPEG 或 WebP 图片。",
+      tooBig: "请选择小于 5 MB 的图片。",
+      failed: "照片上传失败，请重试。",
+    },
     remove: {
       open: "删除账号…",
       heading: '删除账号',

@@ -291,6 +291,15 @@ export const vi: Dict = {
       logout: "Đăng xuất",
       private: "Server và cài đặt của bạn không bao giờ hiện trên trang web này.",
     },
+    photo: {
+      upload: "Tải ảnh lên",
+      change: "Đổi ảnh",
+      remove: "Gỡ ảnh",
+      confirmRemove: "Gỡ ảnh đại diện của bạn?",
+      badType: "Chọn ảnh PNG, JPEG hoặc WebP.",
+      tooBig: "Chọn ảnh nhỏ hơn 5 MB.",
+      failed: "Không tải ảnh lên được. Thử lại nhé.",
+    },
     remove: {
       open: "Xóa tài khoản…",
       heading: 'Xóa tài khoản',

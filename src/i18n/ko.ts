@@ -311,6 +311,15 @@ export const ko: Dict = {
       logout: "로그아웃",
       private: "서버와 설정은 이 웹사이트에 절대 표시되지 않습니다.",
     },
+    photo: {
+      upload: "사진 올리기",
+      change: "사진 변경",
+      remove: "사진 삭제",
+      confirmRemove: "사진을 삭제할까요?",
+      badType: "PNG, JPEG 또는 WebP 이미지를 선택하세요.",
+      tooBig: "5MB보다 작은 이미지를 선택하세요.",
+      failed: "사진을 올리지 못했습니다. 다시 시도하세요.",
+    },
     remove: {
       open: "계정 삭제…",
       heading: "계정 삭제",

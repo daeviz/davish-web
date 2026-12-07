@@ -1,14 +1,26 @@
 ---
-// The account pages: sign in, create an account, the account itself and
-// the page where the app's device code is confirmed (sync-roadmap, stage 7).
-// The HTML is static; src/scripts/account.ts talks to davish-api. Nothing
-// about the person's servers is ever shown here.
+// The account pages (sync-roadmap, stage 7): sign in and sign up, the
+// e-mail links (confirm, reset, connect a sign-in, delete), the account, its
+// devices and the page where the app's device code is confirmed. What they do
+// follows docs/WEB.md in davish-api. The HTML is static;
+// src/scripts/account.ts talks to the API. Nothing about the person's servers
+// is ever shown here, and no page asks for the sync passphrase.
 import { dicts, locales, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import Footer from './Footer.astro'
 import Nav from './Nav.astro'
 
-type View = 'login' | 'register' | 'account' | 'device'
+export type View =
+  | 'sign-in'
+  | 'register'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'verify-email'
+  | 'link-account'
+  | 'delete-account'
+  | 'account'
+  | 'account/devices'
+  | 'device'
 
 interface Props {
   locale: Locale
@@ -19,35 +31,76 @@ const t = dicts[locale]
 const a = t.account
 const base = locales.find((l) => l.id === locale)!.path
 const page = (name: View) => `${base}${name}/`
-const titles = { login: a.login.title, register: a.register.title, account: a.home.title, device: a.device.title }
+const fill = (text: string, v: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '')
+const titles: Record<View, string> = {
+  'sign-in': a.signIn.title,
+  register: a.register.title,
+  'forgot-password': a.forgot.title,
+  'reset-password': a.reset.title,
+  'verify-email': a.verify.title,
+  'link-account': a.link.title,
+  'delete-account': a.remove.title,
+  account: a.home.title,
+  'account/devices': a.devices.title,
+  device: a.device.title,
+}
+const providers = [
+  { id: 'github', name: 'GitHub' },
+  { id: 'google', name: 'Google' },
+]
 ---
 
 <Base locale={locale} suffix={`${view}/`} title={`${titles[view]} · Davish`} description={a.optional} noindex>
   <div class="frame">
     <Nav locale={locale} suffix={`${view}/`} />
     <main class="account" data-account={view} data-base={base} data-strings={JSON.stringify(a)}>
-      <noscript><p class="note">JavaScript is needed for this page.</p></noscript>
+      <noscript><p class="note">{a.noscript}</p></noscript>
 
       {
-        view === 'login' && (
+        view === 'sign-in' && (
           <>
-            <h1>{a.login.heading}</h1>
+            <h1>{a.signIn.heading}</h1>
             <p class="muted">{a.optional}</p>
-            <p class="loading" data-view="loading">{a.loading}</p>
-            <form data-view="form" hidden>
-              <label>
-                {a.email}
-                <input name="email" type="email" autocomplete="username" required maxlength="254" />
-              </label>
-              <label>
-                {a.password}
-                <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
-              </label>
-              <button class="btn primary" type="submit">{a.login.submit}</button>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="signed" hidden>
+              <p>{a.signIn.already}</p>
+              <a class="btn primary" href={page('account')}>
+                {a.toAccount}
+              </a>
+            </section>
+            <section data-view="form" hidden>
+              <div class="providers" data-providers hidden>
+                {providers.map((p) => (
+                  <a class="btn outline" data-provider={p.id} hidden>
+                    {fill(a.withProvider, { p: p.name })}
+                  </a>
+                ))}
+                <p class="or">
+                  <span>{a.or}</span>
+                </p>
+              </div>
+              <form>
+                <label>
+                  {a.email}
+                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
+                </label>
+                <label>
+                  {a.password}
+                  <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
+                </label>
+                <button class="btn primary" type="submit">
+                  {a.signIn.submit}
+                </button>
+              </form>
               <p class="muted switch">
-                {a.login.none} <a href={page('register')}>{a.login.register}</a>
+                <a href={page('forgot-password')}>{a.signIn.forgot}</a>
               </p>
-            </form>
+              <p class="muted switch">
+                {a.signIn.none} <a href={page('register')} data-keep-next>{a.signIn.register}</a>
+              </p>
+            </section>
           </>
         )
       }
@@ -57,30 +110,207 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
           <>
             <h1>{a.register.heading}</h1>
             <p class="muted">{a.optional}</p>
-            <p class="loading" data-view="loading">{a.loading}</p>
-            <form data-view="form" hidden>
-              <label>
-                {a.email}
-                <input name="email" type="email" autocomplete="username" required maxlength="254" />
-              </label>
-              <label>
-                {a.password}
-                <input
-                  name="password"
-                  type="password"
-                  autocomplete="new-password"
-                  required
-                  minlength="10"
-                  maxlength="256"
-                  aria-describedby="pw-hint"
-                />
-                <small id="pw-hint" class="muted">{a.register.hint}</small>
-              </label>
-              <button class="btn primary" type="submit">{a.register.submit}</button>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="form" hidden>
+              <div class="providers" data-providers hidden>
+                {providers.map((p) => (
+                  <a class="btn outline" data-provider={p.id} hidden>
+                    {fill(a.withProvider, { p: p.name })}
+                  </a>
+                ))}
+                <p class="or">
+                  <span>{a.or}</span>
+                </p>
+              </div>
+              <form>
+                <label>
+                  {a.email}
+                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
+                </label>
+                <label>
+                  {a.password}
+                  <input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="10"
+                    maxlength="256"
+                    aria-describedby="pw-hint"
+                  />
+                  <small id="pw-hint" class="muted">
+                    {a.passwordHint}
+                  </small>
+                </label>
+                <p class="note left">{a.register.twoSecrets}</p>
+                <button class="btn primary" type="submit">
+                  {a.register.submit}
+                </button>
+              </form>
               <p class="muted switch">
-                {a.register.have} <a href={page('login')}>{a.register.login}</a>
+                {a.register.have} <a href={page('sign-in')} data-keep-next>{a.register.login}</a>
               </p>
-            </form>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'forgot-password' && (
+          <>
+            <h1>{a.forgot.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="form" hidden>
+              <p class="muted">{a.forgot.lead}</p>
+              <form>
+                <label>
+                  {a.email}
+                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
+                </label>
+                <button class="btn primary" type="submit">
+                  {a.forgot.submit}
+                </button>
+              </form>
+              <p class="muted switch">
+                <a href={page('sign-in')}>{a.forgot.back}</a>
+              </p>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'reset-password' && (
+          <>
+            <h1>{a.reset.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="form" hidden>
+              <p class="muted">{a.reset.lead}</p>
+              <form>
+                <label>
+                  {a.newPassword}
+                  <input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="10"
+                    maxlength="256"
+                    aria-describedby="pw-hint"
+                  />
+                  <small id="pw-hint" class="muted">
+                    {a.passwordHint}
+                  </small>
+                </label>
+                <button class="btn primary" type="submit">
+                  {a.reset.submit}
+                </button>
+              </form>
+            </section>
+            <section data-view="done" hidden>
+              <p class="done">{a.reset.done}</p>
+              <a class="btn primary" href={page('sign-in')}>
+                {a.toSignIn}
+              </a>
+            </section>
+            <section data-view="bad" hidden>
+              <p>{a.reset.bad}</p>
+              <a class="btn outline" href={page('forgot-password')}>
+                {a.reset.again}
+              </a>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'verify-email' && (
+          <>
+            <h1>{a.verify.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.verify.working}
+            </p>
+            <section data-view="done" hidden>
+              <p class="done">{a.verify.done}</p>
+              <a class="btn primary" href={page('account')}>
+                {a.toAccount}
+              </a>
+            </section>
+            <section data-view="bad" hidden>
+              <p>{a.verify.bad}</p>
+              <a class="btn outline" href={page('account')}>
+                {a.toAccount}
+              </a>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'link-account' && (
+          <>
+            <h1>{a.link.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="form" hidden>
+              <p class="warn-box">{a.link.lead}</p>
+              <div class="row">
+                <button class="btn primary" type="button" data-connect>
+                  {a.link.submit}
+                </button>
+                <a class="btn outline" href={base}>
+                  {a.link.cancel}
+                </a>
+              </div>
+            </section>
+            <section data-view="done" hidden>
+              <p class="done">{a.link.done}</p>
+              <a class="btn primary" href={page('account')}>
+                {a.toAccount}
+              </a>
+            </section>
+            <section data-view="bad" hidden>
+              <p>{a.link.bad}</p>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'delete-account' && (
+          <>
+            <h1>{a.remove.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="form" hidden>
+              <p class="warn-box">{a.remove.leadLink}</p>
+              <form data-delete>
+                <label>
+                  {a.remove.typeEmail}
+                  <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
+                </label>
+                <button class="btn danger" type="submit">
+                  {a.remove.submit}
+                </button>
+              </form>
+            </section>
+            <section data-view="gone" hidden>
+              <p class="done">{a.remove.gone}</p>
+            </section>
+            <section data-view="bad" hidden>
+              <p>{a.remove.bad}</p>
+              <a class="btn outline" href={page('account')}>
+                {a.toAccount}
+              </a>
+            </section>
           </>
         )
       }
@@ -89,24 +319,132 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
         view === 'account' && (
           <>
             <h1>{a.home.heading}</h1>
-            <p class="loading" data-view="loading">{a.loading}</p>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
             <section data-view="home" hidden>
-              <p class="who">
-                <span class="muted">{a.home.signedIn}</span> <strong data-email />{' '}
-                <span class="tag warn" data-unverified hidden>
-                  {a.home.unverified}
-                </span>
+              <div class="part">
+                <p class="who">
+                  <span class="muted">{a.home.signedIn}</span> <strong data-email />{' '}
+                  <span class="tag warn" data-unverified hidden>
+                    {a.home.unverified}
+                  </span>
+                </p>
+                <button class="btn outline small" type="button" data-resend hidden>
+                  {a.home.resend}
+                </button>
+                <p class="message" data-message role="alert" hidden />
+              </div>
+
+              <div class="part">
+                <h2>{a.home.sync}</h2>
+                <p data-sync />
+                <p class="muted" data-counts />
+                <a href={page('account/devices')}>{a.home.devicesLink}</a>
+              </div>
+
+              <div class="part">
+                <h2>{a.home.methods}</h2>
+                <ul class="methods" data-methods />
+                <div class="providers" data-providers hidden>
+                  {providers.map((p) => (
+                    <a class="btn outline" data-provider={p.id} hidden>
+                      {fill(a.home.connect, { p: p.name })}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <form class="part" data-password>
+                <h2 data-password-heading />
+                <label data-current>
+                  {a.home.current}
+                  <input name="current" type="password" autocomplete="current-password" maxlength="256" />
+                </label>
+                <label>
+                  {a.newPassword}
+                  <input
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    required
+                    minlength="10"
+                    maxlength="256"
+                    aria-describedby="pw-hint"
+                  />
+                  <small id="pw-hint" class="muted">
+                    {a.passwordHint}
+                  </small>
+                </label>
+                <button class="btn outline" type="submit">
+                  {a.home.save}
+                </button>
+                <p class="message" data-message role="alert" hidden />
+              </form>
+
+              <div class="part">
+                <p class="note left">{a.home.private}</p>
+                <button class="btn outline" type="button" data-logout>
+                  {a.home.logout}
+                </button>
+              </div>
+
+              <div class="part danger-zone">
+                <h2>{a.remove.heading}</h2>
+                <p data-delete-lead />
+                <form data-delete hidden>
+                  <label>
+                    {a.password}
+                    <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
+                  </label>
+                  <label>
+                    {a.remove.typeEmail}
+                    <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
+                  </label>
+                  <button class="btn danger" type="submit">
+                    {a.remove.submit}
+                  </button>
+                  <p class="message" data-message role="alert" hidden />
+                </form>
+                <div class="part-inner" data-delete-mail hidden>
+                  <p class="muted">{a.remove.byMail}</p>
+                  <button class="btn outline" type="button" data-delete-request>
+                    {a.remove.sendLink}
+                  </button>
+                  <p class="message" data-message role="alert" hidden />
+                </div>
+              </div>
+            </section>
+            <section data-view="gone" hidden>
+              <p class="done">{a.remove.gone}</p>
+            </section>
+          </>
+        )
+      }
+
+      {
+        view === 'account/devices' && (
+          <>
+            <h1>{a.devices.heading}</h1>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
+            <section data-view="home" hidden>
+              <p class="muted">{a.devices.lead}</p>
+              <p class="warn-box" data-reuse hidden>
+                {a.devices.reuse}
               </p>
-              <h2>{a.home.devices}</h2>
-              <p class="muted">{a.home.devicesLead}</p>
-              <ul class="devices" data-devices />
+              <h2>{a.devices.active}</h2>
+              <ul class="devices" data-active />
               <p class="muted" data-none hidden>
-                {a.home.none}
+                {a.devices.none}
               </p>
+              <div class="part-inner" data-revoked-block hidden>
+                <h2>{a.devices.revoked}</h2>
+                <ul class="devices" data-revoked />
+              </div>
               <p class="note left">{a.home.private}</p>
-              <button class="btn outline" type="button" data-logout>
-                {a.home.logout}
-              </button>
+              <a href={page('account')}>{a.devices.back}</a>
             </section>
           </>
         )
@@ -116,7 +454,9 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
         view === 'device' && (
           <>
             <h1>{a.device.heading}</h1>
-            <p class="loading" data-view="loading">{a.loading}</p>
+            <p class="loading" data-view="loading">
+              {a.loading}
+            </p>
             <form data-view="form" hidden>
               <p class="muted">{a.device.lead}</p>
               <label>
@@ -132,10 +472,12 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
                   placeholder="XXXX-XXXX"
                 />
               </label>
-              <button class="btn primary" type="submit">{a.device.next}</button>
+              <button class="btn primary" type="submit">
+                {a.device.next}
+              </button>
             </form>
             <section data-view="confirm" hidden>
-              <p>{a.device.asking}</p>
+              <p class="asking-q">{a.device.asking}</p>
               <dl class="asking">
                 <dt>{a.device.code}</dt>
                 <dd class="code" data-code />
@@ -167,7 +509,14 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
         )
       }
 
-      <p class="message" data-message role="alert" hidden></p>
+      <p class="message" data-message="page" role="alert" hidden></p>
+      {
+        view === 'device' && (
+          <p class="switch" data-too-many hidden>
+            <a href={page('account/devices')}>{a.devices.title}</a>
+          </p>
+        )
+      }
     </main>
     <Footer locale={locale} />
   </div>
@@ -191,7 +540,7 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     margin-bottom: 12px;
   }
   .account h2 {
-    margin: 36px 0 6px;
+    margin: 8px 0 0;
     font-size: 20px;
   }
   form,
@@ -199,6 +548,23 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     display: grid;
     gap: 16px;
     margin-top: 28px;
+  }
+  section form {
+    margin-top: 0;
+  }
+  .part,
+  .part-inner {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+  .part {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  section > .part:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
   label {
     display: grid;
@@ -234,26 +600,62 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     font-weight: 600;
     cursor: pointer;
   }
-  [data-logout] {
+  .account :global(.btn) {
     justify-self: start;
   }
-  button:disabled {
+  .providers .btn {
+    justify-self: stretch;
+  }
+  .btn.danger {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
+  }
+  .account :global(.btn.small) {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .account :global(button:disabled) {
     opacity: 0.6;
     cursor: progress;
   }
+  .providers {
+    display: grid;
+    gap: 10px;
+  }
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 0;
+    color: var(--fg-subtle);
+    font-size: 14px;
+  }
+  .or::before,
+  .or::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
   .switch {
     font-size: 15px;
+    margin: 0;
   }
   .loading {
     margin-top: 28px;
     color: var(--fg-subtle);
   }
   .message {
-    margin-top: 20px;
+    margin: 0;
     padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid var(--line-strong);
     font-size: 15px;
+  }
+  [data-message='page'],
+  [data-too-many] {
+    margin-top: 20px;
   }
   .message[data-kind='error'] {
     border-color: #e5484d;
@@ -263,11 +665,11 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     border-color: var(--ok);
   }
   .who {
-    margin-top: 8px;
+    margin: 0;
   }
   .note.left {
     text-align: left;
-    margin: 12px 0 0;
+    margin: 0;
   }
   :global(.tag) {
     display: inline-block;
@@ -281,10 +683,20 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
   .tag.warn {
     color: #e5a000;
   }
+  .methods {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .danger-zone h2 {
+    color: #e5484d;
+  }
+  .danger-zone p {
+    margin: 0;
+  }
   .devices {
     list-style: none;
     padding: 0;
-    margin: 8px 0 0;
+    margin: 0;
     display: grid;
     gap: 10px;
   }
@@ -303,13 +715,14 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     font-size: 13px;
   }
   .devices :global(.device.gone) {
-    opacity: 0.55;
+    opacity: 0.6;
   }
-  .devices :global(.btn.small) {
-    height: 36px;
-    padding: 0 12px;
-    font-size: 14px;
+  .devices :global(.btn) {
     flex-shrink: 0;
+  }
+  .asking-q {
+    font-weight: 600;
+    margin: 0;
   }
   .asking {
     display: grid;
@@ -330,6 +743,7 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
     overflow-wrap: anywhere;
   }
   .warn-box {
+    margin: 0;
     padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid #e5a000;
@@ -338,8 +752,10 @@ const titles = { login: a.login.title, register: a.register.title, account: a.ho
   .row {
     display: flex;
     gap: 12px;
+    flex-wrap: wrap;
   }
   .done {
     font-weight: 600;
+    margin: 0;
   }
 </style>

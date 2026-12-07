@@ -1,22 +1,31 @@
-// The account pages' only script: it talks to davish-api from the browser.
+// The account pages' only script: it talks to davish-api from the browser,
+// as davish-api's docs/WEB.md describes.
 //
 // The session lives in an httpOnly cookie the API sets, so this script never
 // sees it. What it does see is the CSRF token from /v1/me, which it keeps in
 // memory only and sends back as X-CSRF on every request that changes
 // something. Text from the API (e-mail, device names) is always put on the
-// page with textContent, never as HTML.
+// page with textContent, never as HTML, and the API's own error text is never
+// shown: each error code has a translated text here. One-time tokens from
+// e-mail links leave the address bar as soon as they are read.
+import type { Dict } from '../i18n/en'
 
-type Strings = Record<string, string> & {
-  login: Record<string, string>
-  register: Record<string, string>
-  home: Record<string, string>
-  device: Record<string, string>
-}
+type Strings = Dict['account']
 
 interface User {
   id: string
   email: string
   email_verified: boolean
+}
+
+interface Account {
+  email: string
+  email_verified: boolean
+  devices: number
+  records: number
+  sync_enabled: boolean
+  has_password: boolean
+  providers: string[] | null
 }
 
 interface Device {
@@ -27,7 +36,7 @@ interface Device {
   created_at: string
   last_seen_at: string
   revoked_at: string | null
-  current: boolean
+  revoked_reason: string | null
 }
 
 interface Pending {
@@ -39,6 +48,9 @@ interface Pending {
 
 const API: string =
   import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : 'https://api.davish.app')
+
+/** The sign-in providers this site has a button for, and their names. */
+const PROVIDERS: Record<string, string> = { github: 'GitHub', google: 'Google' }
 
 class ApiError extends Error {
   constructor(
@@ -88,33 +100,28 @@ async function me(): Promise<User | null> {
   }
 }
 
-// Never inside another site's frame: a page there could lay its own buttons
-// over Approve. (GitHub Pages cannot send frame-ancestors.)
-if (window.top !== window.self) {
-  document.documentElement.replaceChildren()
-  throw new Error('framed')
-}
-
-// The theme button in the top bar (the landing page wires it inline).
-document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-  const w = window as unknown as { __setTheme?: (t: string) => void }
-  w.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
-})
-
 const root = document.querySelector<HTMLElement>('[data-account]')!
 const t = JSON.parse(root.dataset.strings!) as Strings
 const base = root.dataset.base! // "/" or "/vi/"
 const lang = document.documentElement.lang
+const params = new URLSearchParams(location.search)
 
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
-const el = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!
+const el = <T extends HTMLElement = HTMLElement>(sel: string, scope: ParentNode = root) =>
+  scope.querySelector<T>(sel)!
 const when = (iso: string) =>
   new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+const page = (name: string) => `${base}${name}/`
 
-/** A message under a form; error ones are announced to screen readers. */
-function say(text: string, kind: 'error' | 'ok' = 'error') {
-  const box = el('[data-message]')
+/**
+ * A message: under the form or block it belongs to when there is one, else
+ * at the foot of the page. Error ones are announced to screen readers.
+ */
+function say(text: string, kind: 'error' | 'ok' = 'error', near?: Element) {
+  const box =
+    near?.closest('form, .part, .part-inner')?.querySelector<HTMLElement>('[data-message]') ??
+    el('[data-message="page"]')
   box.textContent = text
   box.dataset.kind = kind
   box.hidden = !text
@@ -128,7 +135,7 @@ function explain(e: unknown, codes: Record<string, string> = {}): string {
 
 /** Where to go after signing in: a path on this site only. */
 function next(fallback: string): string {
-  const raw = new URLSearchParams(location.search).get('next')
+  const raw = params.get('next')
   if (!raw) return fallback
   try {
     const u = new URL(raw, location.origin)
@@ -137,12 +144,24 @@ function next(fallback: string): string {
   return fallback
 }
 
-const page = (name: string) => `${base}${name}/`
-const loginFor = () => `${page('login')}?next=${encodeURIComponent(location.pathname + location.search)}`
+const signInFor = (back = location.pathname + location.search) =>
+  `${page('sign-in')}?next=${encodeURIComponent(back)}`
 
-/** Disables a form's controls while a request runs. */
-async function busy<T>(form: HTMLFormElement, work: () => Promise<T>): Promise<T> {
-  const controls = [...form.elements] as HTMLButtonElement[]
+/** Reads the one-time token from the address, then takes it out of the bar. */
+function takeToken(): string {
+  const token = params.get('token') ?? ''
+  if (token) {
+    const rest = new URLSearchParams(params)
+    rest.delete('token')
+    const q = rest.toString()
+    history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''))
+  }
+  return token
+}
+
+/** Disables a form's or block's buttons and fields while a request runs. */
+async function busy<T>(scope: Element, work: () => Promise<T>): Promise<T> {
+  const controls = [...scope.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input')]
   controls.forEach((c) => (c.disabled = true))
   try {
     return await work()
@@ -155,37 +174,92 @@ function show(name: string) {
   root.querySelectorAll<HTMLElement>('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== name))
 }
 
-async function loginPage() {
-  if (await me()) return location.replace(next(page('account')))
+/** Runs a form's submit handler with the page's usual care. */
+function onSubmit(form: HTMLFormElement, run: (data: FormData) => Promise<void>) {
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault()
+    say('', 'error', form)
+    const data = new FormData(form) // before busy(): disabled fields are left out
+    void busy(form, () => run(data))
+  })
+}
+
+/**
+ * Shows the "Continue with GitHub" buttons the API offers. They are plain
+ * links: the browser goes to the provider through the API and comes back to
+ * `back` on this site, signed in.
+ */
+async function providers(back: string, skip: string[] = []) {
+  const box = root.querySelector<HTMLElement>('[data-providers]')
+  if (!box) return
+  let offered: string[] = []
+  try {
+    offered = (await call<{ providers: string[] | null }>('GET', '/v1/auth/providers')).providers ?? []
+  } catch {
+    return // the form still works without them
+  }
+  let any = false
+  box.querySelectorAll<HTMLAnchorElement>('[data-provider]').forEach((a) => {
+    const id = a.dataset.provider!
+    const on = offered.includes(id) && !skip.includes(id)
+    a.hidden = !on
+    if (on) a.href = `${API}/v1/auth/oauth/${id}?next=${encodeURIComponent(back)}`
+    any ||= on
+  })
+  box.hidden = !any
+}
+
+/** Links to another account page keep the address to return to. */
+function keepNext() {
+  const raw = params.get('next')
+  if (!raw) return
+  root.querySelectorAll<HTMLAnchorElement>('[data-keep-next]').forEach((a) => {
+    a.href = `${a.pathname}?next=${encodeURIComponent(next(page('account')))}`
+  })
+}
+
+async function signInPage() {
+  const target = next(page('account'))
+  const error = params.get('error')
+  const info = params.get('info')
+  const user = await me()
+  if (user && !error && !info) return location.replace(target)
+
+  // Where the API sends the browser back after GitHub or Google.
+  const errors: Record<string, string> = {
+    oauth_denied: t.signIn.denied,
+    oauth_state: t.signIn.expired,
+    oauth_failed: t.signIn.providerFailed,
+    email_unverified: t.signIn.unverified,
+  }
+  if (error) say(errors[error] ?? t.failed)
+  if (info === 'link_sent') say(t.signIn.linkSent, 'ok')
+  if (error || info) history.replaceState(null, '', location.pathname)
+  if (user) return show('signed')
+
+  keepNext()
+  await providers(target)
   show('form')
   const form = el<HTMLFormElement>('form')
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault()
-    say('')
-    const data = new FormData(form)
+  onSubmit(form, async (data) => {
     try {
-      await busy(form, () =>
-        call('POST', '/v1/auth/login', { email: data.get('email'), password: data.get('password') }),
-      )
-      location.assign(next(page('account')))
+      await call('POST', '/v1/auth/login', { email: data.get('email'), password: data.get('password') })
+      location.assign(target)
     } catch (e) {
-      say(explain(e, { invalid_credentials: t.login.wrong, invalid_request: t.login.wrong }))
+      say(explain(e, { invalid_credentials: t.signIn.wrong, invalid_request: t.signIn.wrong }))
     }
   })
 }
 
 async function registerPage() {
   if (await me()) return location.replace(page('account'))
+  keepNext()
+  await providers(next(page('account')))
   show('form')
   const form = el<HTMLFormElement>('form')
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault()
-    say('')
-    const data = new FormData(form)
+  onSubmit(form, async (data) => {
     try {
-      await busy(form, () =>
-        call('POST', '/v1/auth/register', { email: data.get('email'), password: data.get('password') }),
-      )
+      await call('POST', '/v1/auth/register', { email: data.get('email'), password: data.get('password') })
       form.reset()
       say(t.register.done, 'ok')
     } catch (e) {
@@ -194,90 +268,263 @@ async function registerPage() {
   })
 }
 
-function deviceRow(d: Device, onRevoke: (d: Device) => void): HTMLLIElement {
-  const li = document.createElement('li')
-  li.className = 'device' + (d.revoked_at ? ' gone' : '')
-  const info = document.createElement('div')
-  const name = document.createElement('strong')
-  name.textContent = d.name
-  const tag = document.createElement('span')
-  tag.className = 'tag'
-  tag.textContent = d.current ? t.home.current : ''
-  tag.hidden = !d.current
-  const meta = document.createElement('p')
-  meta.className = 'muted'
-  meta.textContent = [
-    `${d.os} · Davish ${d.app_version}`,
-    fill(t.home.added, { d: when(d.created_at) }),
-    d.revoked_at ? fill(t.home.revoked, { d: when(d.revoked_at) }) : fill(t.home.seen, { d: when(d.last_seen_at) }),
-  ].join(' · ')
-  info.append(name, ' ', tag, meta)
-  li.append(info)
-  if (!d.revoked_at) {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.className = 'btn outline small'
-    b.textContent = t.home.revoke
-    b.addEventListener('click', () => onRevoke(d))
-    li.append(b)
+async function forgotPage() {
+  show('form')
+  const form = el<HTMLFormElement>('form')
+  onSubmit(form, async (data) => {
+    try {
+      await call('POST', '/v1/auth/forgot-password', { email: data.get('email') })
+      say(t.forgot.sent, 'ok')
+    } catch (e) {
+      say(explain(e, { invalid_request: t.forgot.invalid }))
+    }
+  })
+}
+
+async function resetPage() {
+  const token = takeToken()
+  if (!token) return show('bad')
+  show('form')
+  const form = el<HTMLFormElement>('form')
+  onSubmit(form, async (data) => {
+    try {
+      await call('POST', '/v1/auth/reset-password', { token, password: data.get('password') })
+      show('done')
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+      say(explain(e, { invalid_request: t.badPassword }))
+    }
+  })
+}
+
+async function verifyPage() {
+  const token = takeToken()
+  if (!token) return show('bad')
+  try {
+    await call('POST', '/v1/auth/verify-email', { token })
+    show('done')
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+    throw e
   }
-  return li
+}
+
+/** Connecting GitHub or Google to an account waits for a press, never the page load. */
+async function linkPage() {
+  const token = takeToken()
+  if (!token) return show('bad')
+  show('form')
+  const button = el<HTMLButtonElement>('[data-connect]')
+  button.addEventListener('click', () =>
+    busy(button.parentElement!, async () => {
+      say('')
+      try {
+        const r = await call<{ csrf: string }>('POST', '/v1/auth/link-provider', { token })
+        csrf = r.csrf
+        show('done')
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+        say(explain(e))
+      }
+    }),
+  )
+}
+
+/** Deleting an account that has no password: the link from the e-mail. */
+async function deleteLinkPage() {
+  // Signed in first, with the token still in the address to come back to.
+  if (!(await me())) return location.replace(signInFor())
+  const token = takeToken()
+  if (!token) return show('bad')
+  show('form')
+  const form = el<HTMLFormElement>('[data-delete]')
+  onSubmit(form, async (data) => {
+    try {
+      await call('DELETE', '/v1/account', { confirm: data.get('confirm'), token })
+      show('gone')
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+      say(explain(e, { invalid_request: t.remove.mismatch }))
+    }
+  })
 }
 
 async function accountPage() {
   const user = await me()
-  if (!user) return location.replace(loginFor())
-  el('[data-email]').textContent = user.email
-  el('[data-unverified]').hidden = user.email_verified
+  if (!user) return location.replace(signInFor())
+
+  let account: Account
+  const render = async () => {
+    account = await call<Account>('GET', '/v1/account')
+    const connected = (account.providers ?? []).filter((p) => p in PROVIDERS)
+    el('[data-email]').textContent = account.email
+    el('[data-unverified]').hidden = account.email_verified
+    el('[data-resend]').hidden = account.email_verified
+    el('[data-sync]').textContent = account.sync_enabled ? t.home.syncOn : t.home.syncOff
+    el('[data-counts]').textContent = fill(t.home.counts, { d: account.devices, r: account.records })
+
+    const names = connected.map((p) => PROVIDERS[p]!)
+    const methods = [
+      account.has_password ? t.home.hasPassword : fill(t.home.noPassword, { p: names.join(', ') }),
+      ...names.map((n) => fill(t.home.connected, { p: n })),
+    ]
+    el('[data-methods]').replaceChildren(
+      ...methods.map((m) => {
+        const li = document.createElement('li')
+        li.textContent = m
+        return li
+      }),
+    )
+    await providers(page('account'), connected)
+
+    el('[data-password-heading]').textContent = account.has_password ? t.home.change : t.home.set
+    el('[data-current]').hidden = !account.has_password
+    el<HTMLInputElement>('[data-current] input').required = account.has_password
+
+    el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
+    el('[data-delete]').hidden = !account.has_password
+    el('[data-delete-mail]').hidden = account.has_password
+  }
+  await render()
   show('home')
 
-  const list = el<HTMLUListElement>('[data-devices]')
-  const load = async () => {
+  const resend = el<HTMLButtonElement>('[data-resend]')
+  resend.addEventListener('click', () =>
+    busy(resend.parentElement!, async () => {
+      say('', 'error', resend)
+      try {
+        // 204: it was confirmed meanwhile.
+        if ((await call('POST', '/v1/auth/verify-email/resend')) === undefined) await render()
+        else say(t.home.resent, 'ok', resend)
+      } catch (e) {
+        say(explain(e), 'error', resend)
+      }
+    }),
+  )
+
+  const pw = el<HTMLFormElement>('[data-password]')
+  onSubmit(pw, async (data) => {
+    const body: Record<string, unknown> = { new_password: data.get('password') }
+    if (account.has_password) body.current_password = data.get('current')
     try {
-      const { devices } = await call<{ devices: Device[] }>('GET', '/v1/devices')
-      list.replaceChildren(...devices.map((d) => deviceRow(d, revoke)))
-      el('[data-none]').hidden = devices.length > 0
+      await call('POST', '/v1/account/password', body)
+      pw.reset()
+      await render()
+      say(t.home.saved, 'ok', pw)
     } catch (e) {
-      say(explain(e))
+      say(explain(e, { invalid_credentials: t.home.wrongCurrent, invalid_request: t.badPassword }), 'error', pw)
     }
-  }
-  const revoke = async (d: Device) => {
-    if (!confirm(fill(t.home.confirm, { name: d.name, os: d.os }))) return
-    say('')
-    try {
-      await call('DELETE', `/v1/devices/${encodeURIComponent(d.id)}`)
-      await load()
-    } catch (e) {
-      say(explain(e))
-    }
-  }
-  await load()
+  })
 
   el('[data-logout]').addEventListener('click', async () => {
     try {
       await call('POST', '/v1/auth/logout')
     } catch {}
-    location.replace(page('login'))
+    location.replace(page('sign-in'))
   })
+
+  const del = el<HTMLFormElement>('[data-delete]')
+  onSubmit(del, async (data) => {
+    try {
+      await call('DELETE', '/v1/account', { password: data.get('password'), confirm: data.get('confirm') })
+      show('gone')
+    } catch (e) {
+      say(explain(e, { invalid_credentials: t.remove.wrong, invalid_request: t.remove.mismatch }), 'error', del)
+    }
+  })
+
+  const request = el<HTMLButtonElement>('[data-delete-request]')
+  request.addEventListener('click', () =>
+    busy(request.parentElement!, async () => {
+      say('', 'error', request)
+      try {
+        await call('POST', '/v1/account/delete-request')
+        say(t.remove.linkSent, 'ok', request)
+      } catch (e) {
+        say(explain(e), 'error', request)
+      }
+    }),
+  )
+}
+
+function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {
+  const li = document.createElement('li')
+  li.className = 'device' + (d.revoked_at ? ' gone' : '')
+  const info = document.createElement('div')
+  const name = document.createElement('strong')
+  name.textContent = d.name
+  const meta = document.createElement('p')
+  meta.className = 'muted'
+  const reasons: Record<string, string> = {
+    user: t.devices.byUser,
+    self: t.devices.bySelf,
+    token_reuse: t.devices.byReuse,
+  }
+  meta.textContent = [
+    `${d.os} · Davish ${d.app_version}`,
+    fill(t.devices.added, { d: when(d.created_at) }),
+    d.revoked_at
+      ? [fill(t.devices.revokedAt, { d: when(d.revoked_at) }), reasons[d.revoked_reason ?? '']]
+          .filter(Boolean)
+          .join(', ')
+      : fill(t.devices.seen, { d: when(d.last_seen_at) }),
+  ].join(' · ')
+  info.append(name, meta)
+  li.append(info)
+  if (!d.revoked_at) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'btn outline small'
+    b.textContent = t.devices.revoke
+    b.addEventListener('click', () => onRevoke(d, b))
+    li.append(b)
+  }
+  return li
+}
+
+async function devicesPage() {
+  if (!(await me())) return location.replace(signInFor())
+  const load = async () => {
+    const { devices } = await call<{ devices: Device[] }>('GET', '/v1/devices')
+    const active = devices.filter((d) => !d.revoked_at)
+    const gone = devices.filter((d) => d.revoked_at)
+    el('[data-active]').replaceChildren(...active.map((d) => deviceRow(d, revoke)))
+    el('[data-revoked]').replaceChildren(...gone.map((d) => deviceRow(d, revoke)))
+    el('[data-none]').hidden = active.length > 0
+    el('[data-revoked-block]').hidden = gone.length === 0
+    el('[data-reuse]').hidden = !gone.some((d) => d.revoked_reason === 'token_reuse')
+  }
+  const revoke = async (d: Device, b: HTMLButtonElement) => {
+    if (!confirm(fill(t.devices.confirm, { name: d.name, os: d.os }))) return
+    say('')
+    b.disabled = true
+    try {
+      await call('DELETE', `/v1/devices/${encodeURIComponent(d.id)}`)
+      await load()
+    } catch (e) {
+      b.disabled = false
+      say(explain(e))
+    }
+  }
+  await load()
+  show('home')
 }
 
 async function devicePage() {
-  if (!(await me())) return location.replace(loginFor())
+  if (!(await me())) return location.replace(signInFor())
   const form = el<HTMLFormElement>('form')
   const input = el<HTMLInputElement>('input[name=code]')
-  const given = new URLSearchParams(location.search).get('code')
+  const given = params.get('code')
   if (given) input.value = given.toUpperCase().slice(0, 12)
   show('form')
 
   let code = ''
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault()
+  onSubmit(form, async () => {
+    el('[data-too-many]').hidden = true
     say('')
     code = input.value.trim().toUpperCase()
     try {
-      const p = await busy(form, () =>
-        call<Pending>('GET', `/v1/auth/device/lookup?user_code=${encodeURIComponent(code)}`),
-      )
+      const p = await call<Pending>('GET', `/v1/auth/device/lookup?user_code=${encodeURIComponent(code)}`)
       el('[data-name]').textContent = p.device_name
       el('[data-os]').textContent = p.os
       el('[data-version]').textContent = p.app_version
@@ -289,20 +536,19 @@ async function devicePage() {
     }
   })
 
-  const decide = async (approve: boolean) => {
-    say('')
-    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-view=confirm] button')
-    buttons.forEach((b) => (b.disabled = true))
-    try {
-      await call('POST', approve ? '/v1/auth/device/approve' : '/v1/auth/device/deny', { user_code: code })
-      el('[data-done]').textContent = approve ? t.device.approved : t.device.denied
-      show('done')
-    } catch (e) {
-      say(explain(e, { not_found: t.device.missing, too_many_devices: t.device.tooMany }))
-    } finally {
-      buttons.forEach((b) => (b.disabled = false))
-    }
-  }
+  // Deny is as easy to press as Approve, and neither happens by itself.
+  const decide = (approve: boolean) =>
+    busy(el('[data-view=confirm]'), async () => {
+      say('')
+      try {
+        await call('POST', approve ? '/v1/auth/device/approve' : '/v1/auth/device/deny', { user_code: code })
+        el('[data-done]').textContent = approve ? t.device.approved : t.device.denied
+        show('done')
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'too_many_devices') el('[data-too-many]').hidden = false
+        say(explain(e, { not_found: t.device.missing, too_many_devices: t.device.tooMany }))
+      }
+    })
   el('[data-approve]').addEventListener('click', () => decide(true))
   el('[data-deny]').addEventListener('click', () => decide(false))
   el('[data-again]').addEventListener('click', () => {
@@ -313,13 +559,60 @@ async function devicePage() {
 }
 
 const pages: Record<string, () => Promise<unknown>> = {
-  login: loginPage,
+  'sign-in': signInPage,
   register: registerPage,
+  'forgot-password': forgotPage,
+  'reset-password': resetPage,
+  'verify-email': verifyPage,
+  'link-account': linkPage,
+  'delete-account': deleteLinkPage,
   account: accountPage,
+  'account/devices': devicesPage,
   device: devicePage,
 }
 
-pages[root.dataset.account!]!().catch((e: unknown) => {
-  show('')
-  say(explain(e))
-})
+/**
+ * Links from e-mails, the app and the API open the English pages. Someone
+ * arriving from outside the site whose browser prefers one of its other
+ * languages goes on to that language's page, with the same query (and so the
+ * token, which is read there). A visitor who picked a language on this site
+ * arrives from this site, and stays.
+ */
+function toPreferredLanguage(): boolean {
+  if (base !== '/' || document.referrer.startsWith(location.origin)) return false
+  const others = [...document.querySelectorAll<HTMLAnchorElement>('a[hreflang]')]
+    .map((a) => a.getAttribute('hreflang')!.split('-')[0]!.toLowerCase())
+    .filter((l) => l !== 'en')
+  for (const pref of navigator.languages) {
+    const l = pref.split('-')[0]!.toLowerCase()
+    if (l === 'en') return false
+    if (others.includes(l)) {
+      location.replace(`/${l}${location.pathname}${location.search}`)
+      return true
+    }
+  }
+  return false
+}
+
+function start() {
+  // Never inside another site's frame: a page there could lay its own buttons
+  // over Approve. (GitHub Pages cannot send frame-ancestors.)
+  if (window.top !== window.self) {
+    document.documentElement.replaceChildren()
+    return
+  }
+  if (toPreferredLanguage()) return
+
+  // The theme button in the top bar (the landing page wires it inline).
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const w = window as unknown as { __setTheme?: (t: string) => void }
+    w.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+  })
+
+  pages[root.dataset.account!]!().catch((e: unknown) => {
+    show('')
+    say(explain(e))
+  })
+}
+
+start()

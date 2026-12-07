@@ -1,8 +1,8 @@
 ---
 // The privacy policy (sync roadmap, stage 7). It says only what the app, this
 // website and davish-api do, as their code and docs/sync-spec.md describe:
-// change it with them, never ahead of them. English and Vietnamese; other
-// languages lead to English.
+// change it with them, never ahead of them. English, Vietnamese and Arabic;
+// other languages lead to English.
 import type { Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import Footer from './Footer.astro'
@@ -10,17 +10,17 @@ import Nav from './Nav.astro'
 
 /** Who runs the account service, where to write, and where it runs. */
 const owner = {
-  operator: { en: 'Tran Huu Dang (Vietnam)', vi: 'Tran Huu Dang (Việt Nam)' },
-  contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)' },
-  host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam' },
+  operator: { en: 'Tran Huu Dang (Vietnam)', vi: 'Tran Huu Dang (Việt Nam)', ar: 'Tran Huu Dang (فيتنام)' },
+  contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)', ar: '\u2066me@dangth.dev\u2069 أو \u2066daevizsh@gmail.com\u2069' },
+  host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam', ar: 'خادم افتراضي خاص (VPS) في فيتنام' },
 }
 const updated = '2026-12-07'
 
 interface Props {
-  locale: 'en' | 'vi'
+  locale: 'en' | 'vi' | 'ar'
 }
 const { locale } = Astro.props
-const langs: Locale[] = ['en', 'vi']
+const langs: Locale[] = ['en', 'vi', 'ar']
 
 const en = {
   title: 'Privacy',
@@ -196,7 +196,91 @@ const vi: typeof en = {
   ],
 }
 
-const c = locale === 'vi' ? vi : en
+const ar: typeof en = {
+  title: 'الخصوصية',
+  description: 'ما يحتفظ به تطبيق Davish وdavish.app وحساب Davish الاختياري عنك، ولكم من الوقت.',
+  updated: `آخر تعديل ${'\u2066'}${updated}${'\u2069'}.`,
+  sections: [
+    {
+      h: 'باختصار',
+      list: [
+        'لا يحتاج تطبيق Davish إلى حساب، ولا يرسل إلينا أي شيء عنك.',
+        'الحساب اختياري. إن أنشأته يحتفظ الخادم بعنوان بريدك الإلكتروني وأجهزتك وبياناتك المتزامنة، وهي مشفّرة على حاسوبك بمفتاح لا يملكه الخادم أبدًا.',
+        'لا إعلانات، ولا تحليلات، ولا تتبّع، ولا بيع للبيانات.',
+      ],
+    },
+    {
+      h: 'من يشغّله',
+      p: [
+        `يشغّل خدمة حساب Davish ${owner.operator.ar}. راسل ${owner.contact.ar} بخصوص أي شيء في هذه الصفحة.`,
+      ],
+    },
+    {
+      h: 'التطبيق',
+      p: [
+        'يتصل Davish بالخوادم التي تضيفها عبر SSH من حاسوبك. وكل ما يحتفظ به (الخوادم والإعدادات والأوامر المحفوظة والسجلات) يبقى على حاسوبك.',
+        'وإلى جانب SSH، اتصاله الوحيد بالإنترنت هو فحص التحديثات: يسأل GitHub Releases عن أحدث إصدار عند فتحه وكل 6 ساعات، وينزّل التحديث من GitHub حين تثبّته. ولا يُرسل شيء عنك. يمكنك إيقاف الفحص من \u2066Settings → Updates\u2069. وتسري على تلك الطلبات سياسة الخصوصية الخاصة بـ GitHub.',
+      ],
+    },
+    {
+      h: 'هذا الموقع',
+      p: [
+        'davish.app موقع ثابت تقدّمه GitHub Pages، فترى GitHub عنوان IP ومتصفحك كما في أي موقع تقدّمه. ولا يستخدم الموقع تحليلات ولا يضع ملفات تعريف ارتباط؛ والمظهر الفاتح أو الداكن الذي تختاره يُحفظ في متصفحك فقط.',
+        'وتتصل صفحات الحساب بـ api.davish.app من متصفحك. وتسجيل الدخول فيها يضع ملف تعريف ارتباط واحدًا يُبقيك مسجّلًا الدخول (انظر أدناه).',
+      ],
+    },
+    {
+      h: 'الحساب، إن أنشأته',
+      p: ['يحتفظ الخادم بما يلي:'],
+      list: [
+        'عنوان بريدك الإلكتروني وهل هو مؤكَّد؛',
+        'بصمة (hash) لكلمة مرور تسجيل الدخول (Argon2id) ولا يحتفظ بكلمة المرور نفسها أبدًا؛ أو، إن سجّلت الدخول عبر GitHub أو Google، معرّف ذلك الحساب وعنوانه البريدي؛',
+        'جلسات الموقع، وتنتهي كل جلسة بعد 30 يومًا دون استخدام وبعد 90 يومًا على الأكثر؛',
+        'أجهزتك: الاسم والنظام وإصدار Davish الذي يبلّغ به كل جهاز، ووقت اتصاله، ووقت آخر ظهور له (دون عنوان IP)، وهل سُجّل خروجه؛',
+        'بياناتك المتزامنة، وهي مشفّرة على حاسوبك قبل إرسالها: لكل سجل معرّف وحجم ونسخة ووقت تغيّره، ولا نوع السجل ولا أي شيء من محتواه أبدًا؛ وتُحفظ النسخ السابقة مدة من الزمن ليمكن التراجع عن أي تغيير؛',
+        'مفاتيح التشفير الخاصة بك، وهي نفسها مشفّرة بعبارة مرور المزامنة التي لا يتلقاها الخادم أبدًا؛',
+        'صورة ملفك الشخصي إن رفعتها: تُحفظ في Cloudinary على شكل مربع بعرض 256 بكسل (لا الملف الأصلي) وباسم عشوائي، ولا يحتفظ الخادم إلا بهذا الاسم. وإن سجّلت الدخول عبر GitHub أو Google فيُحفظ بدلًا من ذلك رابط الصورة التي يعرضانها، ويحمّلها متصفحك منهما.',
+      ],
+      after: [
+        'كلمات مرور خوادمك وعبارات المرور ومفاتيحك الخاصة ومفاتيح المضيفين التي وثقت بها لا تغادر حاسوبك أبدًا، سواء أنشأت حسابًا أم لا.',
+      ],
+    },
+    {
+      h: 'البريد الإلكتروني',
+      p: [
+        'لا نرسل رسائل إلا لتأكيد عنوانك، وإعادة تعيين كلمة المرور، وربط طريقة تسجيل دخول، وحذف حسابك، وإبلاغك بجهاز جديد أو بحدث أمني (استخدام رمز دخول قديم مرة أخرى، أو تغيير كلمة المرور). لا نشرات بريدية ولا تتبّع فيها. ويسلّمها Resend، فيتلقى عنوانك والرسالة.',
+      ],
+    },
+    {
+      h: 'تسجيل الدخول عبر GitHub أو Google',
+      p: [
+        'فقط إن اخترت ذلك. نطلب عنوان بريدك الإلكتروني وملفك الشخصي (ولا نحتفظ منه إلا برابط صورتك)، ونقرأهما مرة واحدة، ثم نتخلص من رمز المزوّد فورًا. وتسري على جانبهما شروط الخصوصية الخاصة بـ GitHub وGoogle.',
+      ],
+    },
+    {
+      h: 'أين يعمل، والسجلات',
+      p: [
+        `تعمل واجهة API وقاعدة بياناتها على ${owner.host.ar}. وتسجّل سجلاتها مسار كل طلب وحالته وزمنه، ولا تسجّل محتواه ولا الرموز ولا كلمات المرور ولا عنوان IP الكامل. ويُستخدم عنوان IP مقتطع لتحديد معدل الطلبات ويُحفظ 24 ساعة. أما Cloudinary (الصور) وResend (البريد) فيعملان خارج فيتنام، فما يتلقيانه يغادرها.`,
+      ],
+    },
+    {
+      h: 'إلى متى، والمغادرة',
+      p: [
+        'تُحفظ بيانات حسابك حتى تحذف الحساب. والحذف، من صفحة حسابك، يزيل حسابك وأجهزتك ومفاتيحك وبياناتك المتزامنة من الخادم فورًا، وصورتك المرفوعة من Cloudinary (مع إعادة المحاولة حتى يؤكد Cloudinary)؛ أما النسخ الموجودة في النسخ الاحتياطية للخادم فتزول خلال 35 يومًا. والسجل الذي تحذفه يترك علامة صغيرة (معرّفه ونسخته، دون محتوى) مدة تصل إلى 90 يومًا، لتعلم حواسيبك الأخرى بالحذف.',
+        'يمكنك أخذ بياناتك معك في أي وقت، بحساب أو بدونه: يكتب Export في التطبيق ملف .davish مشفّرًا.',
+        `لتسأل عمّا نحتفظ به عنك، أو لتصحيحه أو حذفه، راسل ${owner.contact.ar}.`,
+      ],
+    },
+    {
+      h: 'التغييرات',
+      p: [
+        'حين تتغير هذه الصفحة يتغير التاريخ في أعلاها، ويُذكر أي تغيير فيما نحتفظ به في سجل التغييرات أيضًا.',
+      ],
+    },
+  ],
+}
+
+const c = { en, vi, ar }[locale]
 ---
 
 <Base locale={locale} suffix="privacy/" title={`${c.title} · Davish`} description={c.description} langs={langs}>
@@ -247,7 +331,7 @@ const c = locale === 'vi' ? vi : en
   }
   section ul {
     margin: 10px 0;
-    padding-left: 22px;
+    padding-inline-start: 22px;
     display: grid;
     gap: 6px;
   }

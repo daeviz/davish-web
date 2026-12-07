@@ -358,6 +358,11 @@ export const fr: Dict = {
       appNote: "Vos serveurs et réglages sont sur votre ordinateur : Exporter, dans l’app Davish, les écrit dans un fichier .davish chiffré, sans compte.",
       failed: "Le fichier n’a pas pu être créé. Réessayez.",
     },
+    cover: {
+      change: "Changer la couverture",
+      remove: "Retirer la couverture",
+      confirmRemove: "Retirer votre image de couverture ? Le fond d’écran de Davish revient.",
+    },
     photo: {
       upload: "Ajouter une photo",
       change: "Changer la photo",

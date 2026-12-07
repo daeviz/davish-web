@@ -328,6 +328,11 @@ export const zh: Dict = {
       appNote: "你的服务器和设置保存在你的电脑上：在 Davish 应用中“导出”即可写入加密的 .davish 文件，无需账号。",
       failed: "无法生成文件，请重试。",
     },
+    cover: {
+      change: "更换封面",
+      remove: "移除封面",
+      confirmRemove: "移除封面图片？将重新显示 Davish 的壁纸。",
+    },
     photo: {
       upload: "上传照片",
       change: "更换照片",

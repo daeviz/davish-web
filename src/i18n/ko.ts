@@ -351,6 +351,11 @@ export const ko: Dict = {
       appNote: "서버와 설정은 내 컴퓨터에 있습니다. Davish 앱의 내보내기로 암호화된 .davish 파일을 만들 수 있으며 계정이 필요 없습니다.",
       failed: "파일을 만들지 못했습니다. 다시 시도하세요.",
     },
+    cover: {
+      change: "커버 변경",
+      remove: "커버 삭제",
+      confirmRemove: "커버 사진을 삭제할까요? Davish 배경화면이 다시 표시됩니다.",
+    },
     photo: {
       upload: "사진 올리기",
       change: "사진 변경",

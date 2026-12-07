@@ -396,7 +396,19 @@ const wide = view === 'account' || view === 'account/devices'
             </p>
             <div class="shell" data-view="home" hidden>
               <header class="profile-head">
-                <div class="cover" data-cover aria-hidden="true" />
+                <div class="cover">
+                  <img class="cover-img" data-cover-img alt="" referrerpolicy="no-referrer" hidden />
+                  <div class="cover-actions">
+                    <button class="cover-btn" type="button" data-cover-pick hidden>
+                      <Icon name="photo" size={16} />
+                      {a.cover.change}
+                    </button>
+                    <button class="cover-btn" type="button" data-cover-remove aria-label={a.cover.remove} title={a.cover.remove} hidden>
+                      <Icon name="trash" size={16} />
+                    </button>
+                  </div>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" data-cover-file hidden />
+                </div>
                 <div class="who">
                   <div class="avatar-box">
                     <span class="avatar identicon" data-identicon aria-hidden="true" />
@@ -1322,14 +1334,56 @@ const wide = view === 'account' || view === 'account/devices'
   .profile-head {
     display: grid;
   }
+  /* Davish's own wallpaper (the app's desktop), until one picks a cover. */
   .cover {
-    --hue: 220;
-    height: 168px;
+    --wp-base: #cdd7ea;
+    --wp-mix: 100%;
+    position: relative;
+    height: 200px;
     border-radius: 20px;
-    background:
-      radial-gradient(120% 140% at 0% 0%, hsl(var(--hue) 70% 62% / 0.9), transparent 55%),
-      radial-gradient(120% 140% at 100% 100%, hsl(calc(var(--hue) + 60) 70% 60% / 0.85), transparent 60%),
-      linear-gradient(120deg, hsl(var(--hue) 55% 55%), hsl(calc(var(--hue) + 40) 60% 58%));
+    overflow: hidden;
+    background-color: var(--wp-base);
+    background-image:
+      radial-gradient(circle at 18% 22%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 38%),
+      radial-gradient(circle at 82% 30%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 34%),
+      radial-gradient(circle at 60% 88%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 40%),
+      radial-gradient(circle at 30% 80%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 30%);
+    background-size: 100% 260%;
+    background-position: center;
+  }
+  :global([data-theme='dark']) .cover {
+    --wp-base: #161b27;
+    --wp-mix: 38%;
+  }
+  .cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-actions {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .cover-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 13.5px;
+    backdrop-filter: blur(6px);
+  }
+  .cover-btn:hover {
+    background: rgba(0, 0, 0, 0.6);
   }
   .who {
     display: grid;

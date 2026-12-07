@@ -14,6 +14,8 @@ export const fr: Dict = {
     changelog: "Nouveautés",
     blog: "Blog",
     account: "Compte",
+    devices: "Appareils",
+    signOut: "Se déconnecter",
   },
   hero: {
     title: "Un bureau pour vos serveurs Linux.",
@@ -289,6 +291,10 @@ export const fr: Dict = {
     },
     home: {
       title: "Votre compte",
+      overview: "Vue d’ensemble",
+      security: "Connexion et sécurité",
+      since: "Membre depuis",
+      sections: "Sections du compte",
       heading: "Votre compte",
       unverified: "Non confirmé",
       unverifiedLead: "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien que nous vous avons envoyé, pour pouvoir réinitialiser votre mot de passe si besoin.",

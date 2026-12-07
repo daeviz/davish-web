@@ -4,7 +4,7 @@ export const en = {
   title: 'Davish: a desktop for your Linux servers',
   description:
     'Terminal, files, Docker, logs, databases and more over plain SSH, in one desktop app for macOS, Windows and Linux. Nothing to install on the server.',
-  nav: { features: 'Features', security: 'Security', download: 'Download', docs: 'Docs', theme: 'Light or dark', changelog: 'Changelog', blog: 'Blog', account: 'Account' },
+  nav: { features: 'Features', security: 'Security', download: 'Download', docs: 'Docs', theme: 'Light or dark', changelog: 'Changelog', blog: 'Blog', account: 'Account', devices: 'Devices', signOut: 'Sign out' },
   hero: {
     title: 'A desktop for your Linux servers.',
     lead: 'Terminal, files, services, Docker, logs, databases and git over plain SSH, in one place that feels like an operating system.',
@@ -263,6 +263,10 @@ export const en = {
     },
     home: {
       title: "Your account",
+      overview: "Overview",
+      security: "Sign-in and security",
+      since: "Member since",
+      sections: "Account sections",
       heading: "Your account",
       unverified: "Not confirmed",
       unverifiedLead: "Your e-mail address is not confirmed yet. Open the link we sent you, so you can reset your password if you ever need to.",

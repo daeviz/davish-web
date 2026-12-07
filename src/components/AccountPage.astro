@@ -49,6 +49,15 @@ const providers = [
   { id: 'github', name: 'GitHub', icon: 'brand-github' },
   { id: 'google', name: 'Google', icon: 'brand-google' },
 ]
+/** The links a public profile can show, in this order (davish-api docs/WEB.md). */
+const socials = [
+  { id: 'github', label: 'GitHub', icon: 'brand-github', prefix: 'github.com/' },
+  { id: 'x', label: 'X', icon: 'brand-x', prefix: 'x.com/' },
+  { id: 'linkedin', label: 'LinkedIn', icon: 'brand-linkedin', prefix: 'linkedin.com/in/' },
+  { id: 'youtube', label: 'YouTube', icon: 'brand-youtube', prefix: 'youtube.com/@' },
+  { id: 'facebook', label: 'Facebook', icon: 'brand-facebook', prefix: 'facebook.com/' },
+  { id: 'website', label: 'Website', icon: 'world', prefix: '' },
+]
 /** The account and its devices get a wide column; the rest a narrow card. */
 const wide = view === 'account' || view === 'account/devices'
 ---
@@ -425,6 +434,8 @@ const wide = view === 'account' || view === 'account/devices'
                       </span>
                     </h1>
                     <p class="who-sub">
+                      <span class="handle" data-handle hidden />
+                      <span class="dot" aria-hidden="true" data-handle-dot hidden>·</span>
                       <span data-email />
                       <span class="dot" aria-hidden="true">·</span>
                       <span>
@@ -441,6 +452,10 @@ const wide = view === 'account' || view === 'account/devices'
                     <p class="message" data-message role="alert" hidden />
                   </div>
                   <div class="who-actions">
+                    <a class="btn outline small" data-public-link hidden>
+                      <Icon name="external-link" size={16} />
+                      {a.profile.view}
+                    </a>
                     <a class="btn outline small" href="#profile">
                       <Icon name="pencil" size={16} />
                       {a.profile.edit}
@@ -596,6 +611,131 @@ const wide = view === 'account' || view === 'account/devices'
                                 </button>
                               </div>
                             </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="at" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.username}</strong>
+                                <span class="muted" data-username-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-username-open>
+                                {a.profile.edit}
+                              </button>
+                            </div>
+                            <form class="sub-form" data-username-form hidden>
+                              <label>
+                                {a.profile.username}
+                                <input
+                                  name="username"
+                                  type="text"
+                                  autocomplete="username"
+                                  minlength="3"
+                                  maxlength="30"
+                                  pattern="[a-zA-Z0-9-]{3,30}"
+                                  spellcheck="false"
+                                />
+                                <small class="muted" data-username-hint />
+                              </label>
+                              <div class="pair start">
+                                <button class="btn primary small" type="submit">
+                                  {a.home.save}
+                                </button>
+                                <button class="btn outline small" type="button" data-username-close>
+                                  {a.home.cancel}
+                                </button>
+                              </div>
+                            </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="file-text" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.bio}</strong>
+                                <span class="muted bio-state" data-bio-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-bio-open>
+                                {a.profile.edit}
+                              </button>
+                            </div>
+                            <form class="sub-form" data-bio-form hidden>
+                              <label>
+                                {a.profile.bio}
+                                <textarea name="bio" rows="4" maxlength="300" />
+                                <small class="muted">{a.profile.bioHint}</small>
+                              </label>
+                              <div class="pair start">
+                                <button class="btn primary small" type="submit">
+                                  {a.home.save}
+                                </button>
+                                <button class="btn outline small" type="button" data-bio-close>
+                                  {a.home.cancel}
+                                </button>
+                              </div>
+                            </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="link" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.links}</strong>
+                                <span class="muted" data-links-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-links-open>
+                                {a.profile.edit}
+                              </button>
+                            </div>
+                            <form class="sub-form links-form" data-links-form hidden>
+                              {socials.map((x) => (
+                                <label class="link-row">
+                                  <span class="link-label">
+                                    <Icon name={x.icon} size={16} />
+                                    {x.label}
+                                  </span>
+                                  <span class="link-field">
+                                    {x.prefix && <span class="prefix">{x.prefix}</span>}
+                                    <input
+                                      name={x.id}
+                                      type={x.id === 'website' ? 'url' : 'text'}
+                                      maxlength={x.id === 'website' ? 200 : 100}
+                                      spellcheck="false"
+                                      placeholder={x.id === 'website' ? 'https://' : ''}
+                                    />
+                                  </span>
+                                </label>
+                              ))}
+                              <small class="muted">{a.profile.linksHint}</small>
+                              <div class="pair start">
+                                <button class="btn primary small" type="submit">
+                                  {a.home.save}
+                                </button>
+                                <button class="btn outline small" type="button" data-links-close>
+                                  {a.home.cancel}
+                                </button>
+                              </div>
+                            </form>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="world" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.public}</strong>
+                                <span class="muted" data-public-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-public-toggle />
+                            </div>
                             <p class="message" data-message role="alert" hidden />
                           </li>
                         </ul>
@@ -1313,6 +1453,59 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .items :global(.item.gone) {
     opacity: 0.65;
+  }
+  .bio-state {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .handle {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  textarea {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 400;
+    resize: vertical;
+  }
+  .links-form {
+    gap: 10px;
+  }
+  .link-row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .link-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .link-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .link-field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .prefix {
+    padding-left: 12px;
+    color: var(--fg-subtle);
+    font-weight: 400;
+    font-size: 14px;
+    white-space: nowrap;
   }
   .sub-form {
     padding: 16px;

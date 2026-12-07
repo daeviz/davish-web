@@ -34,7 +34,7 @@ The API is `https://api.davish.app`, or `http://localhost:8080` under `npm run d
 
 ## Deploy
 
-`.github/workflows/site.yml` builds and publishes on every push to `main`, once a day, by hand, and when the app repo sends a `repository_dispatch` of type `app-changed` (after a release, so the download buttons point at the new files).
+`.github/workflows/site.yml` builds and publishes on every push to `main`, once a day, by hand, and on a `repository_dispatch`: `app-changed` from the app repo (after a release, so the download buttons point at the new files) or `blog-changed` from daeviz/blog-davish (after a post lands). Both are sent with a fine-grained token that has only "Contents: Read and write" on this repo, which can be one token used by both.
 
 ## License
 

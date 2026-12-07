@@ -70,7 +70,8 @@ async function start() {
 
   let p: Profile
   try {
-    const res = await fetch(`${API}/v1/users/${encodeURIComponent(name)}`)
+    // Always asked again: a profile just made private must not show from the cache.
+    const res = await fetch(`${API}/v1/users/${encodeURIComponent(name)}`, { cache: 'no-cache' })
     if (!res.ok) throw new Error(String(res.status))
     p = (await res.json()) as Profile
   } catch {
@@ -81,6 +82,9 @@ async function start() {
   document.title = `${p.name || '@' + p.username} · Davish`
   el('[data-name]').textContent = p.name || `@${p.username}`
   el('[data-handle]').textContent = `@${p.username}`
+  // No name: the title is the username already, so it is not said twice.
+  el('[data-handle]').hidden = !p.name
+  root.querySelector<HTMLElement>('.sub .dot')!.hidden = !p.name
   const [y, m] = p.member_since.split('-').map(Number)
   el('[data-since]').textContent = fill(t.since, {
     d: y && m ? new Intl.DateTimeFormat(root.dataset.lang, { month: 'long', year: 'numeric' }).format(new Date(y, m - 1)) : '',

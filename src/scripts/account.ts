@@ -9,6 +9,8 @@
 // shown: each error code has a translated text here. One-time tokens from
 // e-mail links leave the address bar as soon as they are read.
 import type { Dict } from '../i18n/en'
+import { drawIdenticon } from './identicon'
+import { API, clearHint, saveHint } from './signed-in'
 
 type Strings = Dict['account']
 
@@ -21,13 +23,20 @@ interface User {
 interface Account {
   id: string
   email: string
+  /** The display name, or "". */
+  name: string
+  /** An address waiting for its link to be opened, or "". */
+  pending_email: string
   email_verified: boolean
+  created_at: string
   devices: number
   records: number
   sync_enabled: boolean
   has_password: boolean
   providers: string[] | null
   avatar_url: string
+  /** An uploaded cover picture, or "" for Davish's wallpaper. */
+  cover_url?: string
   avatar_uploaded: boolean
   avatar_upload: boolean
 }
@@ -49,9 +58,6 @@ interface Pending {
   app_version: string
   expires_in: number
 }
-
-const API: string =
-  import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : 'https://api.davish.app')
 
 /** The sign-in providers this site has a button for, and their names. */
 const PROVIDERS: Record<string, string> = { github: 'GitHub', google: 'Google' }
@@ -97,9 +103,13 @@ async function me(): Promise<User | null> {
   try {
     const r = await call<{ user: User; csrf: string }>('GET', '/v1/me')
     csrf = r.csrf
+    saveHint(r.user.id)
     return r.user
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) return null
+    if (e instanceof ApiError && e.status === 401) {
+      clearHint()
+      return null
+    }
     throw e
   }
 }
@@ -312,10 +322,17 @@ async function verifyPage() {
   const token = takeToken()
   if (!token) return show('bad')
   try {
-    await call('POST', '/v1/auth/verify-email', { token })
+    const r = await call<{ changed_email?: boolean; email?: string } | undefined>('POST', '/v1/auth/verify-email', {
+      token,
+    })
+    if (r?.changed_email && r.email) el('[data-done-text]').textContent = fill(t.verify.changed, { email: r.email })
     show('done')
   } catch (e) {
     if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+    if (e instanceof ApiError && e.code === 'email_taken') {
+      el('[data-bad-text]').textContent = t.verify.taken
+      return show('bad')
+    }
     throw e
   }
 }
@@ -360,61 +377,76 @@ async function deleteLinkPage() {
   })
 }
 
-const SVG = 'http://www.w3.org/2000/svg'
+/** The column on the left of the account's pages: picture, address, sign out. */
+async function fillSide(account: Account) {
+  saveHint(account.id, account.avatar_url)
+  const ident = el('[data-identicon]')
+  const img = el<HTMLImageElement>('[data-avatar]')
+  if (account.avatar_url) img.src = account.avatar_url
+  else img.removeAttribute('src')
+  img.hidden = !account.avatar_url
+  ident.hidden = Boolean(account.avatar_url)
+  if (!account.avatar_url) await drawIdenticon(ident, account.id)
+  el('[data-title]').textContent = account.name || account.email
+  el('[data-email]').textContent = account.email
+  el('[data-since-short]').textContent = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
+    new Date(account.created_at),
+  )
+  el('[data-unverified]').hidden = account.email_verified
+  // A cover of one's own, or Davish's own wallpaper.
+  const cover = el<HTMLImageElement>('[data-cover-img]')
+  if (account.cover_url) cover.src = account.cover_url
+  else cover.removeAttribute('src')
+  cover.hidden = !account.cover_url
+  el('[data-cover-pick]').hidden = !account.avatar_upload
+  el('[data-cover-remove]').hidden = !account.cover_url
+}
+
+function wireLogout() {
+  el('[data-logout]').addEventListener('click', async () => {
+    try {
+      await call('POST', '/v1/auth/logout')
+    } catch {}
+    clearHint()
+    location.replace(page('sign-in'))
+  })
+}
 
 /**
- * The default picture, in the manner of GitHub's: a 5 by 5 pattern, mirrored
- * left to right, in one colour, all drawn from the SHA-256 of the account's
- * id, so it is the same on every visit and different for each account. It
- * says nothing about the person (not even a letter of the address).
+ * The account page shows one section at a time, named in the address
+ * (#security). Moving between them changes only the right side: the page is
+ * not loaded again. A section may load what it shows the first time it opens.
  */
-async function drawIdenticon(box: HTMLElement, seed: string) {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
-  const hue = ((h[0]! << 8) | h[1]!) % 360
-  const svg = document.createElementNS(SVG, 'svg')
-  svg.setAttribute('viewBox', '-0.75 -0.75 6.5 6.5')
-  svg.setAttribute('shape-rendering', 'crispEdges')
-  const bg = document.createElementNS(SVG, 'rect')
-  bg.setAttribute('x', '-1')
-  bg.setAttribute('y', '-1')
-  bg.setAttribute('width', '8')
-  bg.setAttribute('height', '8')
-  bg.setAttribute('fill', `hsl(${hue} 45% 92%)`)
-  svg.append(bg)
-  let on = 0
-  for (let y = 0; y < 5; y++) {
-    for (let x = 0; x < 3; x++) {
-      // One bit per cell of the left half and the middle column.
-      const bit = y * 3 + x
-      if (!((h[2 + (bit >> 3)]! >> (bit & 7)) & 1)) continue
-      on++
-      for (const cx of x === 2 ? [2] : [x, 4 - x]) {
-        const r = document.createElementNS(SVG, 'rect')
-        r.setAttribute('x', String(cx))
-        r.setAttribute('y', String(y))
-        r.setAttribute('width', '1')
-        r.setAttribute('height', '1')
-        r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
-        svg.append(r)
-      }
+function panels(onOpen: Record<string, () => void> = {}) {
+  const names = ['overview', 'profile', 'devices', 'security', 'data']
+  const opened = new Set<string>()
+  const pick = () => {
+    let want = location.hash.slice(1)
+    // Deleting the account sits at the end of the security section.
+    const toDelete = want === 'delete'
+    if (toDelete) want = 'security'
+    const name = names.includes(want) ? want : 'overview'
+    if (!opened.has(name)) {
+      opened.add(name)
+      onOpen[name]?.()
     }
+    root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name))
+    if (toDelete) requestAnimationFrame(() => el('#delete').scrollIntoView({ block: 'start' }))
+    root.querySelectorAll<HTMLAnchorElement>('[data-tab]').forEach((a) => {
+      if (a.dataset.tab === name) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
   }
-  // An empty pattern would look like a missing picture: fill the middle.
-  if (on === 0) {
-    const r = document.createElementNS(SVG, 'rect')
-    r.setAttribute('x', '1')
-    r.setAttribute('y', '1')
-    r.setAttribute('width', '3')
-    r.setAttribute('height', '3')
-    r.setAttribute('fill', `hsl(${hue} 58% 52%)`)
-    svg.append(r)
-  }
-  box.replaceChildren(svg)
+  window.addEventListener('hashchange', pick)
+  pick()
 }
 
 async function accountPage() {
+  // The devices' own address from before is now a section of this page.
+  if (root.dataset.account === 'account/devices') history.replaceState(null, '', `${page('account')}#devices`)
   const user = await me()
   if (!user) return location.replace(signInFor())
+  wireLogout()
 
   let offered: string[] = []
   try {
@@ -427,19 +459,12 @@ async function accountPage() {
   const render = async () => {
     account = await call<Account>('GET', '/v1/account')
     const connected = account.providers ?? []
-    await drawIdenticon(el('[data-identicon]'), account.id)
-    const img = el<HTMLImageElement>('[data-avatar]')
-    if (account.avatar_url) img.src = account.avatar_url
-    else img.removeAttribute('src')
-    img.hidden = !account.avatar_url
-    el('[data-identicon]').hidden = Boolean(account.avatar_url)
+    await fillSide(account)
     el('[data-photo-actions]').hidden = !account.avatar_upload && !account.avatar_uploaded
     el('[data-photo-pick]').hidden = !account.avatar_upload
     el('[data-photo-pick-text]').hidden = !account.avatar_upload
     el('[data-photo-pick-text]').textContent = account.avatar_uploaded ? t.photo.change : t.photo.upload
     el('[data-photo-remove]').hidden = !account.avatar_uploaded
-    el('[data-email]').textContent = account.email
-    el('[data-unverified]').hidden = account.email_verified
     el('[data-verify-box]').hidden = account.email_verified
 
     const chip = el('[data-sync-chip]')
@@ -465,62 +490,97 @@ async function accountPage() {
       link.href = `${API}/v1/auth/oauth/${id}?next=${encodeURIComponent(page('account'))}`
     })
 
+    // The overview's short list: how this account can sign in.
+    const summary: [string, string, boolean][] = [
+      [t.home.emailPassword, account.has_password ? t.home.passwordSet : t.home.passwordNone, account.has_password],
+      ...connected.filter((id) => PROVIDERS[id]).map((id): [string, string, boolean] => [PROVIDERS[id]!, t.home.connected, true]),
+    ]
+    el('[data-methods-summary]').replaceChildren(
+      ...summary.map(([name, state, on]) => {
+        const li = document.createElement('li')
+        const b = document.createElement('strong')
+        b.textContent = name
+        const c = document.createElement('span')
+        c.className = on ? 'chip ok' : 'chip'
+        c.textContent = state
+        li.append(b, c)
+        return li
+      }),
+    )
+
+    el('[data-name-state]').textContent = account.name || t.profile.nameNone
+    el('[data-email-state]').textContent = account.email
+    const pending = el('[data-email-pending]')
+    pending.textContent = account.pending_email ? fill(t.profile.pending, { email: account.pending_email }) : ''
+    pending.hidden = !account.pending_email
+    el('[data-email-password]').hidden = !account.has_password
+    el<HTMLInputElement>('[data-email-password] input').required = account.has_password
+
     el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
     el('[data-delete]').hidden = !account.has_password
     el('[data-delete-mail]').hidden = account.has_password
   }
   await render()
   show('home')
+  panels({ devices: () => void devicesSection().catch((e: unknown) => say(explain(e))) })
 
   // A picture of one's own: the file goes from this page straight to
   // Cloudinary, with fields the API signed for this account's one place;
   // the API then checks Cloudinary's signature on the answer before showing
   // it (davish-api docs/WEB.md, "Profile picture").
-  const file = el<HTMLInputElement>('[data-photo-file]')
-  const photoBox = el('[data-photo-actions]')
-  root.querySelectorAll('[data-photo-pick], [data-photo-pick-text]').forEach((b) =>
-    b.addEventListener('click', () => file.click()),
-  )
-  file.addEventListener('change', () => {
-    const picked = file.files?.[0]
-    file.value = ''
-    if (!picked) return
-    say('', 'error', photoBox)
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) return say(t.photo.badType, 'error', photoBox)
-    if (picked.size > 5 * 1024 * 1024) return say(t.photo.tooBig, 'error', photoBox)
-    void busy(el('.me'), async () => {
-      try {
-        const sign = await call<{ url: string; fields: Record<string, string> }>('POST', '/v1/account/avatar/upload')
-        const form = new FormData()
-        for (const [k, v] of Object.entries(sign.fields)) form.append(k, v)
-        form.append('file', picked)
-        let answer: { version?: number; signature?: string }
+  // Pictures of one's own (the photo, and the cover): the file goes from
+  // this page straight to Cloudinary, with fields the API signed for this
+  // account's one place; the API then checks Cloudinary's signature on the
+  // answer before showing it (davish-api docs/WEB.md).
+  const pictures = (kind: 'avatar' | 'cover', input: HTMLInputElement, near: HTMLElement, pickers: string) => {
+    root.querySelectorAll(pickers).forEach((b) => b.addEventListener('click', () => input.click()))
+    input.addEventListener('change', () => {
+      const picked = input.files?.[0]
+      input.value = ''
+      if (!picked) return
+      say('', 'error', near)
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(picked.type)) return say(t.photo.badType, 'error', near)
+      if (picked.size > 5 * 1024 * 1024) return say(t.photo.tooBig, 'error', near)
+      void busy(el('.profile-head'), async () => {
         try {
-          const res = await fetch(sign.url, { method: 'POST', body: form })
-          answer = (await res.json()) as typeof answer
-          if (!res.ok) throw new Error('upload')
-        } catch {
-          return say(t.photo.failed, 'error', photoBox)
+          const sign = await call<{ url: string; fields: Record<string, string> }>('POST', `/v1/account/${kind}/upload`)
+          const form = new FormData()
+          for (const [k, v] of Object.entries(sign.fields)) form.append(k, v)
+          form.append('file', picked)
+          let answer: { version?: number; signature?: string }
+          try {
+            const res = await fetch(sign.url, { method: 'POST', body: form })
+            answer = (await res.json()) as typeof answer
+            if (!res.ok) throw new Error('upload')
+          } catch {
+            return say(t.photo.failed, 'error', near)
+          }
+          await call('PUT', `/v1/account/${kind}`, { version: answer.version, signature: answer.signature })
+          await render()
+        } catch (e) {
+          say(explain(e, { invalid_request: t.photo.failed, not_found: t.photo.failed }), 'error', near)
         }
-        await call('PUT', '/v1/account/avatar', { version: answer.version, signature: answer.signature })
-        await render()
-      } catch (e) {
-        say(explain(e, { invalid_request: t.photo.failed, not_found: t.photo.failed }), 'error', photoBox)
-      }
+      })
     })
-  })
-  el('[data-photo-remove]').addEventListener('click', () => {
-    if (!confirm(t.photo.confirmRemove)) return
-    void busy(el('.me'), async () => {
-      say('', 'error', photoBox)
-      try {
-        await call('DELETE', '/v1/account/avatar')
-        await render()
-      } catch (e) {
-        say(explain(e), 'error', photoBox)
-      }
+  }
+  const remove = (kind: 'avatar' | 'cover', button: string, question: string, near: HTMLElement) =>
+    el(button).addEventListener('click', () => {
+      if (!confirm(question)) return
+      void busy(el('.profile-head'), async () => {
+        say('', 'error', near)
+        try {
+          await call('DELETE', `/v1/account/${kind}`)
+          await render()
+        } catch (e) {
+          say(explain(e), 'error', near)
+        }
+      })
     })
-  })
+  const photoBox = el('[data-photo-actions]')
+  pictures('avatar', el<HTMLInputElement>('[data-photo-file]'), photoBox, '[data-photo-pick], [data-photo-pick-text]')
+  remove('avatar', '[data-photo-remove]', t.photo.confirmRemove, photoBox)
+  pictures('cover', el<HTMLInputElement>('[data-cover-file]'), photoBox, '[data-cover-pick]')
+  remove('cover', '[data-cover-remove]', t.cover.confirmRemove, photoBox)
 
   const resend = el<HTMLButtonElement>('[data-resend]')
   resend.addEventListener('click', () =>
@@ -532,6 +592,93 @@ async function accountPage() {
         else say(t.home.resent, 'ok', resend)
       } catch (e) {
         say(explain(e), 'error', resend)
+      }
+    }),
+  )
+
+  // The name: a small form under its row.
+  const nameForm = el<HTMLFormElement>('[data-name-form]')
+  const nameOpen = el<HTMLButtonElement>('[data-name-open]')
+  const closeName = () => {
+    nameForm.hidden = true
+    nameOpen.hidden = false
+  }
+  nameOpen.addEventListener('click', () => {
+    say('', 'error', nameForm)
+    el<HTMLInputElement>('[name=name]', nameForm).value = account.name ?? ''
+    nameForm.hidden = false
+    nameOpen.hidden = true
+    el<HTMLInputElement>('[name=name]', nameForm).focus()
+  })
+  el('[data-name-close]').addEventListener('click', closeName)
+  onSubmit(nameForm, async (data) => {
+    try {
+      await call('PUT', '/v1/account/profile', { name: String(data.get('name') ?? '').trim() })
+      closeName()
+      await render()
+      say(t.profile.saved, 'ok', nameForm)
+    } catch (e) {
+      say(explain(e, { invalid_request: t.profile.badName }), 'error', nameForm)
+    }
+  })
+
+  // A new address: the change waits for the link sent there.
+  const mailForm = el<HTMLFormElement>('[data-email-form]')
+  const mailOpen = el<HTMLButtonElement>('[data-email-open]')
+  const closeMail = () => {
+    mailForm.reset()
+    mailForm.hidden = true
+    mailOpen.hidden = false
+  }
+  mailOpen.addEventListener('click', () => {
+    say('', 'error', mailForm)
+    mailForm.hidden = false
+    mailOpen.hidden = true
+    el<HTMLInputElement>('[name=email]', mailForm).focus()
+  })
+  el('[data-email-close]').addEventListener('click', closeMail)
+  onSubmit(mailForm, async (data) => {
+    const email = String(data.get('email') ?? '').trim()
+    const body: Record<string, unknown> = { new_email: email }
+    if (account.has_password) body.password = data.get('password')
+    try {
+      await call('POST', '/v1/account/email', body)
+      closeMail()
+      await render()
+      say(fill(t.profile.sent, { email }), 'ok', mailForm)
+    } catch (e) {
+      say(
+        explain(e, {
+          invalid_request: t.profile.badEmail,
+          invalid_credentials: t.profile.wrong,
+          reauth_required: t.profile.reauth,
+        }),
+        'error',
+        mailForm,
+      )
+    }
+  })
+
+  // The account's information as a file; servers and settings are not in it.
+  const exportBtn = el<HTMLButtonElement>('[data-export]')
+  exportBtn.addEventListener('click', () =>
+    busy(exportBtn.closest('li')!, async () => {
+      say('', 'error', exportBtn)
+      try {
+        const res = await fetch(`${API}/v1/account/export`, { credentials: 'include' })
+        if (!res.ok) throw new Error(String(res.status))
+        // The API's header names the file, when the browser lets the page read it.
+        const name =
+          /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ??
+          `davish-account-${new Date().toISOString().slice(0, 10)}.json`
+        const url = URL.createObjectURL(await res.blob())
+        const link = document.createElement('a')
+        link.href = url
+        link.download = name
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      } catch {
+        say(t.data.failed, 'error', exportBtn)
       }
     }),
   )
@@ -564,12 +711,6 @@ async function accountPage() {
     }
   })
 
-  el('[data-logout]').addEventListener('click', async () => {
-    try {
-      await call('POST', '/v1/auth/logout')
-    } catch {}
-    location.replace(page('sign-in'))
-  })
 
   // Deleting opens behind its own button, then asks again.
   const delBody = el('[data-delete-body]')
@@ -590,6 +731,7 @@ async function accountPage() {
   onSubmit(del, async (data) => {
     try {
       await call('DELETE', '/v1/account', { password: data.get('password'), confirm: data.get('confirm') })
+      clearHint()
       show('gone')
     } catch (e) {
       say(explain(e, { invalid_credentials: t.remove.wrong, invalid_request: t.remove.mismatch }), 'error', del)
@@ -649,8 +791,8 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
   return li
 }
 
-async function devicesPage() {
-  if (!(await me())) return location.replace(signInFor())
+/** The devices section: loaded when it is first opened. */
+async function devicesSection() {
   const load = async () => {
     const { devices } = await call<{ devices: Device[] }>('GET', '/v1/devices')
     const active = devices.filter((d) => !d.revoked_at)
@@ -674,7 +816,6 @@ async function devicesPage() {
     }
   }
   await load()
-  show('home')
 }
 
 async function devicePage() {
@@ -734,7 +875,7 @@ const pages: Record<string, () => Promise<unknown>> = {
   'link-account': linkPage,
   'delete-account': deleteLinkPage,
   account: accountPage,
-  'account/devices': devicesPage,
+  'account/devices': accountPage,
   device: devicePage,
 }
 

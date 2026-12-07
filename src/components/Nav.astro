@@ -30,6 +30,8 @@ const fmt = new Intl.NumberFormat(t.lang)
 const home = suffix ? here.path : ''
 const account = `${here.path}account/`
 const accountPages = ['account/', 'account/devices/', 'sign-in/', 'register/', 'device/']
+const devices = `${here.path}account/#devices`
+const signIn = `${here.path}sign-in/`
 ---
 
 <header class="nav">
@@ -73,15 +75,31 @@ const accountPages = ['account/', 'account/devices/', 'sign-in/', 'register/', '
       <Icon name="brand-github" />
       {s.stars !== undefined && <span class="mono">{fmt.format(s.stars)}</span>}
     </a>
-    <a
-      class="nav-btn account"
-      href={account}
-      aria-label={t.nav.account}
-      aria-current={accountPages.includes(suffix) ? 'page' : undefined}
-    >
-      <Icon name="user-circle" size={18} />
-      <span>{t.nav.account}</span>
-    </a>
+    <div class="acct" data-nav-account data-sign-in={signIn}>
+      <a
+        class="nav-btn account"
+        href={account}
+        aria-label={t.nav.account}
+        aria-current={accountPages.includes(suffix) ? 'page' : undefined}
+      >
+        <span class="nav-icon"><Icon name="user-circle" size={18} /></span>
+        <span class="nav-avatar" aria-hidden="true">
+          <span class="nav-identicon" data-nav-identicon></span>
+          <img data-nav-photo alt="" width="26" height="26" referrerpolicy="no-referrer" hidden />
+        </span>
+        <span class="label">{t.nav.account}</span>
+      </a>
+      <ul data-nav-menu hidden>
+        <li class="who" data-nav-email></li>
+        <li><a href={account}>{t.nav.account}</a></li>
+        <li><a href={devices}>{t.nav.devices}</a></li>
+        <li><button type="button" data-nav-signout>{t.nav.signOut}</button></li>
+      </ul>
+    </div>
     <a class="nav-btn get" href={`${home}#download`}><Icon name="download" size={17} /><span>{t.nav.download}</span></a>
   </div>
 </header>
+
+<script>
+  import '../scripts/nav-account'
+</script>

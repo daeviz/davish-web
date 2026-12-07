@@ -285,7 +285,8 @@ p {
 }
 
 .nav-btn:hover,
-.lang:focus-within .nav-btn {
+.lang:focus-within .nav-btn,
+.acct.signed:focus-within .nav-btn {
   color: var(--fg);
   background: var(--raise);
   text-decoration: none;
@@ -293,6 +294,75 @@ p {
 
 .nav-btn.account[aria-current] {
   color: var(--fg);
+  background: var(--raise);
+}
+
+/* Signed in: the account's picture instead of the icon and the word. */
+.nav-btn.account .nav-icon {
+  display: flex;
+}
+.nav-avatar,
+.acct.signed .nav-icon,
+.acct.signed .label {
+  display: none !important;
+}
+.acct.signed .nav-avatar {
+  display: grid !important;
+}
+/* Signed in, the visitor has the app already: no Download button. */
+.actions:has(.acct.signed) .nav-btn.get {
+  display: none;
+}
+.acct.signed .nav-btn.account {
+  padding: 0 5px;
+}
+.nav-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--raise);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.nav-avatar img,
+.nav-identicon,
+.nav-identicon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.nav-avatar [hidden] {
+  display: none;
+}
+.acct ul[data-nav-menu] {
+  min-width: 220px;
+}
+.acct .who {
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.acct .who:empty {
+  display: none;
+}
+.acct button {
+  display: flex;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: pointer;
+}
+.acct button:hover {
   background: var(--raise);
 }
 
@@ -306,11 +376,13 @@ p {
 }
 
 /* Languages open on hover, or on focus from the keyboard. */
-.lang {
+.lang,
+.acct {
   position: relative;
 }
 
-.lang ul {
+.lang ul,
+.acct ul {
   position: absolute;
   inset-inline-end: 0;
   top: 100%;
@@ -332,7 +404,8 @@ p {
 }
 
 /* A bridge over the gap, so the menu stays open on the way down. */
-.lang ul::before {
+.lang ul::before,
+.acct ul::before {
   content: '';
   position: absolute;
   inset: -10px 0 auto;
@@ -340,13 +413,16 @@ p {
 }
 
 .lang:hover ul,
-.lang:focus-within ul {
+.lang:focus-within ul,
+.acct:hover ul,
+.acct:focus-within ul {
   opacity: 1;
   visibility: visible;
   translate: 0 6px;
 }
 
-.lang a {
+.lang a,
+.acct ul a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -356,7 +432,8 @@ p {
   font-size: 15px;
 }
 
-.lang a:hover {
+.lang a:hover,
+.acct ul a:hover {
   background: var(--raise);
   text-decoration: none;
 }
@@ -374,7 +451,7 @@ p {
 
 /* The account link keeps only its icon before the nav runs out of room. */
 @media (max-width: 1200px) {
-  .nav-btn.account span {
+  .nav-btn.account .label {
     display: none;
   }
 }
@@ -396,7 +473,7 @@ p {
   .nav-btn.nav-discord,
   .nav-btn .mono,
   .lang .nav-btn span,
-  .nav-btn.account span,
+  .nav-btn.account .label,
   .nav-btn.get span {
     display: none;
   }

@@ -1,5 +1,5 @@
 ---
-// The top bar, shared by the landing page and the changelog.
+// The top bar, shared by the landing page and the site's other pages.
 import { blogFor } from '../lib/blog'
 import { dicts, locales, type Locale } from '../i18n'
 import { links } from '../lib/release'
@@ -26,6 +26,10 @@ const docs = locale === 'en' ? '/docs/' : `/${locale}/docs/`
 const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
 const blog = blogFor(locale)
 const fmt = new Intl.NumberFormat(t.lang)
+// On other pages the landing page's sections are one step away.
+const home = suffix ? here.path : ''
+const account = `${here.path}account/`
+const accountPages = ['account/', 'account/devices/', 'sign-in/', 'register/', 'device/']
 ---
 
 <header class="nav">
@@ -34,9 +38,9 @@ const fmt = new Intl.NumberFormat(t.lang)
     <span>Davish</span>
   </a>
   <nav class="links" aria-label="Main">
-    <a href="#features">{t.nav.features}</a>
+    <a href={`${home}#features`}>{t.nav.features}</a>
     <a href={docs}>{t.nav.docs}</a>
-    <a href="#download">{t.nav.download}</a>
+    <a href={`${home}#download`}>{t.nav.download}</a>
     <a href={changelog}>{t.nav.changelog}</a>
     <a href={blog}>{t.nav.blog}</a>
   </nav>
@@ -64,11 +68,20 @@ const fmt = new Intl.NumberFormat(t.lang)
       <span class="sun"><Icon name="sun" size={17} /></span>
       <span class="moon"><Icon name="moon" size={17} /></span>
     </button>
-    <a class="nav-btn" href={links.discord} aria-label="Discord"><Icon name="brand-discord" /></a>
+    <a class="nav-btn discord" href={links.discord} aria-label="Discord"><Icon name="brand-discord" /></a>
     <a class="nav-btn" href={links.repo} aria-label="GitHub">
       <Icon name="brand-github" />
       {s.stars !== undefined && <span class="mono">{fmt.format(s.stars)}</span>}
     </a>
-    <a class="nav-btn get" href="#download"><Icon name="download" size={17} /><span>{t.nav.download}</span></a>
+    <a
+      class="nav-btn account"
+      href={account}
+      aria-label={t.nav.account}
+      aria-current={accountPages.includes(suffix) ? 'page' : undefined}
+    >
+      <Icon name="user-circle" size={18} />
+      <span>{t.nav.account}</span>
+    </a>
+    <a class="nav-btn get" href={`${home}#download`}><Icon name="download" size={17} /><span>{t.nav.download}</span></a>
   </div>
 </header>

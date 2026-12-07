@@ -8,6 +8,7 @@
 import { dicts, locales, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import Footer from './Footer.astro'
+import Icon from './Icon.astro'
 import Nav from './Nav.astro'
 
 export type View =
@@ -45,379 +46,527 @@ const titles: Record<View, string> = {
   device: a.device.title,
 }
 const providers = [
-  { id: 'github', name: 'GitHub' },
-  { id: 'google', name: 'Google' },
+  { id: 'github', name: 'GitHub', icon: 'brand-github' },
+  { id: 'google', name: 'Google', icon: 'brand-google' },
 ]
+/** The account and its devices get a wide column; the rest a narrow card. */
+const wide = view === 'account' || view === 'account/devices'
 ---
 
 <Base locale={locale} suffix={`${view}/`} title={`${titles[view]} · Davish`} description={a.optional} noindex>
   <div class="frame">
     <Nav locale={locale} suffix={`${view}/`} />
-    <main class="account" data-account={view} data-base={base} data-strings={JSON.stringify(a)}>
+    <main
+      class:list={['account', { wide }]}
+      data-account={view}
+      data-base={base}
+      data-strings={JSON.stringify(a)}
+    >
       <noscript><p class="note">{a.noscript}</p></noscript>
 
       {
-        view === 'sign-in' && (
-          <>
-            <h1>{a.signIn.heading}</h1>
-            <p class="muted">{a.optional}</p>
+        !wide && (
+          <div class="card">
+            <div class="head">
+              <img src="/favicon.svg" alt="" width="40" height="40" />
+              <h1>
+                {view === 'sign-in' && a.signIn.heading}
+                {view === 'register' && a.register.heading}
+                {view === 'forgot-password' && a.forgot.heading}
+                {view === 'reset-password' && a.reset.heading}
+                {view === 'verify-email' && a.verify.heading}
+                {view === 'link-account' && a.link.heading}
+                {view === 'delete-account' && a.remove.heading}
+                {view === 'device' && a.device.heading}
+              </h1>
+            </div>
+
             <p class="loading" data-view="loading">
-              {a.loading}
+              {view === 'verify-email' ? a.verify.working : a.loading}
             </p>
-            <section data-view="signed" hidden>
-              <p>{a.signIn.already}</p>
-              <a class="btn primary" href={page('account')}>
-                {a.toAccount}
-              </a>
-            </section>
-            <section data-view="form" hidden>
-              <div class="providers" data-providers hidden>
-                {providers.map((p) => (
-                  <a class="btn outline" data-provider={p.id} hidden>
-                    {fill(a.withProvider, { p: p.name })}
-                  </a>
-                ))}
-                <p class="or">
-                  <span>{a.or}</span>
+
+            {(view === 'sign-in' || view === 'register') && (
+              <>
+                {view === 'sign-in' && (
+                  <section data-view="signed" hidden>
+                    <p class="center">{a.signIn.already}</p>
+                    <a class="btn primary wide-btn" href={page('account')}>
+                      {a.toAccount}
+                    </a>
+                  </section>
+                )}
+                <section data-view="form" hidden>
+                  <div class="providers" data-providers hidden>
+                    {providers.map((p) => (
+                      <a class="btn outline wide-btn" data-provider={p.id} hidden>
+                        <Icon name={p.icon} />
+                        {fill(a.withProvider, { p: p.name })}
+                      </a>
+                    ))}
+                    <p class="or">
+                      <span>{a.or}</span>
+                    </p>
+                  </div>
+                  <form>
+                    <label>
+                      {a.email}
+                      <input name="email" type="email" autocomplete="username" required maxlength="254" />
+                    </label>
+                    <label>
+                      <span class="label-row">
+                        {a.password}
+                        {view === 'sign-in' && <a href={page('forgot-password')}>{a.signIn.forgot}</a>}
+                      </span>
+                      {view === 'sign-in' ? (
+                        <input
+                          name="password"
+                          type="password"
+                          autocomplete="current-password"
+                          required
+                          maxlength="256"
+                        />
+                      ) : (
+                        <input
+                          name="password"
+                          type="password"
+                          autocomplete="new-password"
+                          required
+                          minlength="10"
+                          maxlength="256"
+                          aria-describedby="pw-hint"
+                        />
+                      )}
+                      {view === 'register' && (
+                        <small id="pw-hint" class="muted">
+                          {a.passwordHint}
+                        </small>
+                      )}
+                    </label>
+                    {view === 'register' && (
+                      <p class="secret-note">
+                        <Icon name="key" size={16} />
+                        <span>{a.register.twoSecrets}</span>
+                      </p>
+                    )}
+                    <button class="btn primary wide-btn" type="submit">
+                      {view === 'sign-in' ? a.signIn.submit : a.register.submit}
+                    </button>
+                  </form>
+                  <p class="switch">
+                    {view === 'sign-in' ? a.signIn.none : a.register.have}{' '}
+                    <a href={page(view === 'sign-in' ? 'register' : 'sign-in')} data-keep-next>
+                      {view === 'sign-in' ? a.signIn.register : a.register.login}
+                    </a>
+                  </p>
+                </section>
+              </>
+            )}
+
+            {view === 'forgot-password' && (
+              <section data-view="form" hidden>
+                <p class="intro">{a.forgot.lead}</p>
+                <form>
+                  <label>
+                    {a.email}
+                    <input name="email" type="email" autocomplete="username" required maxlength="254" />
+                  </label>
+                  <button class="btn primary wide-btn" type="submit">
+                    {a.forgot.submit}
+                  </button>
+                </form>
+                <p class="switch">
+                  <a href={page('sign-in')}>{a.forgot.back}</a>
                 </p>
-              </div>
-              <form>
-                <label>
-                  {a.email}
-                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
-                </label>
-                <label>
-                  {a.password}
-                  <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
-                </label>
-                <button class="btn primary" type="submit">
-                  {a.signIn.submit}
-                </button>
-              </form>
-              <p class="muted switch">
-                <a href={page('forgot-password')}>{a.signIn.forgot}</a>
-              </p>
-              <p class="muted switch">
-                {a.signIn.none} <a href={page('register')} data-keep-next>{a.signIn.register}</a>
-              </p>
-            </section>
-          </>
-        )
-      }
+              </section>
+            )}
 
-      {
-        view === 'register' && (
-          <>
-            <h1>{a.register.heading}</h1>
-            <p class="muted">{a.optional}</p>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <section data-view="form" hidden>
-              <div class="providers" data-providers hidden>
-                {providers.map((p) => (
-                  <a class="btn outline" data-provider={p.id} hidden>
-                    {fill(a.withProvider, { p: p.name })}
+            {view === 'reset-password' && (
+              <>
+                <section data-view="form" hidden>
+                  <p class="intro">{a.reset.lead}</p>
+                  <form>
+                    <label>
+                      {a.newPassword}
+                      <input
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        minlength="10"
+                        maxlength="256"
+                        aria-describedby="pw-hint"
+                      />
+                      <small id="pw-hint" class="muted">
+                        {a.passwordHint}
+                      </small>
+                    </label>
+                    <button class="btn primary wide-btn" type="submit">
+                      {a.reset.submit}
+                    </button>
+                  </form>
+                </section>
+                <section data-view="done" hidden>
+                  <p class="result ok">
+                    <Icon name="circle-check" size={20} />
+                    <span>{a.reset.done}</span>
+                  </p>
+                  <a class="btn primary wide-btn" href={page('sign-in')}>
+                    {a.toSignIn}
                   </a>
-                ))}
-                <p class="or">
-                  <span>{a.or}</span>
+                </section>
+                <section data-view="bad" hidden>
+                  <p class="result bad">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.reset.bad}</span>
+                  </p>
+                  <a class="btn outline wide-btn" href={page('forgot-password')}>
+                    {a.reset.again}
+                  </a>
+                </section>
+              </>
+            )}
+
+            {view === 'verify-email' && (
+              <>
+                <section data-view="done" hidden>
+                  <p class="result ok">
+                    <Icon name="circle-check" size={20} />
+                    <span>{a.verify.done}</span>
+                  </p>
+                  <a class="btn primary wide-btn" href={page('account')}>
+                    {a.toAccount}
+                  </a>
+                </section>
+                <section data-view="bad" hidden>
+                  <p class="result bad">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.verify.bad}</span>
+                  </p>
+                  <a class="btn outline wide-btn" href={page('account')}>
+                    {a.toAccount}
+                  </a>
+                </section>
+              </>
+            )}
+
+            {view === 'link-account' && (
+              <>
+                <section data-view="form" hidden>
+                  <p class="result warn">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.link.lead}</span>
+                  </p>
+                  <div class="pair">
+                    <button class="btn primary" type="button" data-connect>
+                      {a.link.submit}
+                    </button>
+                    <a class="btn outline" href={base}>
+                      {a.link.cancel}
+                    </a>
+                  </div>
+                </section>
+                <section data-view="done" hidden>
+                  <p class="result ok">
+                    <Icon name="circle-check" size={20} />
+                    <span>{a.link.done}</span>
+                  </p>
+                  <a class="btn primary wide-btn" href={page('account')}>
+                    {a.toAccount}
+                  </a>
+                </section>
+                <section data-view="bad" hidden>
+                  <p class="result bad">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.link.bad}</span>
+                  </p>
+                </section>
+              </>
+            )}
+
+            {view === 'delete-account' && (
+              <>
+                <section data-view="form" hidden>
+                  <p class="result bad">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.remove.leadLink}</span>
+                  </p>
+                  <form data-delete>
+                    <label>
+                      {a.remove.typeEmail}
+                      <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
+                    </label>
+                    <button class="btn danger wide-btn" type="submit">
+                      {a.remove.submit}
+                    </button>
+                  </form>
+                </section>
+                <section data-view="gone" hidden>
+                  <p class="result ok">
+                    <Icon name="circle-check" size={20} />
+                    <span>{a.remove.gone}</span>
+                  </p>
+                </section>
+                <section data-view="bad" hidden>
+                  <p class="result bad">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.remove.bad}</span>
+                  </p>
+                  <a class="btn outline wide-btn" href={page('account')}>
+                    {a.toAccount}
+                  </a>
+                </section>
+              </>
+            )}
+
+            {view === 'device' && (
+              <>
+                <form data-view="form" hidden>
+                  <p class="intro">{a.device.lead}</p>
+                  <label>
+                    {a.device.code}
+                    <input
+                      name="code"
+                      class="code"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      required
+                      maxlength="12"
+                      placeholder="XXXX-XXXX"
+                    />
+                  </label>
+                  <button class="btn primary wide-btn" type="submit">
+                    {a.device.next}
+                  </button>
+                </form>
+                <section data-view="confirm" hidden>
+                  <p class="asking-q">{a.device.asking}</p>
+                  <div class="asking">
+                    <p class="big-code" data-code />
+                    <dl>
+                      <dt>{a.device.name}</dt>
+                      <dd data-name />
+                      <dt>{a.device.os}</dt>
+                      <dd data-os />
+                      <dt>{a.device.version}</dt>
+                      <dd data-version />
+                    </dl>
+                  </div>
+                  <p class="result warn">
+                    <Icon name="alert-triangle" size={20} />
+                    <span>{a.device.check}</span>
+                  </p>
+                  <p class="muted small center" data-expires />
+                  <div class="pair">
+                    <button class="btn outline" type="button" data-deny>
+                      {a.device.deny}
+                    </button>
+                    <button class="btn primary" type="button" data-approve>
+                      {a.device.approve}
+                    </button>
+                  </div>
+                </section>
+                <section data-view="done" hidden>
+                  <p class="result ok">
+                    <Icon name="circle-check" size={20} />
+                    <span data-done />
+                  </p>
+                  <button class="btn outline wide-btn" type="button" data-again>
+                    {a.device.again}
+                  </button>
+                </section>
+                <p class="switch" data-too-many hidden>
+                  <a href={page('account/devices')}>{a.devices.title}</a>
                 </p>
-              </div>
-              <form>
-                <label>
-                  {a.email}
-                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
-                </label>
-                <label>
-                  {a.password}
-                  <input
-                    name="password"
-                    type="password"
-                    autocomplete="new-password"
-                    required
-                    minlength="10"
-                    maxlength="256"
-                    aria-describedby="pw-hint"
-                  />
-                  <small id="pw-hint" class="muted">
-                    {a.passwordHint}
-                  </small>
-                </label>
-                <p class="note left">{a.register.twoSecrets}</p>
-                <button class="btn primary" type="submit">
-                  {a.register.submit}
-                </button>
-              </form>
-              <p class="muted switch">
-                {a.register.have} <a href={page('sign-in')} data-keep-next>{a.register.login}</a>
-              </p>
-            </section>
-          </>
+              </>
+            )}
+
+            <p class="message" data-message="page" role="alert" hidden />
+          </div>
         )
       }
 
-      {
-        view === 'forgot-password' && (
-          <>
-            <h1>{a.forgot.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <section data-view="form" hidden>
-              <p class="muted">{a.forgot.lead}</p>
-              <form>
-                <label>
-                  {a.email}
-                  <input name="email" type="email" autocomplete="username" required maxlength="254" />
-                </label>
-                <button class="btn primary" type="submit">
-                  {a.forgot.submit}
-                </button>
-              </form>
-              <p class="muted switch">
-                <a href={page('sign-in')}>{a.forgot.back}</a>
-              </p>
-            </section>
-          </>
-        )
-      }
-
-      {
-        view === 'reset-password' && (
-          <>
-            <h1>{a.reset.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <section data-view="form" hidden>
-              <p class="muted">{a.reset.lead}</p>
-              <form>
-                <label>
-                  {a.newPassword}
-                  <input
-                    name="password"
-                    type="password"
-                    autocomplete="new-password"
-                    required
-                    minlength="10"
-                    maxlength="256"
-                    aria-describedby="pw-hint"
-                  />
-                  <small id="pw-hint" class="muted">
-                    {a.passwordHint}
-                  </small>
-                </label>
-                <button class="btn primary" type="submit">
-                  {a.reset.submit}
-                </button>
-              </form>
-            </section>
-            <section data-view="done" hidden>
-              <p class="done">{a.reset.done}</p>
-              <a class="btn primary" href={page('sign-in')}>
-                {a.toSignIn}
-              </a>
-            </section>
-            <section data-view="bad" hidden>
-              <p>{a.reset.bad}</p>
-              <a class="btn outline" href={page('forgot-password')}>
-                {a.reset.again}
-              </a>
-            </section>
-          </>
-        )
-      }
-
-      {
-        view === 'verify-email' && (
-          <>
-            <h1>{a.verify.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.verify.working}
-            </p>
-            <section data-view="done" hidden>
-              <p class="done">{a.verify.done}</p>
-              <a class="btn primary" href={page('account')}>
-                {a.toAccount}
-              </a>
-            </section>
-            <section data-view="bad" hidden>
-              <p>{a.verify.bad}</p>
-              <a class="btn outline" href={page('account')}>
-                {a.toAccount}
-              </a>
-            </section>
-          </>
-        )
-      }
-
-      {
-        view === 'link-account' && (
-          <>
-            <h1>{a.link.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <section data-view="form" hidden>
-              <p class="warn-box">{a.link.lead}</p>
-              <div class="row">
-                <button class="btn primary" type="button" data-connect>
-                  {a.link.submit}
-                </button>
-                <a class="btn outline" href={base}>
-                  {a.link.cancel}
-                </a>
-              </div>
-            </section>
-            <section data-view="done" hidden>
-              <p class="done">{a.link.done}</p>
-              <a class="btn primary" href={page('account')}>
-                {a.toAccount}
-              </a>
-            </section>
-            <section data-view="bad" hidden>
-              <p>{a.link.bad}</p>
-            </section>
-          </>
-        )
-      }
-
-      {
-        view === 'delete-account' && (
-          <>
-            <h1>{a.remove.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <section data-view="form" hidden>
-              <p class="warn-box">{a.remove.leadLink}</p>
-              <form data-delete>
-                <label>
-                  {a.remove.typeEmail}
-                  <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
-                </label>
-                <button class="btn danger" type="submit">
-                  {a.remove.submit}
-                </button>
-              </form>
-            </section>
-            <section data-view="gone" hidden>
-              <p class="done">{a.remove.gone}</p>
-            </section>
-            <section data-view="bad" hidden>
-              <p>{a.remove.bad}</p>
-              <a class="btn outline" href={page('account')}>
-                {a.toAccount}
-              </a>
-            </section>
-          </>
-        )
-      }
+      {(view === 'sign-in' || view === 'register') && <p class="aside-note">{a.optional}</p>}
 
       {
         view === 'account' && (
           <>
-            <h1>{a.home.heading}</h1>
             <p class="loading" data-view="loading">
               {a.loading}
             </p>
-            <section data-view="home" hidden>
-              <div class="part">
-                <p class="who">
-                  <span class="muted">{a.home.signedIn}</span> <strong data-email />{' '}
-                  <span class="tag warn" data-unverified hidden>
-                    {a.home.unverified}
-                  </span>
-                </p>
-                <button class="btn outline small" type="button" data-resend hidden>
-                  {a.home.resend}
-                </button>
-                <p class="message" data-message role="alert" hidden />
-              </div>
-
-              <div class="part">
-                <h2>{a.home.sync}</h2>
-                <p data-sync />
-                <p class="muted" data-counts />
-                <a href={page('account/devices')}>{a.home.devicesLink}</a>
-              </div>
-
-              <div class="part">
-                <h2>{a.home.methods}</h2>
-                <ul class="methods" data-methods />
-                <div class="providers" data-providers hidden>
-                  {providers.map((p) => (
-                    <a class="btn outline" data-provider={p.id} hidden>
-                      {fill(a.home.connect, { p: p.name })}
-                    </a>
-                  ))}
+            <div class="stack" data-view="home" hidden>
+              <header class="me">
+                <span class="avatar" data-initial aria-hidden="true" />
+                <div class="me-text">
+                  <h1>{a.home.heading}</h1>
+                  <p>
+                    <span data-email />{' '}
+                    <span class="chip warn" data-unverified hidden>
+                      {a.home.unverified}
+                    </span>
+                  </p>
                 </div>
-              </div>
-
-              <form class="part" data-password>
-                <h2 data-password-heading />
-                <label data-current>
-                  {a.home.current}
-                  <input name="current" type="password" autocomplete="current-password" maxlength="256" />
-                </label>
-                <label>
-                  {a.newPassword}
-                  <input
-                    name="password"
-                    type="password"
-                    autocomplete="new-password"
-                    required
-                    minlength="10"
-                    maxlength="256"
-                    aria-describedby="pw-hint"
-                  />
-                  <small id="pw-hint" class="muted">
-                    {a.passwordHint}
-                  </small>
-                </label>
-                <button class="btn outline" type="submit">
-                  {a.home.save}
-                </button>
-                <p class="message" data-message role="alert" hidden />
-              </form>
-
-              <div class="part">
-                <p class="note left">{a.home.private}</p>
-                <button class="btn outline" type="button" data-logout>
+                <button class="btn outline small" type="button" data-logout>
+                  <Icon name="logout" size={16} />
                   {a.home.logout}
                 </button>
-              </div>
+              </header>
 
-              <div class="part danger-zone">
-                <h2>{a.remove.heading}</h2>
-                <p data-delete-lead />
-                <form data-delete hidden>
-                  <label>
-                    {a.password}
-                    <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
-                  </label>
-                  <label>
-                    {a.remove.typeEmail}
-                    <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
-                  </label>
-                  <button class="btn danger" type="submit">
-                    {a.remove.submit}
-                  </button>
-                  <p class="message" data-message role="alert" hidden />
-                </form>
-                <div class="part-inner" data-delete-mail hidden>
-                  <p class="muted">{a.remove.byMail}</p>
-                  <button class="btn outline" type="button" data-delete-request>
-                    {a.remove.sendLink}
+              <div class="notice" data-verify-box hidden>
+                <Icon name="mail" size={20} />
+                <div>
+                  <p>{a.home.unverifiedLead}</p>
+                  <button class="link-btn" type="button" data-resend>
+                    {a.home.resend}
                   </button>
                   <p class="message" data-message role="alert" hidden />
                 </div>
               </div>
-            </section>
-            <section data-view="gone" hidden>
-              <p class="done">{a.remove.gone}</p>
-            </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>{a.home.sync}</h2>
+                  <span class="chip" data-sync-chip />
+                </div>
+                <p class="muted" data-sync />
+                <div class="tiles">
+                  <a class="tile" href={page('account/devices')}>
+                    <strong data-devices-count />
+                    <span>{a.home.devicesStat}</span>
+                  </a>
+                  <div class="tile">
+                    <strong data-records-count />
+                    <span>{a.home.recordsStat}</span>
+                  </div>
+                </div>
+                <a class="manage" href={page('account/devices')}>
+                  {a.home.manage} →
+                </a>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>{a.home.methods}</h2>
+                </div>
+                <ul class="items">
+                  <li class="item-wrap">
+                    <div class="item">
+                      <span class="item-icon">
+                        <Icon name="key" />
+                      </span>
+                      <div class="item-text">
+                        <strong>{a.home.emailPassword}</strong>
+                        <span class="muted" data-password-state />
+                      </div>
+                      <button class="btn outline small" type="button" data-password-open />
+                    </div>
+                    <form class="sub-form" data-password hidden>
+                      <label data-current>
+                        {a.home.current}
+                        <input name="current" type="password" autocomplete="current-password" maxlength="256" />
+                      </label>
+                      <label>
+                        {a.newPassword}
+                        <input
+                          name="password"
+                          type="password"
+                          autocomplete="new-password"
+                          required
+                          minlength="10"
+                          maxlength="256"
+                          aria-describedby="pw-hint"
+                        />
+                        <small id="pw-hint" class="muted">
+                          {a.passwordHint}
+                        </small>
+                      </label>
+                      <div class="pair start">
+                        <button class="btn primary small" type="submit">
+                          {a.home.save}
+                        </button>
+                        <button class="btn outline small" type="button" data-password-close>
+                          {a.home.cancel}
+                        </button>
+                      </div>
+                    </form>
+                    <p class="message" data-message role="alert" hidden />
+                  </li>
+                  {providers.map((p) => (
+                    <li class="item-wrap" data-provider-row={p.id} hidden>
+                      <div class="item">
+                        <span class="item-icon">
+                          <Icon name={p.icon} />
+                        </span>
+                        <div class="item-text">
+                          <strong>{p.name}</strong>
+                        </div>
+                        <span class="chip ok" data-provider-on hidden>
+                          {a.home.connected}
+                        </span>
+                        <a class="btn outline small" data-provider={p.id} hidden>
+                          {a.home.connect}
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section class="card danger-zone">
+                <div class="card-head">
+                  <h2>{a.remove.heading}</h2>
+                  <button class="btn outline small danger-outline" type="button" data-delete-open>
+                    {a.remove.open}
+                  </button>
+                </div>
+                <div class="stack-sm" data-delete-body hidden>
+                  <p class="muted" data-delete-lead />
+                  <form class="sub-form" data-delete hidden>
+                    <label>
+                      {a.password}
+                      <input name="password" type="password" autocomplete="current-password" required maxlength="256" />
+                    </label>
+                    <label>
+                      {a.remove.typeEmail}
+                      <input name="confirm" type="email" autocomplete="off" required maxlength="254" />
+                    </label>
+                    <div class="pair start">
+                      <button class="btn danger small" type="submit">
+                        {a.remove.submit}
+                      </button>
+                      <button class="btn outline small" type="button" data-delete-close>
+                        {a.home.cancel}
+                      </button>
+                    </div>
+                    <p class="message" data-message role="alert" hidden />
+                  </form>
+                  <div class="stack-sm" data-delete-mail hidden>
+                    <p class="muted">{a.remove.byMail}</p>
+                    <div class="pair start">
+                      <button class="btn danger small" type="button" data-delete-request>
+                        {a.remove.sendLink}
+                      </button>
+                      <button class="btn outline small" type="button" data-delete-close>
+                        {a.home.cancel}
+                      </button>
+                    </div>
+                    <p class="message" data-message role="alert" hidden />
+                  </div>
+                </div>
+              </section>
+
+              <p class="aside-note">
+                <Icon name="lock" size={15} />
+                {a.home.private}
+              </p>
+            </div>
+            <div class="card narrow" data-view="gone" hidden>
+              <p class="result ok">
+                <Icon name="circle-check" size={20} />
+                <span>{a.remove.gone}</span>
+              </p>
+            </div>
+            <p class="message" data-message="page" role="alert" hidden />
           </>
         )
       }
@@ -425,96 +574,44 @@ const providers = [
       {
         view === 'account/devices' && (
           <>
+            <a class="back" href={page('account')}>
+              ← {a.devices.back}
+            </a>
             <h1>{a.devices.heading}</h1>
+            <p class="muted">{a.devices.lead}</p>
             <p class="loading" data-view="loading">
               {a.loading}
             </p>
-            <section data-view="home" hidden>
-              <p class="muted">{a.devices.lead}</p>
-              <p class="warn-box" data-reuse hidden>
-                {a.devices.reuse}
+            <div class="stack" data-view="home" hidden>
+              <p class="result warn" data-reuse hidden>
+                <Icon name="alert-triangle" size={20} />
+                <span>{a.devices.reuse}</span>
               </p>
-              <h2>{a.devices.active}</h2>
-              <ul class="devices" data-active />
-              <p class="muted" data-none hidden>
-                {a.devices.none}
+              <section class="card">
+                <div class="card-head">
+                  <h2>{a.devices.active}</h2>
+                </div>
+                <ul class="items" data-active />
+                <p class="muted" data-none hidden>
+                  {a.devices.none}
+                </p>
+              </section>
+              <section class="card" data-revoked-block hidden>
+                <div class="card-head">
+                  <h2>{a.devices.revoked}</h2>
+                </div>
+                <ul class="items" data-revoked />
+              </section>
+              <p class="aside-note">
+                <Icon name="lock" size={15} />
+                {a.home.private}
               </p>
-              <div class="part-inner" data-revoked-block hidden>
-                <h2>{a.devices.revoked}</h2>
-                <ul class="devices" data-revoked />
-              </div>
-              <p class="note left">{a.home.private}</p>
-              <a href={page('account')}>{a.devices.back}</a>
-            </section>
+            </div>
+            <p class="message" data-message="page" role="alert" hidden />
+            <template data-device-icon>
+              <Icon name="device-laptop" />
+            </template>
           </>
-        )
-      }
-
-      {
-        view === 'device' && (
-          <>
-            <h1>{a.device.heading}</h1>
-            <p class="loading" data-view="loading">
-              {a.loading}
-            </p>
-            <form data-view="form" hidden>
-              <p class="muted">{a.device.lead}</p>
-              <label>
-                {a.device.code}
-                <input
-                  name="code"
-                  class="code"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                  spellcheck="false"
-                  required
-                  maxlength="12"
-                  placeholder="XXXX-XXXX"
-                />
-              </label>
-              <button class="btn primary" type="submit">
-                {a.device.next}
-              </button>
-            </form>
-            <section data-view="confirm" hidden>
-              <p class="asking-q">{a.device.asking}</p>
-              <dl class="asking">
-                <dt>{a.device.code}</dt>
-                <dd class="code" data-code />
-                <dt>{a.device.name}</dt>
-                <dd data-name />
-                <dt>{a.device.os}</dt>
-                <dd data-os />
-                <dt>{a.device.version}</dt>
-                <dd data-version />
-              </dl>
-              <p class="muted" data-expires />
-              <p class="warn-box">{a.device.check}</p>
-              <div class="row">
-                <button class="btn primary" type="button" data-approve>
-                  {a.device.approve}
-                </button>
-                <button class="btn outline" type="button" data-deny>
-                  {a.device.deny}
-                </button>
-              </div>
-            </section>
-            <section data-view="done" hidden>
-              <p class="done" data-done />
-              <button class="btn outline" type="button" data-again>
-                {a.device.again}
-              </button>
-            </section>
-          </>
-        )
-      }
-
-      <p class="message" data-message="page" role="alert" hidden></p>
-      {
-        view === 'device' && (
-          <p class="switch" data-too-many hidden>
-            <a href={page('account/devices')}>{a.devices.title}</a>
-          </p>
         )
       }
     </main>
@@ -532,59 +629,160 @@ const providers = [
     display: none !important;
   }
   .account {
-    max-width: 460px;
+    max-width: 440px;
     margin: 0 auto;
-    padding: 96px 24px 64px;
+    padding: 72px 20px 72px;
   }
-  .account h1 {
-    margin-bottom: 12px;
+  .account.wide {
+    max-width: 680px;
   }
-  .account h2 {
-    margin: 8px 0 0;
-    font-size: 20px;
+  .account :global(.icon) {
+    flex-shrink: 0;
   }
+
+  /* Cards */
+  .card {
+    display: grid;
+    gap: 18px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+  }
+  .card.narrow {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .wide .card {
+    padding: 22px 24px;
+    gap: 14px;
+  }
+  .head {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  section,
   form,
-  section {
+  .stack,
+  .stack-sm {
     display: grid;
     gap: 16px;
-    margin-top: 28px;
-  }
-  section form {
-    margin-top: 0;
-  }
-  .part,
-  .part-inner {
-    display: grid;
-    gap: 12px;
     margin: 0;
   }
-  .part {
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
+  .stack {
+    gap: 18px;
   }
-  section > .part:first-child {
-    padding-top: 0;
-    border-top: 0;
+  .stack-sm {
+    gap: 12px;
   }
-  label {
-    display: grid;
-    gap: 6px;
-    font-weight: 600;
+
+  /* Text */
+  .account h1 {
+    margin: 0;
+  }
+  .wide > h1 {
+    font-size: 32px;
+    margin: 6px 0 6px;
+  }
+  .wide > .muted {
+    margin: 0 0 20px;
+  }
+  .intro,
+  .center {
+    margin: 0;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+  .muted {
+    color: var(--fg-muted);
+  }
+  .small {
+    font-size: 14px;
+  }
+  .card p {
+    margin: 0;
+  }
+  .aside-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    color: var(--fg-subtle);
+    font-size: 14px;
+    text-align: center;
+  }
+  .switch {
+    margin: 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--fg-muted);
+  }
+  .loading {
+    margin: 0;
+    color: var(--fg-subtle);
+    text-align: center;
+  }
+  .wide .loading {
+    text-align: left;
+  }
+  .back {
+    color: var(--fg-muted);
     font-size: 15px;
   }
+
+  /* Fields */
+  label {
+    display: grid;
+    gap: 7px;
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .label-row a {
+    font-weight: 500;
+  }
   input {
-    height: 46px;
+    height: 44px;
     padding: 0 14px;
     border-radius: 10px;
     border: 1px solid var(--line-strong);
-    background: var(--panel);
+    background: var(--bg);
     color: var(--fg);
     font: inherit;
     font-weight: 400;
+    transition: border-color 0.15s;
+  }
+  input:hover {
+    border-color: var(--fg-subtle);
   }
   input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+    border-color: transparent;
   }
   small {
     font-weight: 400;
@@ -592,33 +790,80 @@ const providers = [
   }
   .code {
     font-family: var(--mono);
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    text-align: center;
+    font-size: 18px;
   }
+  .secret-note {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--raise);
+    color: var(--fg-muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .secret-note :global(.icon) {
+    margin-top: 2px;
+    color: var(--accent);
+  }
+
+  /* Buttons */
   .account :global(button) {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
   }
   .account :global(.btn) {
-    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
   }
-  .providers .btn {
-    justify-self: stretch;
+  .wide-btn {
+    width: 100%;
+  }
+  .account :global(.btn.small) {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 14px;
+    border-radius: 9px;
   }
   .btn.danger {
     background: #e5484d;
     border-color: #e5484d;
     color: #fff;
   }
-  .account :global(.btn.small) {
-    height: 36px;
-    padding: 0 12px;
-    font-size: 14px;
+  .btn.danger:hover {
+    background: #d13c41;
+  }
+  .btn.danger-outline {
+    color: #e5484d;
+  }
+  .link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+  }
+  .link-btn:hover {
+    text-decoration: underline;
   }
   .account :global(button:disabled) {
     opacity: 0.6;
     cursor: progress;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pair.start {
+    display: flex;
+    flex-wrap: wrap;
   }
   .providers {
     display: grid;
@@ -628,9 +873,9 @@ const providers = [
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: var(--fg-subtle);
-    font-size: 14px;
+    font-size: 13px;
   }
   .or::before,
   .or::after {
@@ -638,101 +883,239 @@ const providers = [
     flex: 1;
     border-top: 1px solid var(--line);
   }
-  .switch {
-    font-size: 15px;
-    margin: 0;
-  }
-  .loading {
-    margin-top: 28px;
-    color: var(--fg-subtle);
-  }
+
+  /* Messages and results */
   .message {
     margin: 0;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-radius: 10px;
-    border: 1px solid var(--line-strong);
-    font-size: 15px;
+    font-size: 14.5px;
+    line-height: 1.5;
   }
-  [data-message='page'],
-  [data-too-many] {
-    margin-top: 20px;
+  .wide > .message {
+    margin-top: 16px;
   }
   .message[data-kind='error'] {
-    border-color: #e5484d;
+    background: rgba(229, 72, 77, 0.1);
     color: #e5484d;
   }
   .message[data-kind='ok'] {
-    border-color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 12%, transparent);
+    color: var(--fg);
   }
-  .who {
+  .result {
+    display: flex;
+    gap: 12px;
     margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    line-height: 1.55;
+    font-size: 15px;
   }
-  .note.left {
-    text-align: left;
-    margin: 0;
+  .result :global(.icon) {
+    margin-top: 1px;
   }
-  :global(.tag) {
-    display: inline-block;
-    padding: 1px 8px;
+  .result.ok {
+    background: color-mix(in srgb, var(--ok) 12%, transparent);
+  }
+  .result.ok :global(.icon) {
+    color: var(--ok);
+  }
+  .result.warn {
+    background: rgba(229, 160, 0, 0.1);
+  }
+  .result.warn :global(.icon) {
+    color: #e5a000;
+  }
+  .result.bad {
+    background: rgba(229, 72, 77, 0.1);
+  }
+  .result.bad :global(.icon) {
+    color: #e5484d;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     background: var(--raise);
     color: var(--fg-muted);
+    white-space: nowrap;
   }
-  .tag.warn {
+  .chip.ok {
+    background: color-mix(in srgb, var(--ok) 15%, transparent);
+    color: var(--ok);
+  }
+  .chip.warn {
+    background: rgba(229, 160, 0, 0.14);
     color: #e5a000;
   }
-  .methods {
-    margin: 0;
-    padding-left: 20px;
-  }
-  .danger-zone h2 {
-    color: #e5484d;
-  }
-  .danger-zone p {
-    margin: 0;
-  }
-  .devices {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 10px;
-  }
-  .devices :global(.device) {
+
+  /* The account */
+  .me {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--panel);
+    gap: 16px;
+    margin-bottom: 6px;
   }
-  .devices :global(.device p) {
-    margin: 4px 0 0;
-    font-size: 13px;
-  }
-  .devices :global(.device.gone) {
-    opacity: 0.6;
-  }
-  .devices :global(.btn) {
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    font: 700 24px var(--display);
     flex-shrink: 0;
   }
-  .asking-q {
-    font-weight: 600;
+  .me-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .me-text h1 {
+    font-size: 28px;
+  }
+  .me-text p {
+    margin: 4px 0 0;
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .notice {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(229, 160, 0, 0.1);
+  }
+  .notice :global(.icon) {
+    color: #e5a000;
+    margin-top: 2px;
+  }
+  .notice > div {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+  .notice p {
     margin: 0;
   }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tile {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--raise);
+    color: var(--fg-muted);
+    font-size: 14px;
+  }
+  a.tile:hover {
+    text-decoration: none;
+    outline: 1px solid var(--line-strong);
+  }
+  .tile strong {
+    color: var(--fg);
+    font: 700 26px var(--display);
+  }
+  .manage {
+    justify-self: start;
+    font-size: 14.5px;
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .items > :global(li + li) {
+    border-top: 1px solid var(--line);
+  }
+  .item-wrap {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .items > :global(li:first-child) {
+    padding-top: 2px;
+  }
+  .items > :global(li:last-child) {
+    padding-bottom: 0;
+  }
+  .items :global(.item) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .items :global(.item-icon) {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--raise);
+    color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+  .items :global(.item-text) {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .items :global(.item-text strong) {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .items :global(.item.gone) {
+    opacity: 0.65;
+  }
+  .sub-form {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--raise);
+  }
+  .sub-form input {
+    background: var(--panel);
+  }
+  .danger-zone {
+    border-color: rgba(229, 72, 77, 0.35);
+  }
+
+  /* The device code */
+  .asking-q {
+    margin: 0;
+    text-align: center;
+    font-weight: 650;
+    font-size: 17px;
+  }
   .asking {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--raise);
+  }
+  .big-code {
+    margin: 0;
+    text-align: center;
+    font: 600 28px var(--mono);
+    letter-spacing: 0.16em;
+  }
+  .asking dl {
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: 8px 18px;
     margin: 0;
-    padding: 14px 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    background: var(--panel);
+    font-size: 15px;
   }
   .asking dt {
     color: var(--fg-muted);
@@ -742,20 +1125,19 @@ const providers = [
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .warn-box {
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #e5a000;
-    font-size: 15px;
-  }
-  .row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .done {
-    font-weight: 600;
-    margin: 0;
+
+  @media (max-width: 560px) {
+    .account {
+      padding-top: 40px;
+    }
+    .card {
+      padding: 22px 18px;
+    }
+    .me {
+      flex-wrap: wrap;
+    }
+    .me .btn {
+      order: 3;
+    }
   }
 </style>

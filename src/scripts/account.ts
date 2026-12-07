@@ -114,14 +114,21 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 const page = (name: string) => `${base}${name}/`
 
+/** The message box nearest to an element: the first one up its ancestors. */
+function boxNear(near: Element): HTMLElement | null {
+  for (let n: Element | null = near; n && n !== root; n = n.parentElement) {
+    const box = n.querySelector<HTMLElement>('[data-message]:not([data-message="page"])')
+    if (box) return box
+  }
+  return null
+}
+
 /**
- * A message: under the form or block it belongs to when there is one, else
- * at the foot of the page. Error ones are announced to screen readers.
+ * A message: next to the form or button it belongs to when there is one,
+ * else the page's own. Error ones are announced to screen readers.
  */
 function say(text: string, kind: 'error' | 'ok' = 'error', near?: Element) {
-  const box =
-    near?.closest('form, .part, .part-inner')?.querySelector<HTMLElement>('[data-message]') ??
-    el('[data-message="page"]')
+  const box = (near && boxNear(near)) ?? el('[data-message="page"]')
   box.textContent = text
   box.dataset.kind = kind
   box.hidden = !text
@@ -353,33 +360,44 @@ async function accountPage() {
   const user = await me()
   if (!user) return location.replace(signInFor())
 
+  let offered: string[] = []
+  try {
+    offered = (await call<{ providers: string[] | null }>('GET', '/v1/auth/providers')).providers ?? []
+  } catch {
+    // Connect buttons are left out; the rest of the page still works.
+  }
+
   let account: Account
   const render = async () => {
     account = await call<Account>('GET', '/v1/account')
-    const connected = (account.providers ?? []).filter((p) => p in PROVIDERS)
+    const connected = account.providers ?? []
+    el('[data-initial]').textContent = account.email.slice(0, 1).toUpperCase()
     el('[data-email]').textContent = account.email
     el('[data-unverified]').hidden = account.email_verified
-    el('[data-resend]').hidden = account.email_verified
+    el('[data-verify-box]').hidden = account.email_verified
+
+    const chip = el('[data-sync-chip]')
+    chip.textContent = account.sync_enabled ? t.home.on : t.home.off
+    chip.classList.toggle('ok', account.sync_enabled)
     el('[data-sync]').textContent = account.sync_enabled ? t.home.syncOn : t.home.syncOff
-    el('[data-counts]').textContent = fill(t.home.counts, { d: account.devices, r: account.records })
+    el('[data-devices-count]').textContent = String(account.devices)
+    el('[data-records-count]').textContent = String(account.records)
 
-    const names = connected.map((p) => PROVIDERS[p]!)
-    const methods = [
-      account.has_password ? t.home.hasPassword : fill(t.home.noPassword, { p: names.join(', ') }),
-      ...names.map((n) => fill(t.home.connected, { p: n })),
-    ]
-    el('[data-methods]').replaceChildren(
-      ...methods.map((m) => {
-        const li = document.createElement('li')
-        li.textContent = m
-        return li
-      }),
-    )
-    await providers(page('account'), connected)
-
-    el('[data-password-heading]').textContent = account.has_password ? t.home.change : t.home.set
+    el('[data-password-state]').textContent = account.has_password ? t.home.passwordSet : t.home.passwordNone
+    el('[data-password-open]').textContent = account.has_password ? t.home.change : t.home.set
     el('[data-current]').hidden = !account.has_password
     el<HTMLInputElement>('[data-current] input').required = account.has_password
+
+    // A provider shows when it is connected, or when the API offers it.
+    root.querySelectorAll<HTMLElement>('[data-provider-row]').forEach((row) => {
+      const id = row.dataset.providerRow!
+      const on = connected.includes(id)
+      row.hidden = !on && !offered.includes(id)
+      el('[data-provider-on]', row).hidden = !on
+      const link = el<HTMLAnchorElement>('[data-provider]', row)
+      link.hidden = on
+      link.href = `${API}/v1/auth/oauth/${id}?next=${encodeURIComponent(page('account'))}`
+    })
 
     el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
     el('[data-delete]').hidden = !account.has_password
@@ -402,13 +420,27 @@ async function accountPage() {
     }),
   )
 
+  // The password form opens under its row.
   const pw = el<HTMLFormElement>('[data-password]')
+  const pwOpen = el<HTMLButtonElement>('[data-password-open]')
+  const closePw = () => {
+    pw.reset()
+    pw.hidden = true
+    pwOpen.hidden = false
+  }
+  pwOpen.addEventListener('click', () => {
+    say('', 'error', pw)
+    pw.hidden = false
+    pwOpen.hidden = true
+    el<HTMLInputElement>(account.has_password ? '[name=current]' : '[name=password]', pw).focus()
+  })
+  el('[data-password-close]').addEventListener('click', closePw)
   onSubmit(pw, async (data) => {
     const body: Record<string, unknown> = { new_password: data.get('password') }
     if (account.has_password) body.current_password = data.get('current')
     try {
       await call('POST', '/v1/account/password', body)
-      pw.reset()
+      closePw()
       await render()
       say(t.home.saved, 'ok', pw)
     } catch (e) {
@@ -423,7 +455,22 @@ async function accountPage() {
     location.replace(page('sign-in'))
   })
 
+  // Deleting opens behind its own button, then asks again.
+  const delBody = el('[data-delete-body]')
+  const delOpen = el<HTMLButtonElement>('[data-delete-open]')
+  delOpen.addEventListener('click', () => {
+    delBody.hidden = false
+    delOpen.hidden = true
+  })
   const del = el<HTMLFormElement>('[data-delete]')
+  root.querySelectorAll('[data-delete-close]').forEach((b) =>
+    b.addEventListener('click', () => {
+      del.reset()
+      delBody.querySelectorAll<HTMLElement>('[data-message]').forEach((m) => (m.hidden = true))
+      delBody.hidden = true
+      delOpen.hidden = false
+    }),
+  )
   onSubmit(del, async (data) => {
     try {
       await call('DELETE', '/v1/account', { password: data.get('password'), confirm: data.get('confirm') })
@@ -449,36 +496,40 @@ async function accountPage() {
 
 function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {
   const li = document.createElement('li')
-  li.className = 'device' + (d.revoked_at ? ' gone' : '')
+  li.className = 'item-wrap'
+  const row = document.createElement('div')
+  row.className = 'item' + (d.revoked_at ? ' gone' : '')
+  const icon = document.createElement('span')
+  icon.className = 'item-icon'
+  icon.append(el<HTMLTemplateElement>('[data-device-icon]').content.cloneNode(true))
   const info = document.createElement('div')
+  info.className = 'item-text'
   const name = document.createElement('strong')
   name.textContent = d.name
-  const meta = document.createElement('p')
+  const meta = document.createElement('span')
   meta.className = 'muted'
+  meta.textContent = `${d.os} · Davish ${d.app_version}`
+  const when2 = document.createElement('span')
+  when2.className = 'muted'
   const reasons: Record<string, string> = {
     user: t.devices.byUser,
     self: t.devices.bySelf,
     token_reuse: t.devices.byReuse,
   }
-  meta.textContent = [
-    `${d.os} · Davish ${d.app_version}`,
-    fill(t.devices.added, { d: when(d.created_at) }),
-    d.revoked_at
-      ? [fill(t.devices.revokedAt, { d: when(d.revoked_at) }), reasons[d.revoked_reason ?? '']]
-          .filter(Boolean)
-          .join(', ')
-      : fill(t.devices.seen, { d: when(d.last_seen_at) }),
-  ].join(' · ')
-  info.append(name, meta)
-  li.append(info)
+  when2.textContent = d.revoked_at
+    ? [fill(t.devices.revokedAt, { d: when(d.revoked_at) }), reasons[d.revoked_reason ?? '']].filter(Boolean).join(', ')
+    : [fill(t.devices.added, { d: when(d.created_at) }), fill(t.devices.seen, { d: when(d.last_seen_at) })].join(' · ')
+  info.append(name, meta, when2)
+  row.append(icon, info)
   if (!d.revoked_at) {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'btn outline small'
     b.textContent = t.devices.revoke
     b.addEventListener('click', () => onRevoke(d, b))
-    li.append(b)
+    row.append(b)
   }
+  li.append(row)
   return li
 }
 

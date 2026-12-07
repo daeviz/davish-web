@@ -386,6 +386,7 @@ export const fr: Dict = {
     license: "Davish est un logiciel libre sous licence GPL-3.0.",
     changelog: "Nouveautés",
     blog: "Blog",
+    privacy: "Confidentialité",
     issues: "Signaler un problème",
     language: "Langue",
   },

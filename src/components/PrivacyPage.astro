@@ -3,24 +3,16 @@
 // website and davish-api do, as their code and docs/sync-spec.md describe:
 // change it with them, never ahead of them. English and Vietnamese; other
 // languages lead to English.
-//
-// DRAFT. The three facts below are the owner's to give; the build stops
-// while any is missing, so the page cannot go out with a blank in it.
 import type { Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import Footer from './Footer.astro'
 import Nav from './Nav.astro'
 
+/** Who runs the account service, where to write, and where it runs. */
 const owner = {
-  /** Who runs the account service: a person's name and country, or a company. */
-  operator: 'TODO',
-  /** Where to write about privacy. */
-  contact: 'TODO',
-  /** Where the API and its database run: provider and region. */
-  host: 'TODO',
-}
-if (Object.values(owner).includes('TODO')) {
-  throw new Error('PrivacyPage: fill in operator, contact and host before publishing')
+  operator: { en: 'Tran Huu Dang (Vietnam)', vi: 'Tran Huu Dang (Việt Nam)' },
+  contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)' },
+  host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam' },
 }
 const updated = '2026-12-07'
 
@@ -46,7 +38,7 @@ const en = {
     {
       h: 'Who runs it',
       p: [
-        `The Davish account service is run by ${owner.operator}. Write to ${owner.contact} about anything on this page.`,
+        `The Davish account service is run by ${owner.operator.en}. Write to ${owner.contact.en} about anything on this page.`,
       ],
     },
     {
@@ -94,7 +86,7 @@ const en = {
     {
       h: 'Where it runs, and logs',
       p: [
-        `The API and its database run on ${owner.host}. Its logs record each request’s path, status and timing, never its contents, tokens, passwords or your full IP address. A shortened IP address is used for rate limits and kept 24 hours.`,
+        `The API and its database run on ${owner.host.en}. Its logs record each request’s path, status and timing, never its contents, tokens, passwords or your full IP address. A shortened IP address is used for rate limits and kept 24 hours. Cloudinary (pictures) and Resend (e-mail) run outside Vietnam, so what they receive leaves it.`,
       ],
     },
     {
@@ -102,7 +94,7 @@ const en = {
       p: [
         'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
         'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file.',
-        `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact}.`,
+        `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact.en}.`,
       ],
     },
     {
@@ -130,7 +122,7 @@ const vi: typeof en = {
     {
       h: 'Ai vận hành',
       p: [
-        `Dịch vụ tài khoản Davish do ${owner.operator} vận hành. Mọi câu hỏi về trang này, gửi tới ${owner.contact}.`,
+        `Dịch vụ tài khoản Davish do ${owner.operator.vi} vận hành. Mọi câu hỏi về trang này, gửi tới ${owner.contact.vi}.`,
       ],
     },
     {
@@ -178,7 +170,7 @@ const vi: typeof en = {
     {
       h: 'Chạy ở đâu, và log',
       p: [
-        `API và cơ sở dữ liệu chạy trên ${owner.host}. Log ghi đường dẫn, mã trạng thái và thời gian của mỗi yêu cầu, không bao giờ ghi nội dung, token, mật khẩu hay địa chỉ IP đầy đủ. Một địa chỉ IP đã rút gọn được dùng để giới hạn số lần thử và giữ 24 giờ.`,
+        `API và cơ sở dữ liệu chạy trên ${owner.host.vi}. Log ghi đường dẫn, mã trạng thái và thời gian của mỗi yêu cầu, không bao giờ ghi nội dung, token, mật khẩu hay địa chỉ IP đầy đủ. Một địa chỉ IP đã rút gọn được dùng để giới hạn số lần thử và giữ 24 giờ. Cloudinary (ảnh) và Resend (e-mail) chạy ngoài Việt Nam, nên những gì họ nhận được sẽ ra khỏi Việt Nam.`,
       ],
     },
     {
@@ -186,7 +178,7 @@ const vi: typeof en = {
       p: [
         'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
         'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa.',
-        `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact}.`,
+        `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact.vi}.`,
       ],
     },
     {

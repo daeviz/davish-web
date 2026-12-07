@@ -360,6 +360,7 @@ export const en = {
     license: 'Davish is free software under the GPL-3.0.',
     changelog: 'Changelog',
     blog: 'Blog',
+    privacy: 'Privacy',
     issues: 'Report an issue',
     language: 'Language',
   },

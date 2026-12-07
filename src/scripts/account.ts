@@ -23,6 +23,10 @@ interface User {
 interface Account {
   id: string
   email: string
+  /** The display name, or "". */
+  name: string
+  /** An address waiting for its link to be opened, or "". */
+  pending_email: string
   email_verified: boolean
   created_at: string
   devices: number
@@ -316,10 +320,17 @@ async function verifyPage() {
   const token = takeToken()
   if (!token) return show('bad')
   try {
-    await call('POST', '/v1/auth/verify-email', { token })
+    const r = await call<{ changed_email?: boolean; email?: string } | undefined>('POST', '/v1/auth/verify-email', {
+      token,
+    })
+    if (r?.changed_email && r.email) el('[data-done-text]').textContent = fill(t.verify.changed, { email: r.email })
     show('done')
   } catch (e) {
     if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
+    if (e instanceof ApiError && e.code === 'email_taken') {
+      el('[data-bad-text]').textContent = t.verify.taken
+      return show('bad')
+    }
     throw e
   }
 }
@@ -375,6 +386,8 @@ async function fillSide(account: Account) {
   ident.hidden = Boolean(account.avatar_url)
   if (!account.avatar_url) await drawIdenticon(ident, account.id)
   el('[data-email]').textContent = account.email
+  el('[data-name]').textContent = account.name ?? ''
+  el('[data-name]').hidden = !account.name
   el('[data-unverified]').hidden = account.email_verified
 }
 
@@ -394,7 +407,7 @@ function wireLogout() {
  * not loaded again. A section may load what it shows the first time it opens.
  */
 function panels(onOpen: Record<string, () => void> = {}) {
-  const names = ['overview', 'devices', 'security', 'delete']
+  const names = ['overview', 'profile', 'devices', 'security', 'data', 'delete']
   const opened = new Set<string>()
   const pick = () => {
     const want = location.hash.slice(1)
@@ -483,6 +496,14 @@ async function accountPage() {
       }),
     )
 
+    el('[data-name-state]').textContent = account.name || t.profile.nameNone
+    el('[data-email-state]').textContent = account.email
+    const pending = el('[data-email-pending]')
+    pending.textContent = account.pending_email ? fill(t.profile.pending, { email: account.pending_email }) : ''
+    pending.hidden = !account.pending_email
+    el('[data-email-password]').hidden = !account.has_password
+    el<HTMLInputElement>('[data-email-password] input').required = account.has_password
+
     el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
     el('[data-delete]').hidden = !account.has_password
     el('[data-delete-mail]').hidden = account.has_password
@@ -551,6 +572,93 @@ async function accountPage() {
         else say(t.home.resent, 'ok', resend)
       } catch (e) {
         say(explain(e), 'error', resend)
+      }
+    }),
+  )
+
+  // The name: a small form under its row.
+  const nameForm = el<HTMLFormElement>('[data-name-form]')
+  const nameOpen = el<HTMLButtonElement>('[data-name-open]')
+  const closeName = () => {
+    nameForm.hidden = true
+    nameOpen.hidden = false
+  }
+  nameOpen.addEventListener('click', () => {
+    say('', 'error', nameForm)
+    el<HTMLInputElement>('[name=name]', nameForm).value = account.name ?? ''
+    nameForm.hidden = false
+    nameOpen.hidden = true
+    el<HTMLInputElement>('[name=name]', nameForm).focus()
+  })
+  el('[data-name-close]').addEventListener('click', closeName)
+  onSubmit(nameForm, async (data) => {
+    try {
+      await call('PUT', '/v1/account/profile', { name: String(data.get('name') ?? '').trim() })
+      closeName()
+      await render()
+      say(t.profile.saved, 'ok', nameForm)
+    } catch (e) {
+      say(explain(e, { invalid_request: t.profile.badName }), 'error', nameForm)
+    }
+  })
+
+  // A new address: the change waits for the link sent there.
+  const mailForm = el<HTMLFormElement>('[data-email-form]')
+  const mailOpen = el<HTMLButtonElement>('[data-email-open]')
+  const closeMail = () => {
+    mailForm.reset()
+    mailForm.hidden = true
+    mailOpen.hidden = false
+  }
+  mailOpen.addEventListener('click', () => {
+    say('', 'error', mailForm)
+    mailForm.hidden = false
+    mailOpen.hidden = true
+    el<HTMLInputElement>('[name=email]', mailForm).focus()
+  })
+  el('[data-email-close]').addEventListener('click', closeMail)
+  onSubmit(mailForm, async (data) => {
+    const email = String(data.get('email') ?? '').trim()
+    const body: Record<string, unknown> = { new_email: email }
+    if (account.has_password) body.password = data.get('password')
+    try {
+      await call('POST', '/v1/account/email', body)
+      closeMail()
+      await render()
+      say(fill(t.profile.sent, { email }), 'ok', mailForm)
+    } catch (e) {
+      say(
+        explain(e, {
+          invalid_request: t.profile.badEmail,
+          invalid_credentials: t.profile.wrong,
+          reauth_required: t.profile.reauth,
+        }),
+        'error',
+        mailForm,
+      )
+    }
+  })
+
+  // The account's information as a file; servers and settings are not in it.
+  const exportBtn = el<HTMLButtonElement>('[data-export]')
+  exportBtn.addEventListener('click', () =>
+    busy(exportBtn.closest('li')!, async () => {
+      say('', 'error', exportBtn)
+      try {
+        const res = await fetch(`${API}/v1/account/export`, { credentials: 'include' })
+        if (!res.ok) throw new Error(String(res.status))
+        // The API's header names the file, when the browser lets the page read it.
+        const name =
+          /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ??
+          `davish-account-${new Date().toISOString().slice(0, 10)}.json`
+        const url = URL.createObjectURL(await res.blob())
+        const link = document.createElement('a')
+        link.href = url
+        link.download = name
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      } catch {
+        say(t.data.failed, 'error', exportBtn)
       }
     }),
   )

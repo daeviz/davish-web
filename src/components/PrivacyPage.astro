@@ -59,7 +59,8 @@ const en = {
       h: 'The account, if you make one',
       p: ['The server keeps:'],
       list: [
-        'your e-mail address and whether it is confirmed;',
+        'your e-mail address and whether it is confirmed, and a new address you asked to change to, until you open the link sent there;',
+        'the name you show, if you set one (or, when you make the account with GitHub or Google, the name on that account; you can change or remove it);',
         'a hash of your login password (Argon2id), never the password itself; or, if you sign in with GitHub or Google, that account’s id and e-mail address;',
         'website sessions, each ending after 30 days unused and 90 days at most;',
         'your devices: the name, system and Davish version each one reports, when it was connected, when it was last seen (no IP address) and whether it was signed out;',
@@ -80,7 +81,7 @@ const en = {
     {
       h: 'Signing in with GitHub or Google',
       p: [
-        'Only if you choose to. We ask for your e-mail address and your profile (from which we keep only the link to your picture), read them once, and throw the provider’s token away right after. GitHub’s and Google’s own privacy terms apply on their side.',
+        'Only if you choose to. We ask for your e-mail address and your profile (from which we keep only your name, when the account is new, and the link to your picture), read them once, and throw the provider’s token away right after. GitHub’s and Google’s own privacy terms apply on their side.',
       ],
     },
     {
@@ -93,7 +94,7 @@ const en = {
       h: 'How long, and leaving',
       p: [
         'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
-        'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file.',
+        'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file. Your account page also gives you what the server keeps about your account (address, name, sign-in methods, devices) as a JSON file.',
         `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact.en}.`,
       ],
     },
@@ -143,7 +144,8 @@ const vi: typeof en = {
       h: 'Tài khoản, nếu bạn tạo',
       p: ['Máy chủ giữ:'],
       list: [
-        'địa chỉ e-mail của bạn và đã xác thực hay chưa;',
+        'địa chỉ e-mail của bạn và đã xác thực hay chưa, và địa chỉ mới bạn yêu cầu đổi sang, cho tới khi bạn mở link gửi tới đó;',
+        'họ tên bạn hiển thị, nếu bạn đặt (hoặc, khi bạn tạo tài khoản bằng GitHub hay Google, tên trên tài khoản đó; bạn sửa hoặc xóa được);',
         'bản băm mật khẩu đăng nhập (Argon2id), không bao giờ là mật khẩu; hoặc, nếu bạn đăng nhập bằng GitHub hay Google, id và địa chỉ e-mail của tài khoản đó;',
         'phiên đăng nhập web, mỗi phiên hết sau 30 ngày không dùng và tối đa 90 ngày;',
         'thiết bị của bạn: tên, hệ điều hành và phiên bản Davish mỗi máy báo, lúc kết nối, lần cuối thấy (không lưu IP) và đã đăng xuất hay chưa;',
@@ -164,7 +166,7 @@ const vi: typeof en = {
     {
       h: 'Đăng nhập bằng GitHub hoặc Google',
       p: [
-        'Chỉ khi bạn chọn. Chúng tôi xin địa chỉ e-mail và hồ sơ (từ hồ sơ chỉ giữ link ảnh đại diện), đọc một lần, và bỏ token của bên cung cấp ngay sau đó. Phía GitHub và Google tuân theo điều khoản quyền riêng tư của họ.',
+        'Chỉ khi bạn chọn. Chúng tôi xin địa chỉ e-mail và hồ sơ (từ hồ sơ chỉ giữ họ tên khi tài khoản mới tạo, và link ảnh đại diện), đọc một lần, và bỏ token của bên cung cấp ngay sau đó. Phía GitHub và Google tuân theo điều khoản quyền riêng tư của họ.',
       ],
     },
     {
@@ -177,7 +179,7 @@ const vi: typeof en = {
       h: 'Giữ bao lâu, và rời đi',
       p: [
         'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
-        'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa.',
+        'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa. Trang tài khoản cũng cho tải những gì máy chủ giữ về tài khoản của bạn (e-mail, họ tên, cách đăng nhập, thiết bị) dưới dạng file JSON.',
         `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact.vi}.`,
       ],
     },

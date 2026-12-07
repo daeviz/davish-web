@@ -265,6 +265,7 @@ export const en = {
     },
     home: {
       title: "Your account",
+      stats: "At a glance",
       overview: "Overview",
       security: "Sign-in and security",
       since: "Member since",

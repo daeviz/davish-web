@@ -395,76 +395,79 @@ const wide = view === 'account' || view === 'account/devices'
               {a.loading}
             </p>
             <div class="shell" data-view="home" hidden>
-              <aside class="side">
+              <header class="profile-head">
+                <div class="cover" data-cover aria-hidden="true" />
                 <div class="who">
                   <div class="avatar-box">
                     <span class="avatar identicon" data-identicon aria-hidden="true" />
-                    <img class="avatar" data-avatar alt="" width="88" height="88" referrerpolicy="no-referrer" hidden />
-                    {wide && (
-                      <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
-                        <Icon name="camera" size={15} />
-                      </button>
-                    )}
+                    <img class="avatar" data-avatar alt="" width="128" height="128" referrerpolicy="no-referrer" hidden />
+                    <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
+                      <Icon name="camera" size={16} />
+                    </button>
                   </div>
-                  <p class="who-name" data-name hidden />
-                  <p class="who-email" data-email />
-                  <span class="chip warn" data-unverified hidden>
-                    {a.home.unverified}
-                  </span>
-                  {wide && (
-                    <>
-                      <p class="photo-actions" data-photo-actions hidden>
-                        <button class="link-btn" type="button" data-photo-pick-text />
-                        <button class="link-btn muted-link" type="button" data-photo-remove hidden>
-                          {a.photo.remove}
-                        </button>
-                      </p>
-                      <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
-                    </>
-                  )}
-                  <p class="message" data-message role="alert" hidden />
+                  <div class="who-text">
+                    <h1>
+                      <span data-title />
+                      <span class="chip warn" data-unverified hidden>
+                        {a.home.unverified}
+                      </span>
+                    </h1>
+                    <p class="who-sub">
+                      <span data-email />
+                      <span class="dot" aria-hidden="true">·</span>
+                      <span>
+                        {a.home.since} <span data-since-short />
+                      </span>
+                    </p>
+                    <p class="photo-actions" data-photo-actions hidden>
+                      <button class="link-btn" type="button" data-photo-pick-text />
+                      <button class="link-btn muted-link" type="button" data-photo-remove hidden>
+                        {a.photo.remove}
+                      </button>
+                    </p>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
+                    <p class="message" data-message role="alert" hidden />
+                  </div>
+                  <div class="who-actions">
+                    <a class="btn outline small" href="#profile">
+                      <Icon name="pencil" size={16} />
+                      {a.profile.edit}
+                    </a>
+                    <button class="btn outline small" type="button" data-logout>
+                      <Icon name="logout" size={16} />
+                      {a.home.logout}
+                    </button>
+                  </div>
                 </div>
-                <nav class="side-nav" aria-label={a.home.sections}>
-                  <a href={`${page('account')}#overview`} data-tab="overview">
-                    <Icon name="layout-dashboard" size={18} />
-                    {a.home.overview}
-                  </a>
-                  <a href={`${page('account')}#profile`} data-tab="profile">
-                    <Icon name="user" size={18} />
-                    {a.profile.heading}
-                  </a>
-                  <a href={`${page('account')}#devices`} data-tab="devices">
-                    <Icon name="device-laptop" size={18} />
-                    {a.devices.title}
-                  </a>
-                  <a href={`${page('account')}#security`} data-tab="security">
-                    <Icon name="shield-lock" size={18} />
-                    {a.home.security}
-                  </a>
-                  <a href={`${page('account')}#data`} data-tab="data">
-                    <Icon name="database-export" size={18} />
-                    {a.data.heading}
-                  </a>
-                  <a class="danger-link" href={`${page('account')}#delete`} data-tab="delete">
-                    <Icon name="trash" size={18} />
-                    {a.remove.heading}
-                  </a>
-                </nav>
-                <button class="btn outline small" type="button" data-logout>
-                  <Icon name="logout" size={16} />
-                  {a.home.logout}
-                </button>
-                <p class="side-note">
-                  <Icon name="lock" size={14} />
-                  {a.home.private}
-                </p>
-              </aside>
+              </header>
+
+              <nav class="tabs" aria-label={a.home.sections}>
+                <a href="#overview" data-tab="overview">
+                  <Icon name="layout-dashboard" size={17} />
+                  {a.home.overview}
+                </a>
+                <a href="#profile" data-tab="profile">
+                  <Icon name="user" size={17} />
+                  {a.profile.heading}
+                </a>
+                <a href="#devices" data-tab="devices">
+                  <Icon name="device-laptop" size={17} />
+                  {a.devices.title}
+                </a>
+                <a href="#security" data-tab="security">
+                  <Icon name="shield-lock" size={17} />
+                  {a.home.security}
+                </a>
+                <a href="#data" data-tab="data">
+                  <Icon name="database-export" size={17} />
+                  {a.data.heading}
+                </a>
+              </nav>
 
               <div class="pane">
                 {wide && (
                   <>
                     <section class="panel" data-panel="overview">
-                      <h1 class="pane-title">{a.home.overview}</h1>
                       <div class="notice" data-verify-box hidden>
                         <Icon name="mail" size={20} />
                         <div>
@@ -475,39 +478,47 @@ const wide = view === 'account' || view === 'account/devices'
                           <p class="message" data-message role="alert" hidden />
                         </div>
                       </div>
-                      <div class="tiles four">
-                        <div class="tile">
-                          <span class="tile-top">
-                            {a.home.sync} <span class="chip" data-sync-chip />
-                          </span>
-                          <span class="tile-text" data-sync />
+                      <div class="columns">
+                        <div class="col-main">
+                          <section class="card">
+                            <div class="card-head">
+                              <h2>{a.home.sync}</h2>
+                              <span class="chip" data-sync-chip />
+                            </div>
+                            <p class="muted" data-sync />
+                          </section>
+                          <section class="card">
+                            <div class="card-head">
+                              <h2>{a.home.methods}</h2>
+                              <a class="manage" href="#security">
+                                {a.home.security} →
+                              </a>
+                            </div>
+                            <ul class="summary" data-methods-summary />
+                          </section>
                         </div>
-                        <a class="tile" href="#devices">
-                          <strong data-devices-count />
-                          <span>{a.home.devicesStat}</span>
-                        </a>
-                        <div class="tile">
-                          <strong data-records-count />
-                          <span>{a.home.recordsStat}</span>
-                        </div>
-                        <div class="tile">
-                          <strong class="date" data-since />
-                          <span>{a.home.since}</span>
-                        </div>
+                        <aside class="col-side">
+                          <h2 class="side-title">{a.home.stats}</h2>
+                          <div class="tiles">
+                            <a class="tile" href="#devices">
+                              <strong data-devices-count />
+                              <span>{a.home.devicesStat}</span>
+                            </a>
+                            <div class="tile">
+                              <strong data-records-count />
+                              <span>{a.home.recordsStat}</span>
+                            </div>
+                          </div>
+                          <p class="side-note">
+                            <Icon name="lock" size={14} />
+                            {a.home.private}
+                          </p>
+                        </aside>
                       </div>
-                      <section class="card">
-                        <div class="card-head">
-                          <h2>{a.home.methods}</h2>
-                          <a class="manage" href="#security">
-                            {a.home.security} →
-                          </a>
-                        </div>
-                        <ul class="summary" data-methods-summary />
-                      </section>
                     </section>
 
                     <section class="panel" data-panel="profile" hidden>
-                      <h1 class="pane-title">{a.profile.heading}</h1>
+                      <h2 class="pane-title">{a.profile.heading}</h2>
                       <section class="card">
                         <ul class="items">
                           <li class="item-wrap">
@@ -580,7 +591,7 @@ const wide = view === 'account' || view === 'account/devices'
                     </section>
 
                     <section class="panel" data-panel="data" hidden>
-                      <h1 class="pane-title">{a.data.heading}</h1>
+                      <h2 class="pane-title">{a.data.heading}</h2>
                       <p class="muted lead">{a.data.lead}</p>
                       <section class="card">
                         <ul class="items">
@@ -622,7 +633,7 @@ const wide = view === 'account' || view === 'account/devices'
                     </section>
 
                     <section class="panel" data-panel="security" hidden>
-                      <h1 class="pane-title">{a.home.security}</h1>
+                      <h2 class="pane-title">{a.home.security}</h2>
                       <section class="card">
                         <div class="card-head">
                           <h2>{a.home.methods}</h2>
@@ -690,11 +701,8 @@ const wide = view === 'account' || view === 'account/devices'
                 ))}
               </ul>
                       </section>
-                    </section>
-
-                    <section class="panel" data-panel="delete" hidden>
-                      <h1 class="pane-title">{a.remove.heading}</h1>
-                      <section class="card danger-zone">
+                      <section class="card danger-zone" id="delete">
+                        <h2>{a.remove.heading}</h2>
                         <div class="card-head">
                           <p class="muted" data-delete-lead />
                           <button class="btn outline small danger-outline" type="button" data-delete-open>
@@ -736,12 +744,13 @@ const wide = view === 'account' || view === 'account/devices'
               </div>
                       </section>
                     </section>
+
                   </>
                 )}
 
                 {wide && (
                   <section class="panel" data-panel="devices" hidden>
-                    <h1 class="pane-title">{a.devices.heading}</h1>
+                    <h2 class="pane-title">{a.devices.heading}</h2>
                     <p class="muted lead">{a.devices.lead}</p>
                     <p class="result warn" data-reuse hidden>
                       <Icon name="alert-triangle" size={20} />
@@ -1305,91 +1314,203 @@ const wide = view === 'account' || view === 'account/devices'
     border-color: rgba(229, 72, 77, 0.35);
   }
 
+  /* The account: a header with the picture, tabs under it, one section. */
   .shell {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
-    gap: 28px;
-    align-items: start;
+    gap: 0;
   }
-  .side {
-    position: sticky;
-    top: 84px;
+  .profile-head {
     display: grid;
-    gap: 18px;
-    padding: 24px 18px 18px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--panel);
+  }
+  .cover {
+    --hue: 220;
+    height: 168px;
+    border-radius: 20px;
+    background:
+      radial-gradient(120% 140% at 0% 0%, hsl(var(--hue) 70% 62% / 0.9), transparent 55%),
+      radial-gradient(120% 140% at 100% 100%, hsl(calc(var(--hue) + 60) 70% 60% / 0.85), transparent 60%),
+      linear-gradient(120deg, hsl(var(--hue) 55% 55%), hsl(calc(var(--hue) + 40) 60% 58%));
   }
   .who {
     display: grid;
-    justify-items: center;
-    gap: 8px;
-    text-align: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 22px;
+    padding: 0 28px;
+    margin-top: -56px;
   }
-  .who-name {
-    margin: 4px 0 0;
-    font: 700 18px var(--display);
-    overflow-wrap: anywhere;
+  .who .avatar-box .avatar {
+    width: 128px;
+    height: 128px;
+    border: 5px solid var(--bg);
+    box-sizing: border-box;
   }
-  .who-name:not([hidden]) + .who-email {
-    margin: 0;
-    font-weight: 400;
-    color: var(--fg-muted);
+  .who .avatar-edit {
+    right: 6px;
+    bottom: 6px;
+    width: 32px;
+    height: 32px;
   }
-  .who-email {
-    margin: 4px 0 0;
-    font-weight: 600;
-    font-size: 15px;
-    overflow-wrap: anywhere;
+  /* The picture overlaps the cover; the words start below it. */
+  .who-text {
+    min-width: 0;
+    align-self: start;
+    padding-top: 72px;
   }
-  .who .message {
-    width: 100%;
-    text-align: left;
-  }
-  .side-nav {
-    display: grid;
-    gap: 2px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .side-nav a {
+  .who-text h1 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    color: var(--fg-muted);
-    font-weight: 550;
-    font-size: 15px;
+    margin: 0;
+    font: 700 32px/1.15 var(--display);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
-  .side-nav a:hover {
-    background: var(--raise);
+  .who-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+    color: var(--fg-muted);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .who-sub .dot {
+    color: var(--fg-subtle);
+  }
+  .who-text .photo-actions {
+    margin: 8px 0 0;
+  }
+  .who-text .message {
+    margin-top: 10px;
+  }
+  .who-actions {
+    display: flex;
+    gap: 10px;
+    align-self: start;
+    padding-top: 76px;
+  }
+  .danger-zone .card-head {
+    align-items: flex-start;
+  }
+  .danger-zone .card-head .btn {
+    white-space: nowrap;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin: 28px 0 24px;
+    padding: 0 22px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 12px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--fg-muted);
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .tabs a:hover {
     color: var(--fg);
     text-decoration: none;
   }
-  .side-nav a[aria-current] {
-    background: var(--raise);
+  .tabs a[aria-current] {
     color: var(--fg);
+    border-bottom-color: var(--accent);
   }
-  .side-nav a.danger-link,
-  .side-nav a.danger-link:hover {
-    color: #e5484d;
+  .panel {
+    padding: 0 28px;
   }
-  .side > .btn {
-    width: 100%;
+  .panel:not([data-panel='overview']) {
+    max-width: 820px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+  }
+  .col-main,
+  .col-side {
+    display: grid;
+    gap: 18px;
+  }
+  .side-title {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--fg-muted);
+    font-weight: 650;
   }
   .side-note {
     display: flex;
     gap: 8px;
     margin: 0;
     color: var(--fg-subtle);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.5;
   }
   .side-note :global(.icon) {
     margin-top: 2px;
   }
+  .danger-zone h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #e5484d;
+  }
+
+  @media (max-width: 900px) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .cover {
+      height: 112px;
+      border-radius: 16px;
+    }
+    .who {
+      grid-template-columns: 1fr;
+      padding: 0 12px;
+      margin-top: -48px;
+      gap: 12px;
+    }
+    .who-text,
+    .who-actions {
+      padding-top: 0;
+    }
+    .who-sub {
+      display: grid;
+      gap: 2px;
+    }
+    .who-sub .dot {
+      display: none;
+    }
+    .who .avatar-box .avatar {
+      width: 96px;
+      height: 96px;
+    }
+    .who-text h1 {
+      font-size: 24px;
+    }
+    .who-actions {
+      grid-column: 1 / -1;
+    }
+    .tabs {
+      padding: 0;
+    }
+    .panel {
+      padding: 0;
+    }
+  }
+
   .pane,
   .panel {
     display: grid;
@@ -1397,7 +1518,7 @@ const wide = view === 'account' || view === 'account/devices'
     min-width: 0;
   }
   .pane-title {
-    font-size: 30px;
+    font-size: 22px;
     letter-spacing: -0.02em;
   }
   .lead {
@@ -1435,27 +1556,6 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 15px;
   }
 
-  @media (max-width: 900px) {
-    .shell {
-      grid-template-columns: 1fr;
-    }
-    .side {
-      position: static;
-    }
-    .side-nav {
-      display: flex;
-      overflow-x: auto;
-    }
-    .side-nav a {
-      white-space: nowrap;
-    }
-    .tiles.four {
-      grid-template-columns: 1fr 1fr;
-    }
-    .tiles.four > :first-child {
-      grid-column: 1 / -1;
-    }
-  }
 
   /* The device code */
   .asking-q {

@@ -293,6 +293,7 @@ export const fr: Dict = {
     },
     home: {
       title: "Votre compte",
+      stats: "En bref",
       overview: "Vue d’ensemble",
       security: "Connexion et sécurité",
       since: "Membre depuis",

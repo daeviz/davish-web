@@ -182,6 +182,20 @@ p {
   min-height: 100vh;
 }
 
+/* Pages other than the landing page: the content takes the room left, so
+   the footer sits at the bottom of the window even when the page is short. */
+.frame.fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.frame.fill > main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
 /* Nav */
 .nav {
   position: sticky;

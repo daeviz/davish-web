@@ -36,14 +36,14 @@ const words = Object.fromEntries(
   <script is:inline>
     // A public profile: davish.app/u/name (or /vi/u/name) → /u/?name.
     ;(function () {
-      var m = /^\/(?:(vi|zh|ko|fr)\/)?u\/([A-Za-z0-9-]{3,30})\/?$/.exec(location.pathname)
+      var m = /^\/(?:(vi|zh|ko|fr|ar)\/)?u\/([A-Za-z0-9-]{3,30})\/?$/.exec(location.pathname)
       if (m) location.replace('/' + (m[1] ? m[1] + '/' : '') + 'u/?' + m[2].toLowerCase())
     })()
   </script>
   <div class="frame fill">
     <Nav locale="en" suffix="404/" />
     <main class="nf" data-words={JSON.stringify(words)}>
-      <div class="term" aria-hidden="true">
+      <div class="term" dir="ltr" aria-hidden="true">
         <div class="bar">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
           <span class="title">davish — bash</span>
@@ -86,10 +86,12 @@ const words = Object.fromEntries(
   // The path as typed, as text: never as HTML.
   const path = decodeURIComponent(location.pathname).slice(0, 80)
   main.querySelectorAll('[data-path]').forEach((e) => (e.textContent = path))
-  const lang = /^\/(vi|zh|ko|fr)\//.exec(location.pathname)?.[1]
+  const lang = /^\/(vi|zh|ko|fr|ar)\//.exec(location.pathname)?.[1]
   if (lang) {
     const w = (JSON.parse(main.dataset.words!) as Record<string, Words>)[lang]!
     document.documentElement.lang = lang
+    // The terminal stays left to right; the words around it follow Arabic.
+    if (lang === 'ar') main.dir = 'rtl'
     main.querySelectorAll<HTMLElement>('[data-w]').forEach((e) => (e.textContent = w[e.dataset.w!] ?? e.textContent))
     main.querySelectorAll<HTMLAnchorElement>('[data-l]').forEach((a) => (a.href = w.links[a.dataset.l!] ?? a.href))
   }

@@ -72,7 +72,8 @@ const en = {
         'website sessions, each ending after 30 days unused and 90 days at most;',
         'your devices: the name, system and Davish version each one reports, when it was connected, when it was last seen (no IP address) and whether it was signed out;',
         'your synced data, encrypted on your computer before it is sent: for each record an id, its size, a version and when it changed, never what kind of record it is or anything in it; earlier versions are kept for a while so a change can be undone;',
-        'your encryption keys, themselves encrypted with your sync passphrase, which the server never receives.',
+        'your encryption keys, themselves encrypted with your sync passphrase, which the server never receives;',
+        'your profile picture, if you upload one: it is kept at Cloudinary as a 256-pixel square (not the original file), under a random name; the server keeps only that name. If you sign in with GitHub or Google, the link to the picture they show is kept instead, and your browser loads it from them.',
       ],
       after: [
         'Passwords and passphrases of your servers, your private keys and the host keys you trusted never leave your computer, with or without an account.',
@@ -87,7 +88,7 @@ const en = {
     {
       h: 'Signing in with GitHub or Google',
       p: [
-        'Only if you choose to. We ask for your e-mail address and nothing else, read it once, and throw the provider’s token away right after. GitHub’s and Google’s own privacy terms apply on their side.',
+        'Only if you choose to. We ask for your e-mail address and your profile (from which we keep only the link to your picture), read them once, and throw the provider’s token away right after. GitHub’s and Google’s own privacy terms apply on their side.',
       ],
     },
     {
@@ -99,7 +100,7 @@ const en = {
     {
       h: 'How long, and leaving',
       p: [
-        'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once; copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
+        'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
         'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file.',
         `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact}.`,
       ],
@@ -155,7 +156,8 @@ const vi: typeof en = {
         'phiên đăng nhập web, mỗi phiên hết sau 30 ngày không dùng và tối đa 90 ngày;',
         'thiết bị của bạn: tên, hệ điều hành và phiên bản Davish mỗi máy báo, lúc kết nối, lần cuối thấy (không lưu IP) và đã đăng xuất hay chưa;',
         'dữ liệu đã sync, được mã hóa trên máy bạn trước khi gửi: với mỗi bản ghi là id, kích thước, số phiên bản và lúc thay đổi, không bao giờ biết đó là loại bản ghi gì hay nội dung bên trong; các phiên bản cũ được giữ một thời gian để có thể hoàn tác;',
-        'các khóa mã hóa, chính chúng được mã hóa bằng passphrase sync mà máy chủ không bao giờ nhận.',
+        'các khóa mã hóa, chính chúng được mã hóa bằng passphrase sync mà máy chủ không bao giờ nhận;',
+        'ảnh đại diện, nếu bạn tải lên: lưu ở Cloudinary dưới dạng ảnh vuông 256 pixel (không phải file gốc), với một tên ngẫu nhiên; máy chủ chỉ giữ tên đó. Nếu bạn đăng nhập bằng GitHub hoặc Google, máy chủ giữ link tới ảnh họ hiển thị, và trình duyệt của bạn tải ảnh từ họ.',
       ],
       after: [
         'Mật khẩu và passphrase của server, private key và các host key bạn đã tin không bao giờ rời máy bạn, dù có tài khoản hay không.',
@@ -170,7 +172,7 @@ const vi: typeof en = {
     {
       h: 'Đăng nhập bằng GitHub hoặc Google',
       p: [
-        'Chỉ khi bạn chọn. Chúng tôi chỉ xin địa chỉ e-mail, đọc một lần, và bỏ token của bên cung cấp ngay sau đó. Phía GitHub và Google tuân theo điều khoản quyền riêng tư của họ.',
+        'Chỉ khi bạn chọn. Chúng tôi xin địa chỉ e-mail và hồ sơ (từ hồ sơ chỉ giữ link ảnh đại diện), đọc một lần, và bỏ token của bên cung cấp ngay sau đó. Phía GitHub và Google tuân theo điều khoản quyền riêng tư của họ.',
       ],
     },
     {
@@ -182,7 +184,7 @@ const vi: typeof en = {
     {
       h: 'Giữ bao lâu, và rời đi',
       p: [
-        'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ; bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
+        'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
         'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa.',
         `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact}.`,
       ],

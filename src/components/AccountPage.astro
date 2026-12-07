@@ -428,7 +428,7 @@ const wide = view === 'account' || view === 'account/devices'
                   </div>
                   <div class="who-text">
                     <h1>
-                      <span data-title />
+                      <a class="title-link" href="#profile" data-title />
                       <span class="chip warn" data-unverified hidden>
                         {a.home.unverified}
                       </span>
@@ -1625,6 +1625,18 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .who-sub .dot {
     color: var(--fg-subtle);
+  }
+  .title-link {
+    color: inherit;
+  }
+  .title-link:hover {
+    text-decoration: none;
+  }
+  .title-link.placeholder {
+    color: var(--fg-subtle);
+  }
+  .title-link.placeholder:hover {
+    color: var(--fg-muted);
   }
   .who-text .photo-actions {
     margin: 8px 0 0;

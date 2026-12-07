@@ -317,6 +317,7 @@ export const zh: Dict = {
       private: "你的服务器和设置永远不会显示在本网站上。",
     },
     profile: {
+      addName: "添加姓名",
       username: "用户名",
       usernameNone: "未设置",
       usernameHint: "你的公开地址：davish.app/u/{u}。3 到 30 个字符：a–z、0–9 和 -。每周可更改一次。",

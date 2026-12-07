@@ -319,6 +319,7 @@ export const en = {
       private: "Your servers and settings are never shown on this website.",
     },
     profile: {
+      addName: "Add your name",
       username: "Username",
       usernameNone: "Not set",
       usernameHint: "Your public address: davish.app/u/{u}. 3 to 30 characters: a–z, 0–9 and -. You can change it once a week.",

@@ -340,6 +340,7 @@ export const ko: Dict = {
       private: "서버와 설정은 이 웹사이트에 절대 표시되지 않습니다.",
     },
     profile: {
+      addName: "이름 추가",
       username: "사용자 이름",
       usernameNone: "설정 안 됨",
       usernameHint: "공개 주소: davish.app/u/{u}. 3~30자: a–z, 0–9, -. 일주일에 한 번 바꿀 수 있습니다.",

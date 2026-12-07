@@ -318,6 +318,7 @@ export const vi: Dict = {
       private: "Server và cài đặt của bạn không bao giờ hiện trên trang web này.",
     },
     profile: {
+      addName: "Thêm họ tên",
       username: "Username",
       usernameNone: "Chưa đặt",
       usernameHint: "Địa chỉ công khai của bạn: davish.app/u/{u}. 3–30 ký tự: a–z, 0–9 và -. Đổi được mỗi tuần một lần.",

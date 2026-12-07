@@ -347,6 +347,7 @@ export const fr: Dict = {
       private: "Vos serveurs et réglages ne sont jamais affichés sur ce site.",
     },
     profile: {
+      addName: "Ajouter votre nom",
       username: "Nom d’utilisateur",
       usernameNone: "Non choisi",
       usernameHint: "Votre adresse publique : davish.app/u/{u}. 3 à 30 caractères : a–z, 0–9 et -. Modifiable une fois par semaine.",

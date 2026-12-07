@@ -1,7 +1,16 @@
 ---
-// Discord and GitHub as Tabler line icons, like the landing page's nav.
+// Discord and GitHub as Tabler line icons, like the landing page's nav, and
+// the account, in the docs' language.
+import { dicts, locales, type Locale } from '../../i18n'
 import Icon from '../Icon.astro'
+
+const id = (Astro.locals.starlightRoute.locale ?? 'en') as Locale
+const here = locales.find((l) => l.id === id) ?? locales[0]!
+const t = dicts[here.id]
 ---
 
 <a class="nav-btn" href="https://discord.com/invite/eG5txdWaqr" aria-label="Discord"><Icon name="brand-discord" /></a>
 <a class="nav-btn" href="https://github.com/2hjaito/davish" aria-label="GitHub"><Icon name="brand-github" /></a>
+<a class="nav-btn" href={`${here.path}account/`} aria-label={t.nav.account} title={t.nav.account}>
+  <Icon name="user-circle" />
+</a>

@@ -1,5 +1,5 @@
 // After the build: a strict Content-Security-Policy for the account pages
-// (login, register, account, device), the only pages that talk to the API.
+// (src/components/AccountPage.astro), the only pages that talk to the API.
 // GitHub Pages cannot send headers, so it goes in a <meta> tag, which
 // browsers honour for everything except frame-ancestors (the page's script
 // refuses to run inside a frame instead).
@@ -7,12 +7,23 @@
 // Scripts and styles may come from this site only; the few inline ones the
 // build writes (the theme switch before paint) are allowed by their hash, so
 // any other inline script, injected or not, is refused. Requests may go to
-// the API only.
+// the API, and to Cloudinary to upload a profile picture.
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const api = process.env.PUBLIC_API_URL ?? 'https://api.davish.app'
-const views = ['login', 'register', 'account', 'device']
+const views = [
+  'sign-in',
+  'register',
+  'forgot-password',
+  'reset-password',
+  'verify-email',
+  'link-account',
+  'delete-account',
+  'account',
+  'account/devices',
+  'device',
+]
 const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/']
 
 const hash = (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
@@ -30,9 +41,11 @@ for (const lang of langs) {
       "default-src 'none'",
       `script-src 'self' ${inline(html, 'script').join(' ')}`,
       `style-src 'self' ${inline(html, 'style').join(' ')}`,
-      "img-src 'self' data:",
+      // Profile pictures: uploaded ones at Cloudinary, or GitHub's or Google's.
+      "img-src 'self' data: https://res.cloudinary.com https://avatars.githubusercontent.com https://*.googleusercontent.com",
       "font-src 'self'",
-      `connect-src ${api}`,
+      // The API, and Cloudinary for the one upload of a picture.
+      `connect-src ${api} https://api.cloudinary.com`,
       "base-uri 'none'",
       "form-action 'none'",
       "object-src 'none'",

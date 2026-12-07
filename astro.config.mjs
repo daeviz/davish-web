@@ -3,6 +3,8 @@
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import { existsSync, realpathSync } from 'node:fs'
+import { satteri } from '@astrojs/markdown-satteri'
+import { blogSafe } from './src/lib/blog-safe.mjs'
 
 const group = (en, vi, zh, ko, fr, dir) => ({
   label: en,
@@ -15,6 +17,8 @@ export default defineConfig({
   // .app/ may be a link to a working copy of the app (scripts/app.mjs);
   // the dev server reads its screenshots there.
   vite: { server: { fs: { allow: ['.', ...(existsSync('.app') ? [realpathSync('.app')] : [])] } } },
+  // Blog posts are Markdown only: no raw HTML, no javascript: links.
+  markdown: { processor: satteri({ mdastPlugins: [blogSafe] }) },
   integrations: [
     starlight({
       title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish' },

@@ -35,7 +35,7 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
   description={post.data.description}
   langs={langs}
 >
-  <div class="frame">
+  <div class="frame fill">
     <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={langs} fallback={english} />
     <main class="changelog blog-post">
       <p class="back"><a href={blogPath(locale)}>← {b.back}</a></p>

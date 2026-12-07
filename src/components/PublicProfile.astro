@@ -1,0 +1,275 @@
+---
+// A public profile: /u/?name, reached from davish.app/u/name through the 404
+// page. Everything on it comes from GET /v1/users/{name}, which answers only
+// for accounts that turned their profile on, and never with an e-mail. Text
+// from the API goes on the page as text, never as HTML; links open with
+// rel="nofollow ugc noopener", and the page is kept out of search results.
+import { dicts, locales, type Locale } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Footer from './Footer.astro'
+import Icon from './Icon.astro'
+import Nav from './Nav.astro'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = dicts[locale]
+const p = t.pub
+const base = locales.find((l) => l.id === locale)!.path
+const icons: Record<string, string> = {
+  github: 'brand-github',
+  x: 'brand-x',
+  linkedin: 'brand-linkedin',
+  youtube: 'brand-youtube',
+  facebook: 'brand-facebook',
+  website: 'world',
+}
+---
+
+<Base locale={locale} suffix="u/" title={`${p.title} · Davish`} description={p.title} noindex>
+  <div class="frame fill">
+    <Nav locale={locale} suffix="u/" />
+    <main class="pub" data-public data-base={base} data-strings={JSON.stringify(p)} data-lang={t.lang}>
+      <p class="loading" data-state="loading">{p.loading}</p>
+
+      <article data-state="found" hidden>
+        <header class="head">
+          <div class="cover">
+            <img class="cover-img" data-cover alt="" referrerpolicy="no-referrer" hidden />
+          </div>
+          <div class="who">
+            <div class="avatar">
+              <span class="identicon" data-identicon aria-hidden="true"></span>
+              <img data-avatar alt="" width="128" height="128" referrerpolicy="no-referrer" hidden />
+            </div>
+            <div class="who-text">
+              <h1 data-name></h1>
+              <p class="sub">
+                <span data-handle></span>
+                <span class="dot" aria-hidden="true">·</span>
+                <span data-since></span>
+              </p>
+            </div>
+            <a class="btn outline small" href={`${base}account/#profile`} data-own hidden>
+              <Icon name="pencil" size={16} />
+              {p.edit}
+            </a>
+          </div>
+        </header>
+
+        <div class="body">
+          <p class="bio" data-bio hidden></p>
+          <ul class="links" data-links hidden></ul>
+          <p class="report">
+            <a data-report href="mailto:daevizsh@gmail.com"><Icon name="flag" size={14} /> {p.report}</a>
+          </p>
+        </div>
+        <template data-icons>
+          {
+            Object.entries(icons).map(([k, name]) => (
+              <span data-icon={k}>
+                <Icon name={name} size={18} />
+              </span>
+            ))
+          }
+        </template>
+      </article>
+
+      <section class="missing" data-state="missing" hidden>
+        <h1 data-missing></h1>
+        <p>{p.missingLead}</p>
+        <a class="btn primary" href={base}>{p.home}</a>
+      </section>
+    </main>
+    <Footer locale={locale} />
+  </div>
+</Base>
+
+<script>
+  import '../scripts/public-profile'
+</script>
+
+<style>
+  .pub :global([hidden]) {
+    display: none !important;
+  }
+  .pub {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+  }
+  .loading {
+    color: var(--fg-subtle);
+  }
+  /* Davish's own wallpaper (the app's desktop), until one picks a cover. */
+  .cover {
+    --wp-base: #cdd7ea;
+    --wp-mix: 100%;
+    position: relative;
+    height: 220px;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: var(--wp-base);
+    background-image:
+      radial-gradient(circle at 18% 22%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 38%),
+      radial-gradient(circle at 82% 30%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 34%),
+      radial-gradient(circle at 60% 88%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 40%),
+      radial-gradient(circle at 30% 80%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 30%);
+    background-size: 100% 260%;
+    background-position: center;
+  }
+  :global([data-theme='dark']) .cover {
+    --wp-base: #161b27;
+    --wp-mix: 38%;
+  }
+  .cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .who {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 22px;
+    padding: 0 28px;
+    margin-top: -56px;
+  }
+  .avatar {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    border: 5px solid var(--bg);
+    overflow: hidden;
+    background: var(--raise);
+  }
+  .avatar img,
+  .identicon,
+  .identicon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .who-text {
+    min-width: 0;
+    padding-top: 72px;
+  }
+  .who-text h1 {
+    margin: 0;
+    font: 700 34px/1.15 var(--display);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+    color: var(--fg-muted);
+  }
+  .sub .dot {
+    color: var(--fg-subtle);
+  }
+  .who > .btn {
+    align-self: start;
+    margin-top: 76px;
+  }
+  .body {
+    display: grid;
+    gap: 22px;
+    max-width: 720px;
+    padding: 28px 28px 0;
+  }
+  .bio {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--fg);
+    font-size: 14.5px;
+    font-weight: 550;
+  }
+  .links :global(a:hover) {
+    border-color: var(--line-strong);
+    text-decoration: none;
+  }
+  .links :global(.icon) {
+    color: var(--fg-muted);
+  }
+  .report {
+    margin: 12px 0 0;
+    font-size: 13px;
+  }
+  .report a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-subtle);
+  }
+  .missing {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 64px 0;
+  }
+  .missing h1 {
+    margin: 0;
+    font: 700 30px var(--display);
+  }
+  .missing p {
+    margin: 0 0 8px;
+    color: var(--fg-muted);
+  }
+  @media (max-width: 680px) {
+    .cover {
+      height: 120px;
+      border-radius: 16px;
+    }
+    .who {
+      grid-template-columns: 1fr;
+      padding: 0 12px;
+      margin-top: -48px;
+      gap: 12px;
+    }
+    .avatar {
+      width: 104px;
+      height: 104px;
+    }
+    .who-text {
+      padding-top: 0;
+    }
+    .who-text h1 {
+      font-size: 26px;
+    }
+    .who > .btn {
+      margin-top: 0;
+      justify-self: start;
+    }
+    .body {
+      padding: 22px 12px 0;
+    }
+  }
+</style>

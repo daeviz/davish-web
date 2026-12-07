@@ -23,6 +23,8 @@ const views = [
   'account',
   'account/devices',
   'device',
+  // A public profile: it reads the API, and shows pictures from Cloudinary.
+  'u',
 ]
 const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/', 'ar/']
 

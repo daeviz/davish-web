@@ -27,6 +27,14 @@ interface Account {
   name: string
   /** An address waiting for its link to be opened, or "". */
   pending_email: string
+  /** The public profile's name, or "". */
+  username?: string
+  bio?: string
+  /** Handles (and the website), by kind. */
+  links?: Record<string, string>
+  public_profile?: boolean
+  /** When the username may change again, or null. */
+  username_change_at?: string | null
   email_verified: boolean
   created_at: string
   devices: number
@@ -60,7 +68,14 @@ interface Pending {
 }
 
 /** The sign-in providers this site has a button for, and their names. */
-const PROVIDERS: Record<string, string> = { github: 'GitHub', google: 'Google' }
+const PROVIDERS: Record<string, string> = {
+  github: 'GitHub',
+  google: 'Google',
+  x: 'X',
+  linkedin: 'LinkedIn',
+  youtube: 'YouTube',
+  facebook: 'Facebook',
+}
 
 class ApiError extends Error {
   constructor(
@@ -387,12 +402,22 @@ async function fillSide(account: Account) {
   img.hidden = !account.avatar_url
   ident.hidden = Boolean(account.avatar_url)
   if (!account.avatar_url) await drawIdenticon(ident, account.id)
-  el('[data-title]').textContent = account.name || account.email
+  // The name, else the username; never the e-mail address as a title.
+  const title = el('[data-title]')
+  title.textContent = account.name || (account.username ? `@${account.username}` : t.profile.addName)
+  title.classList.toggle('placeholder', !account.name && !account.username)
   el('[data-email]').textContent = account.email
   el('[data-since-short]').textContent = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
     new Date(account.created_at),
   )
   el('[data-unverified]').hidden = account.email_verified
+  const handle = account.username ? `@${account.username}` : ''
+  el('[data-handle]').textContent = handle
+  el('[data-handle]').hidden = !handle
+  el('[data-handle-dot]').hidden = !handle
+  const pub = el<HTMLAnchorElement>('[data-public-link]')
+  pub.hidden = !(account.public_profile && account.username)
+  if (account.username) pub.href = `${page('u')}?${account.username}`
   // A cover of one's own, or Davish's own wallpaper.
   const cover = el<HTMLImageElement>('[data-cover-img]')
   if (account.cover_url) cover.src = account.cover_url
@@ -516,6 +541,18 @@ async function accountPage() {
     el('[data-email-password]').hidden = !account.has_password
     el<HTMLInputElement>('[data-email-password] input').required = account.has_password
 
+    // The public profile's parts.
+    const user = account.username ?? ''
+    el('[data-username-state]').textContent = user ? `@${user}` : t.profile.usernameNone
+    el('[data-username-hint]').textContent = fill(t.profile.usernameHint, { u: user || 'username' })
+    el('[data-bio-state]').textContent = account.bio || t.profile.bioNone
+    const links = Object.entries(account.links ?? {}).filter(([, v]) => v)
+    el('[data-links-state]').textContent = links.length
+      ? links.map(([k, v]) => (k === 'website' ? v.replace(/^https:\/\//, '') : `${PROVIDERS[k] ?? k}: ${v}`)).join(' · ')
+      : t.profile.linksNone
+    el('[data-public-state]').textContent = account.public_profile ? t.profile.publicOn : t.profile.publicOff
+    el('[data-public-toggle]').textContent = account.public_profile ? t.profile.turnOff : t.profile.turnOn
+
     el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
     el('[data-delete]').hidden = !account.has_password
     el('[data-delete-mail]').hidden = account.has_password
@@ -621,6 +658,80 @@ async function accountPage() {
       say(explain(e, { invalid_request: t.profile.badName }), 'error', nameForm)
     }
   })
+
+  /**
+   * A row's small form: Edit opens it under the row, filled; Save sends the
+   * profile fields it makes; Cancel closes it.
+   */
+  const subForm = (
+    name: string,
+    fillIn: (f: HTMLFormElement) => void,
+    body: (d: FormData) => Record<string, unknown>,
+    codes: Record<string, string>,
+  ) => {
+    const f = el<HTMLFormElement>(`[data-${name}-form]`)
+    const open = el<HTMLButtonElement>(`[data-${name}-open]`)
+    const close = () => {
+      f.hidden = true
+      open.hidden = false
+    }
+    open.addEventListener('click', () => {
+      say('', 'error', f)
+      fillIn(f)
+      f.hidden = false
+      open.hidden = true
+      f.querySelector<HTMLElement>('input, textarea')?.focus()
+    })
+    el(`[data-${name}-close]`).addEventListener('click', close)
+    onSubmit(f, async (d) => {
+      try {
+        await call('PUT', '/v1/account/profile', body(d))
+        close()
+        await render()
+        say(t.profile.saved, 'ok', f)
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'too_soon' && account.username_change_at)
+          return say(fill(t.profile.usernameSoon, { d: when(account.username_change_at) }), 'error', f)
+        say(explain(e, codes), 'error', f)
+      }
+    })
+  }
+  subForm(
+    'username',
+    (f) => (el<HTMLInputElement>('[name=username]', f).value = account.username ?? ''),
+    (d) => ({ username: String(d.get('username') ?? '').trim().toLowerCase() }),
+    { invalid_request: t.profile.usernameBad, username_taken: t.profile.usernameTaken },
+  )
+  subForm(
+    'bio',
+    (f) => (el<HTMLTextAreaElement>('[name=bio]', f).value = account.bio ?? ''),
+    (d) => ({ bio: String(d.get('bio') ?? '').trim() }),
+    { invalid_request: t.profile.bioBad },
+  )
+  subForm(
+    'links',
+    (f) =>
+      f.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.value = account.links?.[i.name] ?? '')),
+    (d) => {
+      const links: Record<string, string> = {}
+      for (const [k, v] of d.entries()) if (String(v).trim()) links[k] = String(v).trim().replace(/^@/, '')
+      return { links }
+    },
+    { invalid_request: t.profile.linksBad },
+  )
+  const toggle = el<HTMLButtonElement>('[data-public-toggle]')
+  toggle.addEventListener('click', () =>
+    busy(toggle.closest('li')!, async () => {
+      say('', 'error', toggle)
+      if (!account.public_profile && !account.username) return say(t.profile.needUsername, 'error', toggle)
+      try {
+        await call('PUT', '/v1/account/profile', { public: !account.public_profile })
+        await render()
+      } catch (e) {
+        say(explain(e, { username_required: t.profile.needUsername }), 'error', toggle)
+      }
+    }),
+  )
 
   // A new address: the change waits for the link sent there.
   const mailForm = el<HTMLFormElement>('[data-email-form]')

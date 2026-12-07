@@ -1,0 +1,228 @@
+---
+// The site's one 404 page (GitHub Pages serves 404.html for every missing
+// path). Before anything shows, davish.app/u/<name> goes on to the public
+// profile page, /u/?<name>. Everything else gets a small Davish terminal that
+// fails to cd into the path, in the language the path starts with.
+import Footer from '../components/Footer.astro'
+import Icon from '../components/Icon.astro'
+import Nav from '../components/Nav.astro'
+import { dicts, locales } from '../i18n'
+import Base from '../layouts/Base.astro'
+
+const t = dicts.en
+// What the script swaps in for a /vi/…, /zh/… path: the words and the links.
+const words = Object.fromEntries(
+  locales.map((l) => {
+    const d = dicts[l.id]
+    const docs = l.id === 'en' ? '/docs/' : `/${l.id}/docs/`
+    const changelog = l.id === 'en' ? '/changelog/' : `/${l.id}/changelog/`
+    return [
+      l.id,
+      {
+        ...d.notFound,
+        features: d.nav.features,
+        download: d.nav.download,
+        changelog: d.nav.changelog,
+        blog: d.nav.blog,
+        maybe: d.notFound.maybe,
+        links: { home: l.path, docs, features: `${l.path}#features`, download: `${l.path}#download`, changelog },
+      },
+    ]
+  }),
+)
+---
+
+<Base locale="en" title={`404 · Davish`} description={t.notFound.lead} noindex>
+  <script is:inline>
+    // A public profile: davish.app/u/name (or /vi/u/name) → /u/?name.
+    ;(function () {
+      var m = /^\/(?:(vi|zh|ko|fr|ar)\/)?u\/([A-Za-z0-9-]{3,30})\/?$/.exec(location.pathname)
+      if (m) location.replace('/' + (m[1] ? m[1] + '/' : '') + 'u/?' + m[2].toLowerCase())
+    })()
+  </script>
+  <div class="frame fill">
+    <Nav locale="en" suffix="404/" />
+    <main class="nf" data-words={JSON.stringify(words)}>
+      <div class="term" dir="ltr" aria-hidden="true">
+        <div class="bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="title">davish — bash</span>
+        </div>
+        <pre class="screen"><span class="p">~ $</span> cd <span data-path>/missing</span>
+<span class="err">bash: cd: <span data-path>/missing</span>: No such file or directory</span>
+<span class="p">~ $</span> systemctl status page
+<span class="red">×</span> page.service - The page you asked for
+     Loaded: <span class="err">not-found</span>
+     Active: inactive (dead)
+<span class="p">~ $</span> <span class="cursor"></span></pre>
+      </div>
+
+      <h1 data-w="title">{t.notFound.title}</h1>
+      <p class="lead" data-w="lead">{t.notFound.lead}</p>
+      <div class="nf-actions">
+        <a class="btn primary" href="/" data-l="home">
+          <Icon name="home" size={17} />
+          <span data-w="home">{t.notFound.home}</span>
+        </a>
+        <a class="btn outline" href="/docs/" data-l="docs">
+          <Icon name="book" size={17} />
+          <span data-w="docs">{t.notFound.docs}</span>
+        </a>
+      </div>
+      <p class="maybe" data-w="maybe">{t.notFound.maybe}</p>
+      <div class="more">
+        <a href="/#features" data-l="features" data-w="features">{t.nav.features}</a>
+        <a href="/#download" data-l="download" data-w="download">{t.nav.download}</a>
+        <a href="/changelog/" data-l="changelog" data-w="changelog">{t.nav.changelog}</a>
+      </div>
+    </main>
+    <Footer locale="en" />
+  </div>
+</Base>
+
+<script>
+  type Words = Record<string, string> & { links: Record<string, string> }
+  const main = document.querySelector<HTMLElement>('.nf')!
+  // The path as typed, as text: never as HTML.
+  const path = decodeURIComponent(location.pathname).slice(0, 80)
+  main.querySelectorAll('[data-path]').forEach((e) => (e.textContent = path))
+  const lang = /^\/(vi|zh|ko|fr|ar)\//.exec(location.pathname)?.[1]
+  if (lang) {
+    const w = (JSON.parse(main.dataset.words!) as Record<string, Words>)[lang]!
+    document.documentElement.lang = lang
+    // The terminal stays left to right; the words around it follow Arabic.
+    if (lang === 'ar') main.dir = 'rtl'
+    main.querySelectorAll<HTMLElement>('[data-w]').forEach((e) => (e.textContent = w[e.dataset.w!] ?? e.textContent))
+    main.querySelectorAll<HTMLAnchorElement>('[data-l]').forEach((a) => (a.href = w.links[a.dataset.l!] ?? a.href))
+  }
+</script>
+
+<style>
+  .nf {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px 24px 88px;
+    text-align: center;
+  }
+  /* A small window of the app: the same three dots, a dark terminal. */
+  .term {
+    width: min(560px, 100%);
+    margin-bottom: 26px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0f1420;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 24px 60px -20px rgba(15, 20, 40, 0.45);
+    text-align: left;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #1a2131;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .dot.r {
+    background: #ff5f57;
+  }
+  .dot.y {
+    background: #febc2e;
+  }
+  .dot.g {
+    background: #28c840;
+  }
+  .title {
+    flex: 1;
+    margin-right: 52px;
+    color: #8b93a7;
+    font: 500 12.5px var(--mono);
+    text-align: center;
+  }
+  .term .screen {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #0f1420;
+    box-shadow: none;
+    padding: 18px 20px 22px;
+    color: #d6dbe7;
+    font: 13.5px/1.7 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .p {
+    color: #6ee7a7;
+  }
+  .err {
+    color: #ff8a80;
+  }
+  .red {
+    color: #ff5f57;
+  }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    background: #d6dbe7;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+  h1 {
+    margin: 0;
+    font: 700 clamp(30px, 4vw, 40px) / 1.15 var(--display);
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0 0 10px;
+    color: var(--fg-muted);
+    font-size: 18px;
+  }
+  .nf-actions {
+    justify-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .nf-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .maybe {
+    margin: 30px 0 -4px;
+    color: var(--fg-subtle);
+    font-size: 14.5px;
+  }
+  .more {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+  }
+  .more a {
+    color: var(--fg);
+    font-weight: 550;
+  }
+</style>

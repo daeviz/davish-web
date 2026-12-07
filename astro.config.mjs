@@ -23,6 +23,9 @@ export default defineConfig({
     starlight({
       title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish', ar: 'توثيق Davish' },
       favicon: '/favicon.svg',
+      // The site has its own 404 (src/pages/404.astro): a terminal, and the
+      // way from davish.app/u/<name> to a public profile.
+      disable404Route: true,
       defaultLocale: 'root',
       locales: {
         root: { label: 'English', lang: 'en' },

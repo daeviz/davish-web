@@ -1,5 +1,5 @@
 // After the build: a strict Content-Security-Policy for the account pages
-// (login, register, account, device), the only pages that talk to the API.
+// (src/components/AccountPage.astro), the only pages that talk to the API.
 // GitHub Pages cannot send headers, so it goes in a <meta> tag, which
 // browsers honour for everything except frame-ancestors (the page's script
 // refuses to run inside a frame instead).
@@ -12,7 +12,18 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const api = process.env.PUBLIC_API_URL ?? 'https://api.davish.app'
-const views = ['login', 'register', 'account', 'device']
+const views = [
+  'sign-in',
+  'register',
+  'forgot-password',
+  'reset-password',
+  'verify-email',
+  'link-account',
+  'delete-account',
+  'account',
+  'account/devices',
+  'device',
+]
 const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/']
 
 const hash = (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`

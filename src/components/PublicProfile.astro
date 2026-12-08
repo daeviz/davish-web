@@ -33,12 +33,15 @@ const icons: Record<string, string> = {
     <main class="pub" data-public data-base={base} data-strings={JSON.stringify(p)} data-lang={t.lang}>
       <p class="loading" data-state="loading">{p.loading}</p>
 
-      <article data-state="found" hidden>
-        <header class="head">
-          <div class="cover">
-            <img class="cover-img" data-cover alt="" referrerpolicy="no-referrer" hidden />
+      <article class="desk" data-state="found" hidden>
+        <div class="cover" aria-hidden="true">
+          <img class="cover-img" data-cover alt="" referrerpolicy="no-referrer" hidden />
+        </div>
+        <div class="window">
+          <div class="titlebar" aria-hidden="true">
+            <span class="light"></span><span class="light"></span><span class="light"></span>
           </div>
-          <div class="who">
+          <header class="who">
             <div class="avatar">
               <span class="identicon" data-identicon aria-hidden="true"></span>
               <img data-avatar alt="" width="128" height="128" referrerpolicy="no-referrer" hidden />
@@ -46,24 +49,23 @@ const icons: Record<string, string> = {
             <div class="who-text">
               <h1 data-name></h1>
               <p class="sub">
-                <span data-handle></span>
+                <span class="handle" data-handle></span>
                 <span class="dot" aria-hidden="true">·</span>
                 <span data-since></span>
               </p>
             </div>
+          </header>
+          <div class="body">
+            <p class="bio" data-bio hidden></p>
+            <ul class="links" data-links hidden></ul>
+          </div>
+          <footer class="win-foot">
+            <a class="report" data-report href="mailto:daevizsh@gmail.com"><Icon name="flag" size={14} /> {p.report}</a>
             <a class="btn outline small" href={`${base}account/#profile`} data-own hidden>
               <Icon name="pencil" size={16} />
               {p.edit}
             </a>
-          </div>
-        </header>
-
-        <div class="body">
-          <p class="bio" data-bio hidden></p>
-          <ul class="links" data-links hidden></ul>
-          <p class="report">
-            <a data-report href="mailto:daevizsh@gmail.com"><Icon name="flag" size={14} /> {p.report}</a>
-          </p>
+          </footer>
         </div>
         <template data-icons>
           {
@@ -102,22 +104,31 @@ const icons: Record<string, string> = {
   .loading {
     color: var(--fg-subtle);
   }
-  /* Davish's own wallpaper (the app's desktop), until one picks a cover. */
+  /* As on the account page: the cover is the desktop's wallpaper (the app's
+     own until one is picked), and the profile is one window on it, a card
+     the size of the app's About window. */
+  .desk {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 560px;
+    padding: 72px 40px;
+    border-radius: 22px;
+    overflow: hidden;
+    isolation: isolate;
+  }
   .cover {
     --wp-base: #cdd7ea;
     --wp-mix: 100%;
-    position: relative;
-    height: 220px;
-    border-radius: 20px;
-    overflow: hidden;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background-color: var(--wp-base);
     background-image:
-      radial-gradient(circle at 18% 22%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 38%),
-      radial-gradient(circle at 82% 30%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 34%),
-      radial-gradient(circle at 60% 88%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 40%),
-      radial-gradient(circle at 30% 80%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 30%);
-    background-size: 100% 260%;
-    background-position: center;
+      radial-gradient(circle at 14% 12%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 42%),
+      radial-gradient(circle at 88% 18%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 38%),
+      radial-gradient(circle at 70% 96%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 44%),
+      radial-gradient(circle at 20% 88%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 34%);
   }
   :global([data-theme='dark']) .cover {
     --wp-base: #161b27;
@@ -130,19 +141,45 @@ const icons: Record<string, string> = {
     height: 100%;
     object-fit: cover;
   }
+  .window {
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+  }
+  .light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .light + .light {
+    background: #febc2e;
+  }
+  .light + .light + .light {
+    background: #28c840;
+  }
   .who {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 22px;
-    padding: 0 28px;
-    margin-top: -56px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 10px 28px 0;
   }
   .avatar {
-    position: relative;
-    width: 136px;
-    height: 136px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
-    border: 5px solid var(--bg);
     overflow: hidden;
     background: var(--raise);
   }
@@ -156,78 +193,89 @@ const icons: Record<string, string> = {
   }
   .who-text {
     min-width: 0;
-    padding-top: 72px;
   }
   .who-text h1 {
     margin: 0;
-    font: 700 34px/1.15 var(--display);
+    font: 700 28px/1.15 var(--display);
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
+  /* Handle and date on their own lines: no dot joining them. */
   .sub {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    gap: 2px;
     margin: 6px 0 0;
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
+    font-size: 14px;
   }
   .sub .dot {
-    color: var(--fg-subtle);
+    display: none !important;
   }
-  .who > .btn {
-    align-self: start;
-    margin-top: 76px;
+  .handle {
+    color: var(--fg-muted);
+    font-size: 15px;
+    font-weight: 600;
   }
   .body {
     display: grid;
-    gap: 22px;
-    max-width: 720px;
-    padding: 28px 28px 0;
+    gap: 20px;
+    padding: 24px 28px 0;
   }
   .bio {
     margin: 0;
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.6;
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+  /* The links: rows in one filled group, as the app lists things. */
   .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    gap: 0;
     margin: 0;
-    padding: 0;
+    padding: 4px 14px;
     list-style: none;
+    border-radius: 12px;
+    background: var(--raise);
+  }
+  .links :global(li + li) {
+    border-top: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
   }
   .links :global(a) {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--panel);
+    gap: 12px;
+    min-height: 46px;
     color: var(--fg);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 550;
+    overflow-wrap: anywhere;
   }
   .links :global(a:hover) {
-    border-color: var(--line-strong);
+    color: var(--accent);
     text-decoration: none;
   }
-  .links :global(.icon) {
+  .links :global([data-icon]) {
+    display: grid;
     color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+  .win-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 14px 28px;
+    border-top: 1px solid var(--line);
   }
   .report {
-    margin: 12px 0 0;
-    font-size: 13px;
-  }
-  .report a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     color: var(--fg-subtle);
+    font-size: 13px;
   }
   .missing {
     display: grid;
@@ -243,41 +291,36 @@ const icons: Record<string, string> = {
     margin: 0 0 8px;
     color: var(--fg-muted);
   }
+  /* A phone: a band of wallpaper around the card, no window chrome. */
   @media (max-width: 680px) {
-    .cover {
-      height: 120px;
-      border-radius: 16px;
+    .pub {
+      padding-inline: 12px;
+    }
+    .desk {
+      min-height: 0;
+      padding: 56px 8px 8px;
+      border-radius: 18px;
+    }
+    .titlebar {
+      display: none;
     }
     .who {
       grid-template-columns: 1fr;
-      padding: 0 12px;
-      margin-top: -48px;
-      gap: 12px;
+      gap: 14px;
+      padding: 22px 18px 0;
     }
     .avatar {
-      width: 104px;
-      height: 104px;
-    }
-    /* Stacked on a phone: no dot left hanging at a line's end. */
-    .sub {
-      display: grid;
-      gap: 2px;
-    }
-    .sub .dot {
-      display: none !important;
-    }
-    .who-text {
-      padding-top: 0;
+      width: 84px;
+      height: 84px;
     }
     .who-text h1 {
-      font-size: 26px;
-    }
-    .who > .btn {
-      margin-top: 0;
-      justify-self: start;
+      font-size: 24px;
     }
     .body {
-      padding: 22px 12px 0;
+      padding: 20px 18px 0;
+    }
+    .win-foot {
+      padding: 12px 18px;
     }
   }
 </style>

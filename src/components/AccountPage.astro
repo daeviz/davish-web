@@ -408,87 +408,93 @@ const wide = view === 'account' || view === 'account/devices'
             <p class="loading" data-view="loading">
               {a.loading}
             </p>
-            <div class="shell" data-view="home" hidden>
-              <header class="profile-head">
-                <div class="cover">
-                  <img class="cover-img" data-cover-img alt="" referrerpolicy="no-referrer" hidden />
-                  <div class="cover-actions">
-                    <button class="cover-btn" type="button" data-cover-pick hidden>
-                      <Icon name="photo" size={16} />
-                      {a.cover.change}
-                    </button>
-                    <button class="cover-btn" type="button" data-cover-remove aria-label={a.cover.remove} title={a.cover.remove} hidden>
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </div>
-                  <input type="file" accept="image/png,image/jpeg,image/webp" data-cover-file hidden />
+            <div class="shell desk" data-view="home" hidden>
+              <div class="cover" aria-hidden="true">
+                <img class="cover-img" data-cover-img alt="" referrerpolicy="no-referrer" hidden />
+              </div>
+              <div class="cover-actions">
+                <button class="cover-btn" type="button" data-cover-pick hidden>
+                  <Icon name="photo" size={16} />
+                  {a.cover.change}
+                </button>
+                <button class="cover-btn" type="button" data-cover-remove aria-label={a.cover.remove} title={a.cover.remove} hidden>
+                  <Icon name="trash" size={16} />
+                </button>
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-cover-file hidden />
+              </div>
+              <div class="window">
+                <div class="titlebar" aria-hidden="true">
+                  <span class="light" /><span class="light" /><span class="light" />
                 </div>
-                <div class="who">
-                  <div class="avatar-box">
-                    <span class="avatar identicon" data-identicon aria-hidden="true" />
-                    <img class="avatar" data-avatar alt="" width="128" height="128" referrerpolicy="no-referrer" hidden />
-                    <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
-                      <Icon name="camera" size={16} />
-                    </button>
-                  </div>
-                  <div class="who-text">
-                    <h1>
-                      <a class="title-link" href="#profile" data-title />
-                      <span class="chip warn" data-unverified hidden>
-                        {a.home.unverified}
-                      </span>
-                    </h1>
-                    <p class="who-sub">
-                      <span class="handle" data-handle hidden />
-                      <span class="dot" aria-hidden="true" data-handle-dot hidden>·</span>
-                      <span data-email />
-                    </p>
-                    <p class="who-since">
-                      {a.home.since} <span data-since-short />
-                    </p>
-                    <p class="photo-actions" data-photo-actions hidden>
-                      <button class="link-btn muted-link" type="button" data-photo-remove hidden>
-                        {a.photo.remove}
-                      </button>
-                    </p>
-                    <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
-                    <p class="message" data-message role="alert" hidden />
-                  </div>
-                  <div class="who-actions">
-                    <a class="btn outline small" data-public-link hidden>
-                      <Icon name="external-link" size={16} />
-                      {a.profile.view}
-                    </a>
-                    <button class="btn outline small" type="button" data-logout>
-                      <Icon name="logout" size={16} />
-                      {a.home.logout}
-                    </button>
-                  </div>
-                </div>
-              </header>
+                <div class="win-body">
+                  <aside class="side">
+                    <header class="who">
+                      <div class="avatar-box">
+                        <span class="avatar identicon" data-identicon aria-hidden="true" />
+                        <img class="avatar" data-avatar alt="" width="128" height="128" referrerpolicy="no-referrer" hidden />
+                        <button class="avatar-edit" type="button" data-photo-pick aria-label={a.photo.change} hidden>
+                          <Icon name="camera" size={14} />
+                        </button>
+                      </div>
+                      <div class="who-text">
+                        <h1>
+                          <a class="title-link" href="#profile" data-title />
+                          <span class="chip warn" data-unverified hidden>
+                            {a.home.unverified}
+                          </span>
+                        </h1>
+                        <p class="who-sub">
+                          <span class="handle" data-handle hidden />
+                          <span class="dot" aria-hidden="true" data-handle-dot hidden>·</span>
+                          <span class="email" data-email />
+                        </p>
+                        <p class="who-since">
+                          {a.home.since} <span data-since-short />
+                        </p>
+                        <p class="photo-actions" data-photo-actions hidden>
+                          <button class="link-btn muted-link" type="button" data-photo-remove hidden>
+                            {a.photo.remove}
+                          </button>
+                        </p>
+                        <input type="file" accept="image/png,image/jpeg,image/webp" data-photo-file hidden />
+                      </div>
+                      <p class="message" data-message role="alert" hidden />
+                    </header>
 
-              <nav class="tabs" aria-label={a.home.sections}>
-                <a href="#overview" data-tab="overview">
-                  <Icon name="layout-dashboard" size={17} />
-                  {a.home.overview}
-                </a>
-                <a href="#profile" data-tab="profile">
-                  <Icon name="user" size={17} />
-                  {a.profile.heading}
-                </a>
-                <a href="#devices" data-tab="devices">
-                  <Icon name="device-laptop" size={17} />
-                  {a.devices.title}
-                </a>
-                <a href="#security" data-tab="security">
-                  <Icon name="shield-lock" size={17} />
-                  {a.home.security}
-                </a>
-                <a href="#data" data-tab="data">
-                  <Icon name="database-export" size={17} />
-                  {a.data.heading}
-                </a>
-              </nav>
+                    <nav class="tabs" aria-label={a.home.sections}>
+                      <a href="#overview" data-tab="overview">
+                        <span class="tab-icon t-overview"><Icon name="layout-dashboard" size={15} /></span>
+                        {a.home.overview}
+                      </a>
+                      <a href="#profile" data-tab="profile">
+                        <span class="tab-icon t-profile"><Icon name="user" size={15} /></span>
+                        {a.profile.heading}
+                      </a>
+                      <a href="#devices" data-tab="devices">
+                        <span class="tab-icon t-devices"><Icon name="device-laptop" size={15} /></span>
+                        {a.devices.title}
+                      </a>
+                      <a href="#security" data-tab="security">
+                        <span class="tab-icon t-security"><Icon name="shield-lock" size={15} /></span>
+                        {a.home.security}
+                      </a>
+                      <a href="#data" data-tab="data">
+                        <span class="tab-icon t-data"><Icon name="database-export" size={15} /></span>
+                        {a.data.heading}
+                      </a>
+                    </nav>
+
+                    <div class="who-actions">
+                      <a class="side-link" data-public-link hidden>
+                        <Icon name="external-link" size={16} />
+                        {a.profile.view}
+                      </a>
+                      <button class="side-link" type="button" data-logout>
+                        <Icon name="logout" size={16} />
+                        {a.home.logout}
+                      </button>
+                    </div>
+                  </aside>
 
               <div class="pane">
                 {wide && (
@@ -526,16 +532,16 @@ const wide = view === 'account' || view === 'account/devices'
                         </div>
                         <aside class="col-side">
                           <h2 class="side-title">{a.home.stats}</h2>
-                          <div class="tiles">
-                            <a class="tile" href="#devices">
+                          <ul class="facts">
+                            <li>
+                              <a href="#devices">{a.home.devicesStat}</a>
                               <strong data-devices-count />
-                              <span>{a.home.devicesStat}</span>
-                            </a>
-                            <div class="tile">
-                              <strong data-records-count />
+                            </li>
+                            <li>
                               <span>{a.home.recordsStat}</span>
-                            </div>
-                          </div>
+                              <strong data-records-count />
+                            </li>
+                          </ul>
                           <p class="side-note">
                             <Icon name="lock" size={14} />
                             {a.home.private}
@@ -928,6 +934,8 @@ const wide = view === 'account' || view === 'account/devices'
                   </section>
                 )}
               </div>
+                </div>
+              </div>
             </div>
             {wide && (
               <div class="card narrow" data-view="gone" hidden>
@@ -1287,27 +1295,136 @@ const wide = view === 'account' || view === 'account/devices'
     color: #e5a000;
   }
 
-  /* The account: a column on the left, one section on the right. */
+  /* The account is one Davish window on a Davish desktop. The desktop's
+     wallpaper is the account's cover picture (the app's own wallpaper until
+     one is picked); the window is laid out like the app's Settings: a
+     sidebar with who you are and the sections, one section beside it. */
+  .shell.desk {
+    position: relative;
+    display: block;
+    padding: 76px 56px 56px;
+    border-radius: 22px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cover {
+    --wp-base: #cdd7ea;
+    --wp-mix: 100%;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--wp-base);
+    background-image:
+      radial-gradient(circle at 14% 12%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 42%),
+      radial-gradient(circle at 88% 18%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 38%),
+      radial-gradient(circle at 70% 96%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 44%),
+      radial-gradient(circle at 20% 88%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 34%);
+  }
+  :global([data-theme='dark']) .cover {
+    --wp-base: #161b27;
+    --wp-mix: 38%;
+  }
+  .cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-actions {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: 18px;
+    display: flex;
+    gap: 8px;
+  }
+  .cover-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 13.5px;
+    backdrop-filter: blur(6px);
+  }
+  .cover-btn:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .window {
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    background: var(--side-bg);
+    --side-bg: color-mix(in srgb, var(--raise) 60%, var(--panel));
+  }
+  .light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .light + .light {
+    background: #febc2e;
+  }
+  .light + .light + .light {
+    background: #28c840;
+  }
+  .win-body {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    min-height: 600px;
+  }
+
+  /* The sidebar */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 6px 12px 14px;
+    background: color-mix(in srgb, var(--raise) 60%, var(--panel));
+    border-inline-end: 1px solid var(--line);
+    min-width: 0;
+  }
+  .who {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 4px 6px 0;
+  }
+  .who > .message {
+    grid-column: 1 / -1;
+  }
   .avatar-box {
     position: relative;
-    flex-shrink: 0;
   }
   .avatar {
     display: grid;
     place-items: center;
-    width: 88px;
-    height: 88px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     object-fit: cover;
-    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    background: var(--raise);
     color: #fff;
-    font: 700 24px var(--display);
-    flex-shrink: 0;
   }
   /* The default picture: a pattern drawn from the account's id. */
   .identicon {
     overflow: hidden;
-    background: var(--raise);
   }
   .identicon :global(svg) {
     width: 100%;
@@ -1316,34 +1433,267 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .avatar-edit {
     position: absolute;
-    inset-inline-end: -2px;
-    bottom: -2px;
+    inset-inline-end: -4px;
+    bottom: -4px;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border-radius: 50%;
-    border: 2px solid var(--bg);
+    border: 2px solid var(--panel);
     background: var(--raise);
     color: var(--fg);
   }
   .avatar-edit:hover {
     background: var(--line-strong);
   }
+  .who-text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    padding-top: 3px;
+  }
+  .who-text h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px;
+    font: 650 17px/1.25 var(--display);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .who-text .chip {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  .who-sub {
+    display: grid;
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--fg-muted);
+    min-width: 0;
+  }
+  .who-sub .dot {
+    display: none !important;
+  }
+  .who-sub .email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .handle {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .who-since {
+    margin: 2px 0 0;
+    color: var(--fg-subtle);
+    font-size: 12.5px;
+  }
+  .title-link {
+    color: inherit;
+  }
+  .title-link:hover {
+    text-decoration: none;
+  }
+  .title-link.placeholder {
+    color: var(--fg-subtle);
+  }
   .photo-actions {
     display: flex;
     gap: 14px;
-    font-size: 14px;
+    margin: 4px 0 0;
+    font-size: 13px;
   }
   .muted-link {
     color: var(--fg-muted);
+  }
+
+  .tabs {
+    display: grid;
+    gap: 2px;
+  }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    color: var(--fg);
+    font-weight: 500;
+    font-size: 14.5px;
+  }
+  .tabs a:hover {
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    text-decoration: none;
+  }
+  .tabs a[aria-current] {
+    background: var(--sel);
+    color: #fff;
+  }
+  /* The app's Settings gives every section a coloured tile: so does this. */
+  .tab-icon {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .t-overview { background: #6b7280; }
+  .t-profile { background: #3b82f6; }
+  .t-devices { background: #0d9488; }
+  .t-security { background: #8b5cf6; }
+  .t-data { background: #ea8a0c; }
+  .tabs a[aria-current] .tab-icon {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  }
+
+  .who-actions {
+    display: grid;
+    gap: 2px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .who-actions .side-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg-muted);
+    font-size: 14px;
+    font-weight: 500 !important;
+    text-align: start;
+  }
+  .who-actions .side-link:hover {
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  /* The section: groups as in the app, a lighter fill and no outline. */
+  .win-body > .pane {
+    padding: 26px 32px 36px;
+    align-content: start;
+  }
+  .shell .card {
+    border: 0;
+    border-radius: 12px;
+    background: var(--raise);
+    box-shadow: none;
+  }
+  .shell .card p {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .shell .card-head h2 {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .shell .items > :global(li + li) {
+    border-top-color: color-mix(in srgb, var(--fg) 9%, transparent);
+  }
+  .shell .items :global(.item-icon),
+  .shell .card :global(.chip:not(.ok):not(.warn)) {
+    background: var(--panel);
+  }
+  .shell input,
+  .shell textarea,
+  .shell .link-field {
+    border-color: transparent;
+    background: var(--panel);
+  }
+  .shell .link-field input {
+    background: transparent;
+  }
+  .shell input:hover,
+  .shell textarea:hover,
+  .shell .link-field:hover {
+    border-color: var(--line-strong);
+  }
+  .shell .link-field:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .shell .link-field input:focus-visible {
+    outline: 0;
+  }
+  .shell .danger-zone {
+    background: color-mix(in srgb, var(--danger) 7%, var(--raise));
+  }
+  .danger-zone .card-head {
+    align-items: flex-start;
+  }
+  .danger-zone .card-head .btn {
+    white-space: nowrap;
+  }
+  .danger-zone h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--danger);
+  }
+
+  .columns {
+    display: grid;
+    gap: 18px;
+  }
+  .col-main,
+  .col-side {
+    display: grid;
+    gap: 18px;
+  }
+  .side-title {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .facts {
+    list-style: none;
+    margin: 0;
+    padding: 4px 16px;
+    border-radius: 12px;
+    background: var(--raise);
+  }
+  .facts li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .facts li + li {
+    border-top: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+  }
+  .facts strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .side-note {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    color: var(--fg-subtle);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .side-note :global(.icon) {
+    margin-top: 2px;
   }
   .notice {
     display: flex;
     gap: 12px;
     padding: 14px 16px;
-    border-radius: 14px;
+    border-radius: 12px;
     background: rgba(229, 160, 0, 0.1);
   }
   .notice :global(.icon) {
@@ -1357,48 +1707,6 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .notice p {
     margin: 0;
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .tile {
-    display: grid;
-    gap: 2px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    background: var(--raise);
-    color: var(--fg-muted);
-    font-size: 14px;
-  }
-  a.tile:hover {
-    text-decoration: none;
-    outline: 1px solid var(--line-strong);
-  }
-  .tiles.four {
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  }
-  .tile-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    color: var(--fg);
-    font-weight: 650;
-    font-size: 15px;
-  }
-  .tile-text {
-    font-size: 13.5px;
-    line-height: 1.45;
-  }
-  .tile strong.date {
-    font-size: 20px;
-    line-height: 1.5;
-  }
-  .tile strong {
-    color: var(--fg);
-    font: 700 26px var(--display);
   }
   .manage {
     justify-self: start;
@@ -1433,10 +1741,9 @@ const wide = view === 'account' || view === 'account/devices'
   .items :global(.item-icon) {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--raise);
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     color: var(--fg-muted);
     flex-shrink: 0;
   }
@@ -1465,10 +1772,6 @@ const wide = view === 'account' || view === 'account/devices'
   .bio-state {
     white-space: pre-line;
     overflow-wrap: anywhere;
-  }
-  .handle {
-    color: var(--fg);
-    font-weight: 600;
   }
   textarea {
     padding: 10px 14px;
@@ -1515,19 +1818,13 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 14px;
     white-space: nowrap;
   }
-  /* A form opens in place, under the row's title, with no box of its own:
-     the card around the rows is the only frame. */
+  /* A form opens in place, under the row's title, with no box of its own. */
   .sub-form {
     max-width: 560px;
   }
   .item-wrap > .sub-form,
   .item-wrap > .message {
-    margin-inline-start: 52px;
-  }
-  .sub-form input,
-  .sub-form textarea,
-  .sub-form .link-field {
-    background: var(--panel);
+    margin-inline-start: 50px;
   }
   .sub-form small {
     color: var(--fg-subtle);
@@ -1578,259 +1875,53 @@ const wide = view === 'account' || view === 'account/devices'
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .danger-zone {
-    border-color: rgba(229, 72, 77, 0.35);
-  }
 
-  /* The account: a header with the picture, tabs under it, one section. */
-  .shell {
-    display: grid;
-    gap: 0;
-  }
-  .profile-head {
-    display: grid;
-  }
-  /* Davish's own wallpaper (the app's desktop), until one picks a cover. */
-  .cover {
-    --wp-base: #cdd7ea;
-    --wp-mix: 100%;
-    position: relative;
-    height: 220px;
-    border-radius: 20px;
-    overflow: hidden;
-    background-color: var(--wp-base);
-    background-image:
-      radial-gradient(circle at 18% 22%, color-mix(in srgb, #8fb2ff var(--wp-mix), var(--wp-base)) 0, transparent 38%),
-      radial-gradient(circle at 82% 30%, color-mix(in srgb, #f2a7c3 var(--wp-mix), var(--wp-base)) 0, transparent 34%),
-      radial-gradient(circle at 60% 88%, color-mix(in srgb, #8fd3c4 var(--wp-mix), var(--wp-base)) 0, transparent 40%),
-      radial-gradient(circle at 30% 80%, color-mix(in srgb, #f6cf8f var(--wp-mix), var(--wp-base)) 0, transparent 30%);
-    background-size: 100% 260%;
-    background-position: center;
-  }
-  :global([data-theme='dark']) .cover {
-    --wp-base: #161b27;
-    --wp-mix: 38%;
-  }
-  .cover-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .cover-actions {
-    position: absolute;
-    top: 14px;
-    inset-inline-end: 14px;
-    display: flex;
-    gap: 8px;
-  }
-  .cover-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 34px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
-    font-size: 13.5px;
-    backdrop-filter: blur(6px);
-  }
-  .cover-btn:hover {
-    background: rgba(0, 0, 0, 0.6);
-  }
-  /* As on the public profile: the picture overlaps the cover by half, the
-     words and the buttons start below the cover, beside it. */
-  .who {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 22px;
-    padding: 0 28px;
-  }
-  .who .avatar-box {
-    margin-top: -68px;
-  }
-  .who .avatar-box .avatar {
-    width: 136px;
-    height: 136px;
-    border: 5px solid var(--bg);
-    box-sizing: border-box;
-  }
-  .who .avatar-edit {
-    inset-inline-end: 6px;
-    bottom: 6px;
-    width: 32px;
-    height: 32px;
-  }
-  .who-text {
-    min-width: 0;
-    padding-top: 16px;
-  }
-  .who-text h1 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font: 700 32px/1.15 var(--display);
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-  .who-sub {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 6px 0 0;
-    color: var(--fg-muted);
-    font-size: 15px;
-    overflow-wrap: anywhere;
-  }
-  .who-sub .dot {
-    color: var(--fg-subtle);
-  }
-  .who-since {
-    margin: 2px 0 0;
-    color: var(--fg-subtle);
-    font-size: 14px;
-  }
-  .title-link {
-    color: inherit;
-  }
-  .title-link:hover {
-    text-decoration: none;
-  }
-  .title-link.placeholder {
-    color: var(--fg-subtle);
-  }
-  .title-link.placeholder:hover {
-    color: var(--fg-muted);
-  }
-  .who-text .photo-actions {
-    margin: 8px 0 0;
-  }
-  .who-text .message {
-    margin-top: 10px;
-  }
-  .who-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 10px;
-    padding-top: 20px;
-  }
-  .danger-zone .card-head {
-    align-items: flex-start;
-  }
-  .danger-zone .card-head .btn {
-    white-space: nowrap;
-  }
-  .tabs {
-    display: flex;
-    gap: 4px;
-    margin: 28px 0 24px;
-    padding: 0;
-    border-bottom: 1px solid var(--line);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px 12px;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    color: var(--fg-muted);
-    font-weight: 600;
-    font-size: 15px;
-    white-space: nowrap;
-  }
-  .tabs a:hover {
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .tabs a[aria-current] {
-    color: var(--fg);
-    border-bottom-color: var(--accent);
-  }
-
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 24px;
-    align-items: start;
-  }
-  .col-main,
-  .col-side {
-    display: grid;
-    gap: 18px;
-  }
-  .side-title {
-    margin: 4px 0 0;
-    font-size: 15px;
-    color: var(--fg-muted);
-    font-weight: 650;
-  }
-  .side-note {
-    display: flex;
-    gap: 8px;
-    margin: 0;
-    color: var(--fg-subtle);
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .side-note :global(.icon) {
-    margin-top: 2px;
-  }
-  .danger-zone h2 {
-    margin: 0;
-    font-size: 18px;
-    color: var(--danger);
-  }
-
-  @media (max-width: 900px) {
-    .columns {
-      grid-template-columns: 1fr;
+  /* A phone: no window chrome; the sidebar becomes a strip above the
+     section, the wallpaper a band at the top. */
+  @media (max-width: 760px) {
+    .account.wide {
+      padding-inline: 12px;
     }
-  }
-  @media (max-width: 680px) {
-    .cover {
-      height: 112px;
-      border-radius: 16px;
+    .shell.desk {
+      padding: 62px 8px 8px;
+      border-radius: 18px;
     }
-    .who {
-      grid-template-columns: 1fr;
-      padding: 0 12px;
-      gap: 12px;
+    .cover-actions {
+      top: 14px;
+      inset-inline-end: 14px;
     }
-    .who .avatar-box {
-      justify-self: start;
-      margin-top: -48px;
-    }
-    .who-text,
-    .who-actions {
-      padding-top: 0;
-    }
-    .who-sub {
-      display: grid;
-      gap: 2px;
-    }
-    .who-sub .dot {
+    .titlebar {
       display: none;
     }
-    .who .avatar-box .avatar {
-      width: 96px;
-      height: 96px;
+    .win-body {
+      grid-template-columns: 1fr;
+      min-height: 0;
     }
-    .who-text h1 {
-      font-size: 24px;
+    .side {
+      gap: 14px;
+      padding: 16px 12px 10px;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: -12px;
+      padding-inline: 12px;
+    }
+    .tabs a {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .who-actions {
-      grid-column: 1 / -1;
-      justify-content: flex-start;
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 0;
+      padding-top: 8px;
+    }
+    .win-body > .pane {
+      padding: 20px 14px 24px;
     }
     .item-wrap > .sub-form,
     .item-wrap > .message {
@@ -1840,12 +1931,9 @@ const wide = view === 'account' || view === 'account/devices'
       grid-template-columns: 1fr;
       gap: 6px;
     }
-    /* Room for the words on a phone: the row icons go. */
     .items :global(.item-icon) {
       display: none;
     }
-    /* A long button (a device's) goes under the words instead of
-       squeezing them into a column; short ones stay on the line. */
     .items :global(.item) {
       flex-wrap: wrap;
       row-gap: 10px;

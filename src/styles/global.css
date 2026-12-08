@@ -20,6 +20,8 @@
   --glow: rgba(61, 139, 255, 0.18);
   --ok: #7ee2a8;
   --ok-text: #7ee2a8;
+  --ident-bg-s: 28%;
+  --ident-bg-l: 20%;
   --danger: #e5484d;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   --display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', system-ui, sans-serif;
@@ -66,6 +68,8 @@
   --glow: rgba(10, 100, 216, 0.12);
   --ok: #1a9d4b;
   --ok-text: #11702f;
+  --ident-bg-s: 45%;
+  --ident-bg-l: 92%;
   --danger: #c62a2f;
   --shadow: 0 30px 70px rgba(20, 30, 60, 0.16);
   color-scheme: light;
@@ -89,6 +93,8 @@
     --glow: rgba(10, 100, 216, 0.12);
     --ok: #1a9d4b;
     --ok-text: #11702f;
+    --ident-bg-s: 45%;
+    --ident-bg-l: 92%;
     --danger: #c62a2f;
     --shadow: 0 30px 70px rgba(20, 30, 60, 0.16);
     color-scheme: light;
@@ -1560,4 +1566,10 @@ p {
 .blog-post .log th {
   color: var(--fg-muted);
   font-weight: 600;
+}
+
+/* The default picture's backdrop (src/scripts/identicon.ts): a pale tint of
+   its hue in light, a deep one in dark, so it never glares on a dark page. */
+.identicon-bg {
+  fill: hsl(var(--ident-h) var(--ident-bg-s) var(--ident-bg-l));
 }

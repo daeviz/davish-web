@@ -35,7 +35,10 @@ function drawFromHash(box: HTMLElement, h: Uint8Array) {
     r.setAttribute('fill', fill)
     svg.append(r)
   }
+  // The backdrop's lightness follows the theme (global.css, .identicon-bg).
   cell(-1, -1, 8, `hsl(${hue} 45% 92%)`)
+  svg.lastElementChild!.setAttribute('class', 'identicon-bg')
+  svg.style.setProperty('--ident-h', String(hue))
   const ink = `hsl(${hue} 58% 52%)`
   let on = 0
   for (let y = 0; y < 5; y++) {

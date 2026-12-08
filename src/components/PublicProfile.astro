@@ -258,6 +258,14 @@ const icons: Record<string, string> = {
       width: 104px;
       height: 104px;
     }
+    /* Stacked on a phone: no dot left hanging at a line's end. */
+    .sub {
+      display: grid;
+      gap: 2px;
+    }
+    .sub .dot {
+      display: none !important;
+    }
     .who-text {
       padding-top: 0;
     }

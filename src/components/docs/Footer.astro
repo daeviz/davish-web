@@ -1,0 +1,16 @@
+---
+// Starlight's own footer, with the page's comments above it. Every language's
+// copy of a page shares one thread: "docs/<path>", the path without the
+// language ("vi/docs/start/install" is "docs/start/install").
+import Default from '@astrojs/starlight/components/Footer.astro'
+import type { Locale } from '../../i18n'
+import Comments from '../Comments.astro'
+
+const route = Astro.locals.starlightRoute
+const locale = (route.locale ?? 'en') as Locale
+const path = route.id.replace(/^(vi|zh|ko|fr|ar)\//, '').replace(/\/index$/, '')
+const thread = path.startsWith('docs') ? (path === 'docs' ? 'docs/index' : path.toLowerCase()) : undefined
+---
+
+{thread && <Comments locale={locale} thread={thread} />}
+<Default><slot /></Default>

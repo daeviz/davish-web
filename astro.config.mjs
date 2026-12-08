@@ -47,6 +47,7 @@ export default defineConfig({
         SocialIcons: './src/components/docs/SocialIcons.astro',
         ThemeSelect: './src/components/docs/ThemeSelect.astro',
         LanguageSelect: './src/components/docs/LanguageSelect.astro',
+        Footer: './src/components/docs/Footer.astro',
       },
       sidebar: [
         group('Get started', 'Bắt đầu', '入门', '시작하기', 'Prise en main', 'ابدأ', 'start'),

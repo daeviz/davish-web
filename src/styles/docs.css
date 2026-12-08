@@ -28,6 +28,9 @@
 /* Starlight keeps its colors in a cascade layer, which anything here
    overrides whatever the selector, so each theme sets only its own. */
 :root[data-theme='dark'] {
+  /* The default picture's backdrop (global.css), for comments on docs pages. */
+  --ident-bg-s: 28%;
+  --ident-bg-l: 20%;
   --sl-color-accent-low: #0c1f4d;
   --sl-color-accent: #4b93ff;
   --sl-color-accent-high: #c4dcff;
@@ -39,6 +42,8 @@
 }
 
 :root[data-theme='light'] {
+  --ident-bg-s: 45%;
+  --ident-bg-l: 92%;
   --sl-color-accent-low: #d6e6ff;
   --sl-color-accent: #0a64d8;
   --sl-color-accent-high: #0b3a80;
@@ -175,4 +180,9 @@ header.header {
 
 .right-group .theme-btn {
   order: -1;
+}
+
+/* The default picture's backdrop follows the theme, as on the rest of the site. */
+.identicon-bg {
+  fill: hsl(var(--ident-h) var(--ident-bg-s) var(--ident-bg-l));
 }

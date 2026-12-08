@@ -1,0 +1,279 @@
+---
+// Comments under a page (davish-api docs/WEB.md, "Comments"): a blog post, a
+// docs page, or each release of the changelog. The page is static; the
+// script reads and writes through the API with the visitor's session.
+// Comment text comes from other people: it goes on the page as text only.
+//
+// thread: one thread for the whole page ("blog/<post>", "docs/<path>").
+// releases: the changelog; the script gives every release (each h2 of the
+// log) its own thread, "changelog/<version>", loaded when it is opened.
+import { dicts, locales, type Locale } from '../i18n'
+
+interface Props {
+  locale: Locale
+  thread?: string
+  releases?: boolean
+}
+const { locale, thread, releases = false } = Astro.props
+const t = dicts[locale]
+const c = t.comments
+const base = locales.find((l) => l.id === locale)!.path
+---
+
+<div
+  class="comments-root"
+  data-comments-root
+  data-thread={thread}
+  data-releases={releases ? '' : undefined}
+  data-strings={JSON.stringify(c)}
+  data-lang={t.lang}
+  data-sign-in={`${base}sign-in/`}
+  data-account={`${base}account/#profile`}
+>
+  {
+    thread && (
+      <section class="comments" data-comments data-thread={thread}>
+        <h2 class="comments-title">{c.title}</h2>
+        <p class="comments-state" data-state>
+          {c.loading}
+        </p>
+      </section>
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/comments'
+</script>
+
+<style is:global>
+  /* Global: the script builds the comments. The colours come from the site,
+     or from Starlight on the docs pages. */
+  .comments-root {
+    --c-fg: var(--fg, var(--sl-color-white));
+    --c-muted: var(--fg-muted, var(--sl-color-gray-2));
+    --c-subtle: var(--fg-subtle, var(--sl-color-gray-3));
+    --c-line: var(--line, var(--sl-color-gray-5));
+    --c-raise: var(--raise, var(--sl-color-gray-6));
+    --c-panel: var(--panel, var(--sl-color-black));
+    --c-accent: var(--accent, var(--sl-color-text-accent));
+    --c-danger: var(--danger, #e5484d);
+    color: var(--c-fg);
+  }
+  .comments {
+    display: grid;
+    gap: 18px;
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--c-line);
+  }
+  .comments-title {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .comments-state .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .comments-state,
+  .comments-note {
+    margin: 0;
+    color: var(--c-subtle);
+    font-size: 14px;
+  }
+  .comments-list,
+  .comments-replies {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comments-replies {
+    margin-top: 14px;
+    padding-inline-start: 18px;
+    border-inline-start: 2px solid var(--c-line);
+  }
+  .comment {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+  }
+  .comment-avatar {
+    grid-row: span 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--c-raise);
+  }
+  .comment-avatar img,
+  .comment-avatar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    font-size: 14px;
+  }
+  .comment-head .who {
+    color: var(--c-fg);
+    font-weight: 650;
+  }
+  .comment-head .handle,
+  .comment-head time,
+  .comment-head .edited {
+    color: var(--c-subtle);
+  }
+  .comment-body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .comment.gone .comment-body {
+    color: var(--c-subtle);
+    font-style: italic;
+  }
+  .comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .comment-actions button,
+  .comments-form .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-muted);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .comment-actions button:hover {
+    color: var(--c-fg);
+  }
+  .comment-actions .danger:hover {
+    color: var(--c-danger);
+  }
+  .comment > .comments-replies,
+  .comment > .comments-form {
+    grid-column: 2;
+  }
+  .comments-form {
+    display: grid;
+    gap: 10px;
+  }
+  .comments-form textarea {
+    width: 100%;
+    min-height: 88px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: 10px;
+    background: var(--c-panel);
+    color: var(--c-fg);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  .comments-form textarea:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .comments-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .comments-form-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  .comments-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 9px;
+    background: var(--c-panel);
+    color: var(--c-fg);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .comments-btn.primary {
+    border-color: var(--c-fg);
+    background: var(--c-fg);
+    color: var(--c-panel);
+  }
+  .comments-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .comments-msg {
+    margin: 0;
+    color: var(--c-danger);
+    font-size: 14px;
+  }
+  .comments-msg.ok {
+    color: var(--c-muted);
+  }
+  .comments-msg a,
+  .comments-signin a {
+    color: var(--c-accent);
+    font-weight: 600;
+  }
+  .comments-signin {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--c-raise);
+    font-size: 15px;
+  }
+  /* The changelog: one closed section under each release. */
+  .comments-release {
+    margin: 4px 0 28px;
+  }
+  .comments-release > summary {
+    width: max-content;
+    color: var(--c-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .comments-release > summary:hover {
+    color: var(--c-fg);
+  }
+  .comments-release .comments {
+    margin-top: 14px;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .comments-release .comments-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

@@ -72,6 +72,11 @@ const wide = view === 'account' || view === 'account/devices'
       data-strings={JSON.stringify(a)}
     >
       <noscript><p class="note">{a.noscript}</p></noscript>
+      {/* The show/hide button the script puts in every password field. */}
+      <template data-reveal-icons>
+        <span class="eye"><Icon name="eye" size={18} /></span>
+        <span class="eye-off"><Icon name="eye-off" size={18} /></span>
+      </template>
 
       {
         !wide && (
@@ -454,10 +459,6 @@ const wide = view === 'account' || view === 'account/devices'
                       <Icon name="external-link" size={16} />
                       {a.profile.view}
                     </a>
-                    <a class="btn outline small" href="#profile">
-                      <Icon name="pencil" size={16} />
-                      {a.profile.edit}
-                    </a>
                     <button class="btn outline small" type="button" data-logout>
                       <Icon name="logout" size={16} />
                       {a.home.logout}
@@ -493,6 +494,7 @@ const wide = view === 'account' || view === 'account/devices'
                 {wide && (
                   <>
                     <section class="panel" data-panel="overview">
+                      <h2 class="pane-title">{a.home.overview}</h2>
                       <div class="notice" data-verify-box hidden>
                         <Icon name="mail" size={20} />
                         <div>
@@ -561,7 +563,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-name-form hidden>
                               <label>
-                                {a.profile.name}
+                                <span class="sr-only">{a.profile.name}</span>
                                 <input name="name" type="text" autocomplete="name" maxlength="64" />
                                 <small class="muted">{a.profile.nameHint}</small>
                               </label>
@@ -626,7 +628,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-username-form hidden>
                               <label>
-                                {a.profile.username}
+                                <span class="sr-only">{a.profile.username}</span>
                                 <input
                                   name="username"
                                   type="text"
@@ -663,7 +665,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-bio-form hidden>
                               <label>
-                                {a.profile.bio}
+                                <span class="sr-only">{a.profile.bio}</span>
                                 <textarea name="bio" rows="4" maxlength="300" />
                                 <small class="muted">{a.profile.bioHint}</small>
                               </label>
@@ -1164,15 +1166,15 @@ const wide = view === 'account' || view === 'account/devices'
     border-radius: 9px;
   }
   .btn.danger {
-    background: #e5484d;
-    border-color: #e5484d;
+    background: var(--danger);
+    border-color: var(--danger);
     color: #fff;
   }
   .btn.danger:hover {
     background: #d13c41;
   }
   .btn.danger-outline {
-    color: #e5484d;
+    color: var(--danger);
   }
   .link-btn {
     padding: 0;
@@ -1228,7 +1230,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .message[data-kind='error'] {
     background: rgba(229, 72, 77, 0.1);
-    color: #e5484d;
+    color: var(--danger);
   }
   .message[data-kind='ok'] {
     background: color-mix(in srgb, var(--ok) 12%, transparent);
@@ -1250,7 +1252,7 @@ const wide = view === 'account' || view === 'account/devices'
     background: color-mix(in srgb, var(--ok) 12%, transparent);
   }
   .result.ok :global(.icon) {
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .result.warn {
     background: rgba(229, 160, 0, 0.1);
@@ -1262,7 +1264,7 @@ const wide = view === 'account' || view === 'account/devices'
     background: rgba(229, 72, 77, 0.1);
   }
   .result.bad :global(.icon) {
-    color: #e5484d;
+    color: var(--danger);
   }
   .chip {
     display: inline-flex;
@@ -1278,7 +1280,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .chip.ok {
     background: color-mix(in srgb, var(--ok) 15%, transparent);
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .chip.warn {
     background: rgba(229, 160, 0, 0.14);
@@ -1411,7 +1413,8 @@ const wide = view === 'account' || view === 'account/devices'
   .items > :global(li + li) {
     border-top: 1px solid var(--line);
   }
-  .item-wrap {
+  /* Global: the device rows are made by the script, without Astro's scope. */
+  .items :global(.item-wrap) {
     display: grid;
     gap: 12px;
     padding: 12px 0;
@@ -1452,8 +1455,12 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 15px;
     overflow-wrap: anywhere;
   }
-  .items :global(.item.gone) {
-    opacity: 0.65;
+  /* A removed device: faded icon and title, its text still readable. */
+  .items :global(.item.gone .item-icon) {
+    opacity: 0.5;
+  }
+  .items :global(.item.gone .item-text strong) {
+    color: var(--fg-muted);
   }
   .bio-state {
     white-space: pre-line;
@@ -1508,13 +1515,68 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 14px;
     white-space: nowrap;
   }
+  /* A form opens in place, under the row's title, with no box of its own:
+     the card around the rows is the only frame. */
   .sub-form {
-    padding: 16px;
-    border-radius: 12px;
+    max-width: 560px;
+  }
+  .item-wrap > .sub-form,
+  .item-wrap > .message {
+    margin-inline-start: 52px;
+  }
+  .sub-form input,
+  .sub-form textarea,
+  .sub-form .link-field {
+    background: var(--panel);
+  }
+  .sub-form small {
+    color: var(--fg-subtle);
+  }
+  /* While the form is open, the value it edits is in the field: not twice. */
+  .item-wrap:has(> .sub-form:not([hidden])) .item-text > .muted {
+    display: none;
+  }
+  /* Show/hide on a password field: inside its right edge. */
+  .account :global(.pw-field) {
+    position: relative;
+    display: grid;
+  }
+  .account :global(.pw-field input) {
+    padding-inline-end: 46px;
+  }
+  .account :global(.pw-reveal) {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 4px;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg-subtle);
+  }
+  .account :global(.pw-reveal:hover) {
+    color: var(--fg);
     background: var(--raise);
   }
-  .sub-form input {
-    background: var(--panel);
+  .account :global(.pw-reveal .eye-off),
+  .account :global(.pw-reveal[aria-pressed='true'] .eye) {
+    display: none;
+  }
+  .account :global(.pw-reveal[aria-pressed='true'] .eye-off) {
+    display: contents;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .danger-zone {
     border-color: rgba(229, 72, 77, 0.35);
@@ -1726,7 +1788,7 @@ const wide = view === 'account' || view === 'account/devices'
   .danger-zone h2 {
     margin: 0;
     font-size: 18px;
-    color: #e5484d;
+    color: var(--danger);
   }
 
   @media (max-width: 900px) {
@@ -1770,9 +1832,26 @@ const wide = view === 'account' || view === 'account/devices'
       grid-column: 1 / -1;
       justify-content: flex-start;
     }
+    .item-wrap > .sub-form,
+    .item-wrap > .message {
+      margin-inline-start: 0;
+    }
+    .link-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
     /* Room for the words on a phone: the row icons go. */
     .items :global(.item-icon) {
       display: none;
+    }
+    /* A long button (a device's) goes under the words instead of
+       squeezing them into a column; short ones stay on the line. */
+    .items :global(.item) {
+      flex-wrap: wrap;
+      row-gap: 10px;
+    }
+    .items :global(.item-text) {
+      flex: 1 1 180px;
     }
   }
 
@@ -1811,7 +1890,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .summary :global(.chip.ok) {
     background: color-mix(in srgb, var(--ok) 15%, transparent);
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .summary :global(li) {
     display: flex;

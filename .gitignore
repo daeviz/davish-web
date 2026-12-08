@@ -7,3 +7,9 @@ src/generated/
 .app
 .blog
 .DS_Store
+
+# hone audit: the specs are kept, the binaries are not
+audit/shots/
+audit/axe/
+audit/diff/
+audit/archive/

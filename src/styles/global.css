@@ -8,7 +8,7 @@
   --raise: #151824;
   --fg: #f2f4f8;
   --fg-muted: #a3a9b8;
-  --fg-subtle: #6f7687;
+  --fg-subtle: #7d8496;
   --line: #20232e;
   --line-strong: #2d3140;
   --dot: #262a37;
@@ -19,6 +19,8 @@
   --primary-hover: #ffffff;
   --glow: rgba(61, 139, 255, 0.18);
   --ok: #7ee2a8;
+  --ok-text: #7ee2a8;
+  --danger: #e5484d;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   --display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', system-ui, sans-serif;
   --text: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -53,7 +55,7 @@
   --raise: #f0f2f6;
   --fg: #0d1018;
   --fg-muted: #4b5262;
-  --fg-subtle: #7a8193;
+  --fg-subtle: #656b7c;
   --line: #e2e5eb;
   --line-strong: #cfd4dd;
   --dot: #d9dde5;
@@ -63,6 +65,8 @@
   --primary-hover: #262b38;
   --glow: rgba(10, 100, 216, 0.12);
   --ok: #1a9d4b;
+  --ok-text: #11702f;
+  --danger: #c62a2f;
   --shadow: 0 30px 70px rgba(20, 30, 60, 0.16);
   color-scheme: light;
 }
@@ -74,7 +78,7 @@
     --raise: #f0f2f6;
     --fg: #0d1018;
     --fg-muted: #4b5262;
-    --fg-subtle: #7a8193;
+    --fg-subtle: #656b7c;
     --line: #e2e5eb;
     --line-strong: #cfd4dd;
     --dot: #d9dde5;
@@ -84,6 +88,8 @@
     --primary-hover: #262b38;
     --glow: rgba(10, 100, 216, 0.12);
     --ok: #1a9d4b;
+    --ok-text: #11702f;
+    --danger: #c62a2f;
     --shadow: 0 30px 70px rgba(20, 30, 60, 0.16);
     color-scheme: light;
   }

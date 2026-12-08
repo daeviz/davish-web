@@ -894,6 +894,8 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
     b.type = 'button'
     b.className = 'btn outline small'
     b.textContent = t.devices.revoke
+    // Which device, for a screen reader going down the list of buttons.
+    b.setAttribute('aria-label', `${t.devices.revoke}: ${d.name}`)
     b.addEventListener('click', () => onRevoke(d, b))
     row.append(b)
   }

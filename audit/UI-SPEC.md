@@ -68,7 +68,8 @@
 
 - Fixed: F-01 (plus the same check on `.chip.ok` and the danger red, found once axe listed every node: new tokens `--ok-text` #11702f and `--danger` #c62a2f in light), F-02, F-03, F-04, F-05; removed devices no longer fade their text with opacity.
 - Re-run: axe reports **0 violations** on all 7 screens (`audit/axe/*.json`); shots re-captured.
-- Backlog: F-06, F-07, F-08.
+- Second pass: F-06 (per-device button "Sign out device" / "Đăng xuất máy này" in 6 locales, `aria-label` names the device), F-07 (fallback error names the account server and the next step, 6 locales), F-08 (overview opens with its h2). On a phone, a row whose button is long wraps the button under the text.
+- Re-run after the second pass: axe 0 violations on all 7 screens; error state shot with a mocked 500.
 
 ## Coverage
 

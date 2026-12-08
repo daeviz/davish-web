@@ -494,6 +494,7 @@ const wide = view === 'account' || view === 'account/devices'
                 {wide && (
                   <>
                     <section class="panel" data-panel="overview">
+                      <h2 class="pane-title">{a.home.overview}</h2>
                       <div class="notice" data-verify-box hidden>
                         <Icon name="mail" size={20} />
                         <div>
@@ -1842,6 +1843,15 @@ const wide = view === 'account' || view === 'account/devices'
     /* Room for the words on a phone: the row icons go. */
     .items :global(.item-icon) {
       display: none;
+    }
+    /* A long button (a device's) goes under the words instead of
+       squeezing them into a column; short ones stay on the line. */
+    .items :global(.item) {
+      flex-wrap: wrap;
+      row-gap: 10px;
+    }
+    .items :global(.item-text) {
+      flex: 1 1 180px;
     }
   }
 

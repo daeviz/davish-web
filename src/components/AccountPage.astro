@@ -1443,6 +1443,10 @@ const wide = view === 'account' || view === 'account/devices'
     flex: 1;
     min-width: 0;
     font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .items :global(.item > .btn) {
+    flex-shrink: 0;
   }
   .items :global(.item-text strong) {
     font-size: 15px;
@@ -1741,6 +1745,7 @@ const wide = view === 'account' || view === 'account/devices'
       gap: 12px;
     }
     .who .avatar-box {
+      justify-self: start;
       margin-top: -48px;
     }
     .who-text,
@@ -1763,6 +1768,11 @@ const wide = view === 'account' || view === 'account/devices'
     }
     .who-actions {
       grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+    /* Room for the words on a phone: the row icons go. */
+    .items :global(.item-icon) {
+      display: none;
     }
   }
 

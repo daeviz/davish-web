@@ -8,6 +8,7 @@ import { render } from 'astro:content'
 import { dicts, locales } from '../i18n'
 import Base from '../layouts/Base.astro'
 import { blogPath, type BlogLang, type Post } from '../lib/blog'
+import Comments from './Comments.astro'
 import Footer from './Footer.astro'
 import Nav from './Nav.astro'
 
@@ -66,6 +67,7 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
         <a href="https://github.com/daeviz/blog-davish">{b.write}</a>
         <span>{b.writeNote}</span>
       </p>
+      <Comments locale={locale} thread={`blog/${post.slug.toLowerCase()}`} />
     </main>
     <Footer locale={locale} />
   </div>

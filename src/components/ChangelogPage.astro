@@ -6,6 +6,7 @@ import { Content as English } from '../generated/changelog.en.md'
 import { Content as Vietnamese } from '../generated/changelog.vi.md'
 import { dicts, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
+import Comments from './Comments.astro'
 import Footer from './Footer.astro'
 import Nav from './Nav.astro'
 
@@ -28,6 +29,7 @@ const Log = locale === 'vi' ? Vietnamese : English
       <article class="log">
         <Log />
       </article>
+      <Comments locale={locale} releases />
     </main>
     <Footer locale={locale} />
   </div>

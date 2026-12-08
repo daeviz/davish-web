@@ -14,7 +14,7 @@ const owner = {
   contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)', ar: '\u2066me@dangth.dev\u2069 أو \u2066daevizsh@gmail.com\u2069' },
   host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam', ar: 'خادم افتراضي خاص (VPS) في فيتنام' },
 }
-const updated = '2026-12-07'
+const updated = '2026-12-08'
 
 interface Props {
   locale: 'en' | 'vi' | 'ar'
@@ -52,7 +52,7 @@ const en = {
       h: 'This website',
       p: [
         'davish.app is a static site served by GitHub Pages, so GitHub sees your IP address and browser as for any site it serves. The site has no analytics and sets no cookies; the light or dark theme you pick is kept in your browser only.',
-        'The account pages talk to api.davish.app from your browser. Signing in there sets one cookie that keeps you signed in (below).',
+        'The account pages, and the comments under blog posts, changelog releases and docs pages, talk to api.davish.app from your browser. Signing in there sets one cookie that keeps you signed in (below). Reading comments needs no account.',
       ],
     },
     {
@@ -69,6 +69,7 @@ const en = {
         'your profile picture, if you upload one: it is kept at Cloudinary as a 256-pixel square (not the original file), under a random name; the server keeps only that name. If you sign in with GitHub or Google, the link to the picture they show is kept instead, and your browser loads it from them.',
         'a cover picture for your account page, if you upload one: kept the same way, cut to 1600 by 400 pixels;',
         'a username, an about text and links, if you add them. They are shown only if you turn your public profile on: then anyone with its address (davish.app/u/your-username) sees your username, name, photo, cover, about text, links and the month you joined, never your e-mail address or anything else. Turn it off and the page is gone. Public profiles are kept out of search engines;',
+        'comments you write under blog posts, changelog releases and docs pages: the text, the page and when you wrote or last edited it. Anyone can read a comment, shown with your username, name and picture, never your e-mail address. When you report a comment, the report is kept with your account; a comment reported by three accounts is hidden until we look at it. Deleting a comment removes its text at once;',
       ],
       after: [
         'Passwords and passphrases of your servers, your private keys and the host keys you trusted never leave your computer, with or without an account.',
@@ -95,8 +96,8 @@ const en = {
     {
       h: 'How long, and leaving',
       p: [
-        'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys and synced data from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
-        'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file. Your account page also gives you what the server keeps about your account (address, name, sign-in methods, devices) as a JSON file.',
+        'Your account data is kept until you delete the account. Deleting it, on your account page, removes your account, devices, keys, synced data and the text of your comments from the server at once, and your uploaded picture from Cloudinary (retried until Cloudinary confirms); copies in the server’s backups age out within 35 days. A record you delete leaves a small marker (its id and version, no content) for up to 90 days, so your other computers learn of the deletion.',
+        'You can take your data with you at any time, account or not: Export in the app writes an encrypted .davish file. Your account page also gives you what the server keeps about your account (address, name, sign-in methods, devices, comments) as a JSON file.',
         `To ask what we hold about you, to correct it or to have it deleted, write to ${owner.contact.en}.`,
       ],
     },
@@ -139,7 +140,7 @@ const vi: typeof en = {
       h: 'Trang web này',
       p: [
         'davish.app là trang tĩnh do GitHub Pages phục vụ, nên GitHub thấy địa chỉ IP và trình duyệt của bạn như với mọi trang nó phục vụ. Trang không có analytics và không đặt cookie; giao diện sáng hay tối bạn chọn chỉ lưu trong trình duyệt của bạn.',
-        'Các trang tài khoản gọi tới api.davish.app từ trình duyệt của bạn. Đăng nhập ở đó đặt một cookie để giữ đăng nhập (xem bên dưới).',
+        'Các trang tài khoản, và phần bình luận dưới bài blog, các phiên bản trong changelog và trang tài liệu, gọi tới api.davish.app từ trình duyệt của bạn. Đăng nhập ở đó đặt một cookie để giữ đăng nhập (xem bên dưới). Đọc bình luận không cần tài khoản.',
       ],
     },
     {
@@ -156,6 +157,7 @@ const vi: typeof en = {
         'ảnh đại diện, nếu bạn tải lên: lưu ở Cloudinary dưới dạng ảnh vuông 256 pixel (không phải file gốc), với một tên ngẫu nhiên; máy chủ chỉ giữ tên đó. Nếu bạn đăng nhập bằng GitHub hoặc Google, máy chủ giữ link tới ảnh họ hiển thị, và trình duyệt của bạn tải ảnh từ họ.',
         'ảnh bìa trang tài khoản, nếu bạn tải lên: lưu giống như trên, cắt còn 1600 × 400 pixel;',
         'username, phần giới thiệu và các liên kết, nếu bạn thêm. Chúng chỉ hiện khi bạn bật hồ sơ công khai: khi đó ai có địa chỉ (davish.app/u/username-của-bạn) đều thấy username, họ tên, ảnh, ảnh bìa, giới thiệu, liên kết và tháng bạn tham gia, không bao giờ thấy e-mail hay gì khác. Tắt đi thì trang biến mất. Hồ sơ công khai không cho máy tìm kiếm lập chỉ mục;',
+        'bình luận bạn viết dưới bài blog, các phiên bản trong changelog và trang tài liệu: nội dung, trang và thời điểm bạn viết hoặc sửa lần cuối. Ai cũng đọc được bình luận, hiện kèm username, họ tên và ảnh của bạn, không bao giờ kèm e-mail. Khi bạn báo cáo một bình luận, lượt báo cáo được giữ cùng tài khoản của bạn; bình luận bị ba tài khoản báo cáo sẽ bị ẩn cho tới khi chúng tôi xem xét. Xóa một bình luận sẽ xóa ngay nội dung của nó;',
       ],
       after: [
         'Mật khẩu và passphrase của server, private key và các host key bạn đã tin không bao giờ rời máy bạn, dù có tài khoản hay không.',
@@ -182,8 +184,8 @@ const vi: typeof en = {
     {
       h: 'Giữ bao lâu, và rời đi',
       p: [
-        'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa và dữ liệu đã sync khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
-        'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa. Trang tài khoản cũng cho tải những gì máy chủ giữ về tài khoản của bạn (e-mail, họ tên, cách đăng nhập, thiết bị) dưới dạng file JSON.',
+        'Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Xóa ở trang tài khoản sẽ xóa ngay tài khoản, thiết bị, khóa, dữ liệu đã sync và nội dung các bình luận của bạn khỏi máy chủ, và ảnh đã tải lên khỏi Cloudinary (thử lại tới khi Cloudinary xác nhận); bản sao trong backup của máy chủ hết hạn trong vòng 35 ngày. Một bản ghi bạn xóa để lại một dấu nhỏ (id và số phiên bản, không có nội dung) tối đa 90 ngày, để các máy khác của bạn biết nó đã bị xóa.',
+        'Bạn luôn mang dữ liệu theo được, có tài khoản hay không: Xuất trong app ghi ra file .davish đã mã hóa. Trang tài khoản cũng cho tải những gì máy chủ giữ về tài khoản của bạn (e-mail, họ tên, cách đăng nhập, thiết bị, bình luận) dưới dạng file JSON.',
         `Muốn biết chúng tôi giữ gì về bạn, sửa hoặc xóa, hãy gửi tới ${owner.contact.vi}.`,
       ],
     },
@@ -226,7 +228,7 @@ const ar: typeof en = {
       h: 'هذا الموقع',
       p: [
         'davish.app موقع ثابت تقدّمه GitHub Pages، فترى GitHub عنوان IP ومتصفحك كما في أي موقع تقدّمه. ولا يستخدم الموقع تحليلات ولا يضع ملفات تعريف ارتباط؛ والمظهر الفاتح أو الداكن الذي تختاره يُحفظ في متصفحك فقط.',
-        'وتتصل صفحات الحساب بـ api.davish.app من متصفحك. وتسجيل الدخول فيها يضع ملف تعريف ارتباط واحدًا يُبقيك مسجّلًا الدخول (انظر أدناه).',
+        'وتتصل صفحات الحساب، والتعليقات أسفل مقالات المدونة وإصدارات سجل التغييرات وصفحات التوثيق، بـ api.davish.app من متصفحك. وتسجيل الدخول فيها يضع ملف تعريف ارتباط واحدًا يُبقيك مسجّلًا الدخول (انظر أدناه). وقراءة التعليقات لا تحتاج إلى حساب.',
       ],
     },
     {
@@ -240,6 +242,7 @@ const ar: typeof en = {
         'بياناتك المتزامنة، وهي مشفّرة على حاسوبك قبل إرسالها: لكل سجل معرّف وحجم ونسخة ووقت تغيّره، ولا نوع السجل ولا أي شيء من محتواه أبدًا؛ وتُحفظ النسخ السابقة مدة من الزمن ليمكن التراجع عن أي تغيير؛',
         'مفاتيح التشفير الخاصة بك، وهي نفسها مشفّرة بعبارة مرور المزامنة التي لا يتلقاها الخادم أبدًا؛',
         'صورة ملفك الشخصي إن رفعتها: تُحفظ في Cloudinary على شكل مربع بعرض 256 بكسل (لا الملف الأصلي) وباسم عشوائي، ولا يحتفظ الخادم إلا بهذا الاسم. وإن سجّلت الدخول عبر GitHub أو Google فيُحفظ بدلًا من ذلك رابط الصورة التي يعرضانها، ويحمّلها متصفحك منهما.',
+        'التعليقات التي تكتبها أسفل مقالات المدونة وإصدارات سجل التغييرات وصفحات التوثيق: نصها والصفحة ووقت كتابتها أو آخر تعديل لها. ويمكن لأي أحد قراءة التعليق، ويظهر معه اسم المستخدم والاسم والصورة، ولا يظهر بريدك الإلكتروني أبدًا. وعندما تبلّغ عن تعليق يُحفظ البلاغ مع حسابك؛ والتعليق الذي تبلّغ عنه ثلاثة حسابات يُخفى حتى نراجعه. وحذف التعليق يزيل نصه فورًا؛',
       ],
       after: [
         'كلمات مرور خوادمك وعبارات المرور ومفاتيحك الخاصة ومفاتيح المضيفين التي وثقت بها لا تغادر حاسوبك أبدًا، سواء أنشأت حسابًا أم لا.',
@@ -266,7 +269,7 @@ const ar: typeof en = {
     {
       h: 'إلى متى، والمغادرة',
       p: [
-        'تُحفظ بيانات حسابك حتى تحذف الحساب. والحذف، من صفحة حسابك، يزيل حسابك وأجهزتك ومفاتيحك وبياناتك المتزامنة من الخادم فورًا، وصورتك المرفوعة من Cloudinary (مع إعادة المحاولة حتى يؤكد Cloudinary)؛ أما النسخ الموجودة في النسخ الاحتياطية للخادم فتزول خلال 35 يومًا. والسجل الذي تحذفه يترك علامة صغيرة (معرّفه ونسخته، دون محتوى) مدة تصل إلى 90 يومًا، لتعلم حواسيبك الأخرى بالحذف.',
+        'تُحفظ بيانات حسابك حتى تحذف الحساب. والحذف، من صفحة حسابك، يزيل حسابك وأجهزتك ومفاتيحك وبياناتك المتزامنة ونصوص تعليقاتك من الخادم فورًا، وصورتك المرفوعة من Cloudinary (مع إعادة المحاولة حتى يؤكد Cloudinary)؛ أما النسخ الموجودة في النسخ الاحتياطية للخادم فتزول خلال 35 يومًا. والسجل الذي تحذفه يترك علامة صغيرة (معرّفه ونسخته، دون محتوى) مدة تصل إلى 90 يومًا، لتعلم حواسيبك الأخرى بالحذف.',
         'يمكنك أخذ بياناتك معك في أي وقت، بحساب أو بدونه: يكتب Export في التطبيق ملف .davish مشفّرًا.',
         `لتسأل عمّا نحتفظ به عنك، أو لتصحيحه أو حذفه، راسل ${owner.contact.ar}.`,
       ],

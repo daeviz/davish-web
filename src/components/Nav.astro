@@ -48,7 +48,7 @@ const signIn = `${here.path}sign-in/`
   </nav>
   <div class="actions">
     <div class="lang">
-      <button type="button" class="nav-btn" aria-haspopup="true" aria-label={t.footer.language}>
+      <button type="button" class="nav-btn" aria-haspopup="true" aria-label={`${t.footer.language}: ${here.name}`}>
         <Flag id={locale} />
         <span>{here.name}</span>
         <Icon name="chevron-down" size={14} />
@@ -71,7 +71,7 @@ const signIn = `${here.path}sign-in/`
       <span class="moon"><Icon name="moon" size={17} /></span>
     </button>
     <a class="nav-btn nav-discord" href={links.discord} aria-label="Discord"><Icon name="brand-discord" /></a>
-    <a class="nav-btn" href={links.repo} aria-label="GitHub">
+    <a class="nav-btn" href={links.repo} aria-label={s.stars !== undefined ? `GitHub ${fmt.format(s.stars)}` : 'GitHub'}>
       <Icon name="brand-github" />
       {s.stars !== undefined && <span class="mono">{fmt.format(s.stars)}</span>}
     </a>

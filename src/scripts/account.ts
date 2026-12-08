@@ -1027,9 +1027,43 @@ function start() {
     w.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
   })
 
+  revealPasswords()
   pages[root.dataset.account!]!().catch((e: unknown) => {
     show('')
     say(explain(e))
+  })
+}
+
+/**
+ * A show/hide button inside every password field, so nobody has to type a
+ * password blind. It only switches the field's type; nothing is stored.
+ */
+function revealPasswords() {
+  const icons = root.querySelector<HTMLTemplateElement>('template[data-reveal-icons]')
+  if (!icons) return
+  root.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((input) => {
+    const field = document.createElement('span')
+    field.className = 'pw-field'
+    input.before(field)
+    field.append(input)
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'pw-reveal'
+    button.setAttribute('aria-label', t.showPassword)
+    button.setAttribute('aria-pressed', 'false')
+    button.append(icons.content.cloneNode(true))
+    button.addEventListener('click', () => {
+      const shown = input.type === 'password'
+      input.type = shown ? 'text' : 'password'
+      button.setAttribute('aria-pressed', String(shown))
+      input.focus()
+    })
+    // A form that is sent or closed hides the password again.
+    input.form?.addEventListener('submit', () => {
+      input.type = 'password'
+      button.setAttribute('aria-pressed', 'false')
+    })
+    field.append(button)
   })
 }
 

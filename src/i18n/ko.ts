@@ -230,6 +230,7 @@ export const ko: Dict = {
     optional: "계정은 선택 사항이며, 여러 컴퓨터의 설정을 같게 유지할 때만 쓰입니다. 계정이 없어도 Davish의 모든 기능을 쓸 수 있습니다.",
     email: "이메일",
     password: "비밀번호",
+    showPassword: '비밀번호 표시',
     newPassword: "새 비밀번호",
     passwordHint: "10자 이상.",
     badPassword: "10자에서 256자 사이의 비밀번호를 사용하세요.",

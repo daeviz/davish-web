@@ -207,6 +207,7 @@ export const zh: Dict = {
     optional: '账号是可选的，只用于在多台电脑之间保持设置一致。没有账号，Davish 也能完整使用。',
     email: '邮箱',
     password: '密码',
+    showPassword: '显示密码',
     newPassword: '新密码',
     passwordHint: '至少 10 个字符。',
     badPassword: '请使用 10 到 256 个字符的密码。',

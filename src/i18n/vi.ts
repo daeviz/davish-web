@@ -208,6 +208,7 @@ export const vi: Dict = {
     optional: 'Tài khoản là tùy chọn, chỉ để giữ cài đặt giống nhau giữa các máy. Davish chạy đầy đủ khi không có tài khoản.',
     email: 'E-mail',
     password: 'Mật khẩu',
+    showPassword: 'Hiện mật khẩu',
     newPassword: 'Mật khẩu mới',
     passwordHint: 'Ít nhất 10 ký tự.',
     badPassword: 'Dùng mật khẩu từ 10 đến 256 ký tự.',

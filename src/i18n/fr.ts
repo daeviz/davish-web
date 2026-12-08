@@ -237,6 +237,7 @@ export const fr: Dict = {
     optional: "Le compte est facultatif. Il sert seulement à garder vos réglages identiques d’un ordinateur à l’autre ; Davish fonctionne entièrement sans.",
     email: "E-mail",
     password: "Mot de passe",
+    showPassword: 'Afficher le mot de passe',
     newPassword: "Nouveau mot de passe",
     passwordHint: "Au moins 10 caractères.",
     badPassword: "Utilisez un mot de passe de 10 à 256 caractères.",

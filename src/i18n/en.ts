@@ -209,6 +209,7 @@ export const en = {
     optional: 'An account is optional. It is only for keeping your settings in step between computers; Davish works fully without one.',
     email: 'E-mail',
     password: 'Password',
+    showPassword: 'Show password',
     newPassword: 'New password',
     passwordHint: 'At least 10 characters.',
     badPassword: 'Use a password of 10 to 256 characters.',

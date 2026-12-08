@@ -72,6 +72,11 @@ const wide = view === 'account' || view === 'account/devices'
       data-strings={JSON.stringify(a)}
     >
       <noscript><p class="note">{a.noscript}</p></noscript>
+      {/* The show/hide button the script puts in every password field. */}
+      <template data-reveal-icons>
+        <span class="eye"><Icon name="eye" size={18} /></span>
+        <span class="eye-off"><Icon name="eye-off" size={18} /></span>
+      </template>
 
       {
         !wide && (
@@ -453,10 +458,6 @@ const wide = view === 'account' || view === 'account/devices'
                     <a class="btn outline small" data-public-link hidden>
                       <Icon name="external-link" size={16} />
                       {a.profile.view}
-                    </a>
-                    <a class="btn outline small" href="#profile">
-                      <Icon name="pencil" size={16} />
-                      {a.profile.edit}
                     </a>
                     <button class="btn outline small" type="button" data-logout>
                       <Icon name="logout" size={16} />
@@ -1164,15 +1165,15 @@ const wide = view === 'account' || view === 'account/devices'
     border-radius: 9px;
   }
   .btn.danger {
-    background: #e5484d;
-    border-color: #e5484d;
+    background: var(--danger);
+    border-color: var(--danger);
     color: #fff;
   }
   .btn.danger:hover {
     background: #d13c41;
   }
   .btn.danger-outline {
-    color: #e5484d;
+    color: var(--danger);
   }
   .link-btn {
     padding: 0;
@@ -1228,7 +1229,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .message[data-kind='error'] {
     background: rgba(229, 72, 77, 0.1);
-    color: #e5484d;
+    color: var(--danger);
   }
   .message[data-kind='ok'] {
     background: color-mix(in srgb, var(--ok) 12%, transparent);
@@ -1250,7 +1251,7 @@ const wide = view === 'account' || view === 'account/devices'
     background: color-mix(in srgb, var(--ok) 12%, transparent);
   }
   .result.ok :global(.icon) {
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .result.warn {
     background: rgba(229, 160, 0, 0.1);
@@ -1262,7 +1263,7 @@ const wide = view === 'account' || view === 'account/devices'
     background: rgba(229, 72, 77, 0.1);
   }
   .result.bad :global(.icon) {
-    color: #e5484d;
+    color: var(--danger);
   }
   .chip {
     display: inline-flex;
@@ -1278,7 +1279,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .chip.ok {
     background: color-mix(in srgb, var(--ok) 15%, transparent);
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .chip.warn {
     background: rgba(229, 160, 0, 0.14);
@@ -1411,7 +1412,8 @@ const wide = view === 'account' || view === 'account/devices'
   .items > :global(li + li) {
     border-top: 1px solid var(--line);
   }
-  .item-wrap {
+  /* Global: the device rows are made by the script, without Astro's scope. */
+  .items :global(.item-wrap) {
     display: grid;
     gap: 12px;
     padding: 12px 0;
@@ -1452,8 +1454,12 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 15px;
     overflow-wrap: anywhere;
   }
-  .items :global(.item.gone) {
-    opacity: 0.65;
+  /* A removed device: faded icon and title, its text still readable. */
+  .items :global(.item.gone .item-icon) {
+    opacity: 0.5;
+  }
+  .items :global(.item.gone .item-text strong) {
+    color: var(--fg-muted);
   }
   .bio-state {
     white-space: pre-line;
@@ -1528,6 +1534,40 @@ const wide = view === 'account' || view === 'account/devices'
   /* While the form is open, the value it edits is in the field: not twice. */
   .item-wrap:has(> .sub-form:not([hidden])) .item-text > .muted {
     display: none;
+  }
+  /* Show/hide on a password field: inside its right edge. */
+  .account :global(.pw-field) {
+    position: relative;
+    display: grid;
+  }
+  .account :global(.pw-field input) {
+    padding-inline-end: 46px;
+  }
+  .account :global(.pw-reveal) {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 4px;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg-subtle);
+  }
+  .account :global(.pw-reveal:hover) {
+    color: var(--fg);
+    background: var(--raise);
+  }
+  .account :global(.pw-reveal .eye-off),
+  .account :global(.pw-reveal[aria-pressed='true'] .eye) {
+    display: none;
+  }
+  .account :global(.pw-reveal[aria-pressed='true'] .eye-off) {
+    display: contents;
   }
   .sr-only {
     position: absolute;
@@ -1747,7 +1787,7 @@ const wide = view === 'account' || view === 'account/devices'
   .danger-zone h2 {
     margin: 0;
     font-size: 18px;
-    color: #e5484d;
+    color: var(--danger);
   }
 
   @media (max-width: 900px) {
@@ -1840,7 +1880,7 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .summary :global(.chip.ok) {
     background: color-mix(in srgb, var(--ok) 15%, transparent);
-    color: var(--ok);
+    color: var(--ok-text);
   }
   .summary :global(li) {
     display: flex;

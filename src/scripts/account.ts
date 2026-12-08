@@ -485,10 +485,9 @@ async function accountPage() {
     account = await call<Account>('GET', '/v1/account')
     const connected = account.providers ?? []
     await fillSide(account)
-    el('[data-photo-actions]').hidden = !account.avatar_upload && !account.avatar_uploaded
+    // The camera on the picture picks one; below the name, only "remove".
+    el('[data-photo-actions]').hidden = !account.avatar_uploaded
     el('[data-photo-pick]').hidden = !account.avatar_upload
-    el('[data-photo-pick-text]').hidden = !account.avatar_upload
-    el('[data-photo-pick-text]').textContent = account.avatar_uploaded ? t.photo.change : t.photo.upload
     el('[data-photo-remove]').hidden = !account.avatar_uploaded
     el('[data-verify-box]').hidden = account.email_verified
 
@@ -614,7 +613,7 @@ async function accountPage() {
       })
     })
   const photoBox = el('[data-photo-actions]')
-  pictures('avatar', el<HTMLInputElement>('[data-photo-file]'), photoBox, '[data-photo-pick], [data-photo-pick-text]')
+  pictures('avatar', el<HTMLInputElement>('[data-photo-file]'), photoBox, '[data-photo-pick]')
   remove('avatar', '[data-photo-remove]', t.photo.confirmRemove, photoBox)
   pictures('cover', el<HTMLInputElement>('[data-cover-file]'), photoBox, '[data-cover-pick]')
   remove('cover', '[data-cover-remove]', t.cover.confirmRemove, photoBox)

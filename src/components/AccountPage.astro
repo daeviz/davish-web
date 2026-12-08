@@ -437,13 +437,11 @@ const wide = view === 'account' || view === 'account/devices'
                       <span class="handle" data-handle hidden />
                       <span class="dot" aria-hidden="true" data-handle-dot hidden>·</span>
                       <span data-email />
-                      <span class="dot" aria-hidden="true">·</span>
-                      <span>
-                        {a.home.since} <span data-since-short />
-                      </span>
+                    </p>
+                    <p class="who-since">
+                      {a.home.since} <span data-since-short />
                     </p>
                     <p class="photo-actions" data-photo-actions hidden>
-                      <button class="link-btn" type="button" data-photo-pick-text />
                       <button class="link-btn muted-link" type="button" data-photo-remove hidden>
                         {a.photo.remove}
                       </button>
@@ -1445,6 +1443,10 @@ const wide = view === 'account' || view === 'account/devices'
     flex: 1;
     min-width: 0;
     font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .items :global(.item > .btn) {
+    flex-shrink: 0;
   }
   .items :global(.item-text strong) {
     font-size: 15px;
@@ -1531,7 +1533,7 @@ const wide = view === 'account' || view === 'account/devices'
     --wp-base: #cdd7ea;
     --wp-mix: 100%;
     position: relative;
-    height: 200px;
+    height: 220px;
     border-radius: 20px;
     overflow: hidden;
     background-color: var(--wp-base);
@@ -1577,17 +1579,21 @@ const wide = view === 'account' || view === 'account/devices'
   .cover-btn:hover {
     background: rgba(0, 0, 0, 0.6);
   }
+  /* As on the public profile: the picture overlaps the cover by half, the
+     words and the buttons start below the cover, beside it. */
   .who {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: start;
     gap: 22px;
     padding: 0 28px;
-    margin-top: -56px;
+  }
+  .who .avatar-box {
+    margin-top: -68px;
   }
   .who .avatar-box .avatar {
-    width: 128px;
-    height: 128px;
+    width: 136px;
+    height: 136px;
     border: 5px solid var(--bg);
     box-sizing: border-box;
   }
@@ -1597,11 +1603,9 @@ const wide = view === 'account' || view === 'account/devices'
     width: 32px;
     height: 32px;
   }
-  /* The picture overlaps the cover; the words start below it. */
   .who-text {
     min-width: 0;
-    align-self: start;
-    padding-top: 72px;
+    padding-top: 16px;
   }
   .who-text h1 {
     display: flex;
@@ -1625,6 +1629,11 @@ const wide = view === 'account' || view === 'account/devices'
   .who-sub .dot {
     color: var(--fg-subtle);
   }
+  .who-since {
+    margin: 2px 0 0;
+    color: var(--fg-subtle);
+    font-size: 14px;
+  }
   .title-link {
     color: inherit;
   }
@@ -1645,9 +1654,10 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .who-actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 10px;
-    align-self: start;
-    padding-top: 76px;
+    padding-top: 20px;
   }
   .danger-zone .card-head {
     align-items: flex-start;
@@ -1659,7 +1669,7 @@ const wide = view === 'account' || view === 'account/devices'
     display: flex;
     gap: 4px;
     margin: 28px 0 24px;
-    padding: 0 22px 0;
+    padding: 0;
     border-bottom: 1px solid var(--line);
     overflow-x: auto;
     scrollbar-width: none;
@@ -1684,12 +1694,7 @@ const wide = view === 'account' || view === 'account/devices'
     color: var(--fg);
     border-bottom-color: var(--accent);
   }
-  .panel {
-    padding: 0 28px;
-  }
-  .panel:not([data-panel='overview']) {
-    max-width: 820px;
-  }
+
   .columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -1737,8 +1742,11 @@ const wide = view === 'account' || view === 'account/devices'
     .who {
       grid-template-columns: 1fr;
       padding: 0 12px;
-      margin-top: -48px;
       gap: 12px;
+    }
+    .who .avatar-box {
+      justify-self: start;
+      margin-top: -48px;
     }
     .who-text,
     .who-actions {
@@ -1760,12 +1768,11 @@ const wide = view === 'account' || view === 'account/devices'
     }
     .who-actions {
       grid-column: 1 / -1;
+      justify-content: flex-start;
     }
-    .tabs {
-      padding: 0;
-    }
-    .panel {
-      padding: 0;
+    /* Room for the words on a phone: the row icons go. */
+    .items :global(.item-icon) {
+      display: none;
     }
   }
 

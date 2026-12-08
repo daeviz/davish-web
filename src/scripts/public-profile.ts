@@ -2,7 +2,7 @@
 // the profile named in the address and draws it. Everything from the API goes
 // on the page as text or as an attribute it checks, never as HTML.
 import type { Dict } from '../i18n/en'
-import { drawIdenticon } from './identicon'
+import { drawIdenticon, drawIdenticonHex } from './identicon'
 import { API, readHint } from './signed-in'
 
 interface Link {
@@ -19,6 +19,7 @@ interface Profile {
   cover_url: string
   member_since: string // YYYY-MM
   links: Link[]
+  identicon: string // SHA-256 of the account's id, hex
 }
 
 const root = document.querySelector<HTMLElement>('[data-public]')!
@@ -96,7 +97,9 @@ async function start() {
     avatar.hidden = false
     el('[data-identicon]').hidden = true
   } else {
-    await drawIdenticon(el('[data-identicon]'), p.username)
+    // The same picture as on the account page and in the menu; an older API
+    // without the hash: one drawn from the username.
+    if (!drawIdenticonHex(el('[data-identicon]'), p.identicon ?? '')) await drawIdenticon(el('[data-identicon]'), p.username)
   }
   const cover = el<HTMLImageElement>('[data-cover]')
   if (https(p.cover_url)) {

@@ -7,7 +7,21 @@ const SVG = 'http://www.w3.org/2000/svg'
  * says nothing about the person (not even a letter of the address).
  */
 export async function drawIdenticon(box: HTMLElement, seed: string) {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed)))
+  drawFromHash(box, new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed))))
+}
+
+/**
+ * The same picture from the hash already made: a public profile gets the
+ * SHA-256 of the id (in hex) from the API, never the id, and draws from it
+ * the picture the account page draws from the id.
+ */
+export function drawIdenticonHex(box: HTMLElement, hex: string) {
+  if (!/^[0-9a-f]{64}$/.test(hex)) return false
+  drawFromHash(box, new Uint8Array(hex.match(/../g)!.map((b) => parseInt(b, 16))))
+  return true
+}
+
+function drawFromHash(box: HTMLElement, h: Uint8Array) {
   const hue = ((h[0]! << 8) | h[1]!) % 360
   const svg = document.createElementNS(SVG, 'svg')
   svg.setAttribute('viewBox', '-0.75 -0.75 6.5 6.5')

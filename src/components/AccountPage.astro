@@ -561,7 +561,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-name-form hidden>
                               <label>
-                                {a.profile.name}
+                                <span class="sr-only">{a.profile.name}</span>
                                 <input name="name" type="text" autocomplete="name" maxlength="64" />
                                 <small class="muted">{a.profile.nameHint}</small>
                               </label>
@@ -626,7 +626,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-username-form hidden>
                               <label>
-                                {a.profile.username}
+                                <span class="sr-only">{a.profile.username}</span>
                                 <input
                                   name="username"
                                   type="text"
@@ -663,7 +663,7 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <form class="sub-form" data-bio-form hidden>
                               <label>
-                                {a.profile.bio}
+                                <span class="sr-only">{a.profile.bio}</span>
                                 <textarea name="bio" rows="4" maxlength="300" />
                                 <small class="muted">{a.profile.bioHint}</small>
                               </label>
@@ -1508,13 +1508,34 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 14px;
     white-space: nowrap;
   }
+  /* A form opens in place, under the row's title, with no box of its own:
+     the card around the rows is the only frame. */
   .sub-form {
-    padding: 16px;
-    border-radius: 12px;
-    background: var(--raise);
+    max-width: 560px;
   }
-  .sub-form input {
+  .item-wrap > .sub-form,
+  .item-wrap > .message {
+    margin-inline-start: 52px;
+  }
+  .sub-form input,
+  .sub-form textarea,
+  .sub-form .link-field {
     background: var(--panel);
+  }
+  .sub-form small {
+    color: var(--fg-subtle);
+  }
+  /* While the form is open, the value it edits is in the field: not twice. */
+  .item-wrap:has(> .sub-form:not([hidden])) .item-text > .muted {
+    display: none;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .danger-zone {
     border-color: rgba(229, 72, 77, 0.35);
@@ -1769,6 +1790,14 @@ const wide = view === 'account' || view === 'account/devices'
     .who-actions {
       grid-column: 1 / -1;
       justify-content: flex-start;
+    }
+    .item-wrap > .sub-form,
+    .item-wrap > .message {
+      margin-inline-start: 0;
+    }
+    .link-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
     }
     /* Room for the words on a phone: the row icons go. */
     .items :global(.item-icon) {

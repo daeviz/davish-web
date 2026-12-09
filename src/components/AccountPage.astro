@@ -518,6 +518,10 @@ const wide = view === 'account' || view === 'account/devices'
                   <Icon name="database-export" size={17} />
                   {a.data.heading}
                 </a>
+                <a href="#moderation" data-tab="moderation" hidden>
+                  <Icon name="flag" size={17} />
+                  {a.mod.title}
+                </a>
               </nav>
 
               <div class="pane">
@@ -1040,6 +1044,21 @@ const wide = view === 'account' || view === 'account/devices'
                     <template data-device-icon>
                       <Icon name="device-laptop" />
                     </template>
+                  </section>
+
+                  <section class="panel" data-panel="moderation" hidden>
+                    <h2 class="pane-title">{a.mod.title}</h2>
+                    <p class="muted lead">{a.mod.lead}</p>
+                    <p class="result warn" data-mod-setup hidden>
+                      <Icon name="shield-lock" size={20} />
+                      <a href="#security">{a.mod.needTwoFactor}</a>
+                    </p>
+                    <section class="card" data-mod-card hidden>
+                      <ul class="items mod-list" data-mod-list />
+                      <p class="muted" data-mod-empty hidden>
+                        {a.mod.empty}
+                      </p>
+                    </section>
                   </section>
                 )}
               </div>
@@ -1605,6 +1624,60 @@ const wide = view === 'account' || view === 'account/devices'
   }
   .items :global(.item.gone .item-text strong) {
     color: var(--fg-muted);
+  }
+  /* Moderation: one reported comment, its text quoted, the two choices. */
+  .mod-list :global(.mod-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .mod-list :global(.chip) {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--raise);
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+  .mod-list :global(.chip.warn) {
+    background: rgba(229, 160, 0, 0.14);
+    color: #b07a00;
+  }
+  .mod-list :global(.mod-head strong) {
+    font-size: 15px;
+  }
+  .mod-list :global(.mod-head .muted) {
+    font-size: 13.5px;
+  }
+  .mod-list :global(.mod-body) {
+    margin: 0;
+    padding: 10px 14px;
+    border-inline-start: 3px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--raise);
+    font-size: 14.5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 18em;
+    overflow: auto;
+  }
+  .mod-list :global(.mod-hidden .mod-body) {
+    border-inline-start-color: #e5a000;
+  }
+  .mod-list :global(.mod-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .mod-list :global(.mod-actions a) {
+    margin-inline-end: auto;
+    font-size: 14px;
   }
   .bio-state {
     white-space: pre-line;

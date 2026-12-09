@@ -52,6 +52,8 @@ interface Account {
   recovery_codes_left?: number
   /** Whether a reply to one of the account's comments is e-mailed. */
   reply_mail?: boolean
+  /** Whether the account may review reported comments. */
+  moderator?: boolean
 }
 
 interface Device {
@@ -565,7 +567,7 @@ function wireLogout() {
  * not loaded again. A section may load what it shows the first time it opens.
  */
 function panels(onOpen: Record<string, () => void> = {}) {
-  const names = ['overview', 'profile', 'devices', 'security', 'data']
+  const names = ['overview', 'profile', 'devices', 'security', 'data', 'moderation']
   const opened = new Set<string>()
   const pick = () => {
     let want = location.hash.slice(1)
@@ -621,6 +623,7 @@ async function accountPage() {
     el('[data-records-count]').textContent = String(account.records)
 
     drawTwoFactor(account)
+    el('[data-tab="moderation"]').hidden = !account.moderator
     el('[data-password-state]').textContent = account.has_password ? t.home.passwordSet : t.home.passwordNone
     el('[data-password-open]').textContent = account.has_password ? t.home.change : t.home.set
     el('[data-current]').hidden = !account.has_password
@@ -683,7 +686,10 @@ async function accountPage() {
   }
   await render()
   show('home')
-  panels({ devices: () => void devicesSection().catch((e: unknown) => say(explain(e))) })
+  panels({
+    devices: () => void devicesSection().catch((e: unknown) => say(explain(e))),
+    moderation: () => void moderationSection().catch((e: unknown) => say(explain(e))),
+  })
 
   // A picture of one's own: the file goes from this page straight to
   // Cloudinary, with fields the API signed for this account's one place;
@@ -1000,6 +1006,115 @@ async function accountPage() {
       }
     }),
   )
+}
+
+/** A reported comment on the website, as the moderation list gives it. */
+interface ModComment {
+  id: string
+  thread: string
+  body: string
+  created_at: string
+  hidden_at: string | null
+  reports: number
+  author: { username: string; name: string }
+}
+
+/** The page a comment thread sits on, at that comment. */
+function threadLink(thread: string, id: string): string {
+  const [section, ...rest] = thread.split('/')
+  const tail = rest.join('/')
+  const at = `#comment-${id}`
+  if (section === 'blog') return `/blog/${tail}${at}`
+  if (section === 'changelog') return `/changelog?release=${encodeURIComponent(tail)}${at}`
+  return tail === 'index' ? `/docs/${at}` : `/${thread}/${at}`
+}
+
+/**
+ * Moderation: the comments reported since their last review, hidden ones
+ * first. Keeping or removing one asks for an authenticator code again when
+ * the last one is more than a few minutes old.
+ */
+async function moderationSection() {
+  const list = el('[data-mod-list]')
+  const load = async () => {
+    let comments: ModComment[]
+    try {
+      comments = (await call<{ comments: ModComment[] }>('GET', '/v1/mod/comments')).comments
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'two_factor_setup_required') {
+        el('[data-mod-setup]').hidden = false
+        return
+      }
+      throw e
+    }
+    el('[data-mod-card]').hidden = false
+    list.replaceChildren(...comments.map(modRow))
+    el('[data-mod-empty]').hidden = comments.length > 0
+  }
+  const act = async (c: ModComment, action: 'keep' | 'remove', li: HTMLElement) => {
+    if (action === 'remove' && !confirm(t.mod.confirmRemove)) return
+    await busy(li, async () => {
+      say('', 'error', li)
+      try {
+        await guarded('POST', `/v1/mod/comments/${encodeURIComponent(c.id)}/${action}`)
+        await load()
+      } catch (e) {
+        say(explain(e), 'error', li)
+      }
+    })
+  }
+  const modRow = (c: ModComment): HTMLLIElement => {
+    const li = document.createElement('li')
+    li.className = 'item-wrap mod-item' + (c.hidden_at ? ' mod-hidden' : '')
+    const head = document.createElement('div')
+    head.className = 'mod-head'
+    const who = document.createElement('strong')
+    who.textContent = c.author.username ? c.author.name || `@${c.author.username}` : t.mod.gone
+    const meta = document.createElement('span')
+    meta.className = 'muted'
+    meta.textContent = [c.author.name && c.author.username ? `@${c.author.username}` : '', c.thread, when(c.created_at)]
+      .filter(Boolean)
+      .join(' · ')
+    const count = document.createElement('span')
+    count.className = 'chip'
+    count.textContent = fill(t.mod.reports, { n: c.reports })
+    head.append(who, meta, count)
+    if (c.hidden_at) {
+      const hidden = document.createElement('span')
+      hidden.className = 'chip warn'
+      hidden.textContent = t.mod.hidden
+      head.append(hidden)
+    }
+    const text = document.createElement('p')
+    text.className = 'mod-body'
+    text.textContent = c.body
+    const actions = document.createElement('div')
+    actions.className = 'mod-actions'
+    const open = document.createElement('a')
+    open.href = threadLink(c.thread, c.id)
+    open.target = '_blank'
+    open.rel = 'noopener'
+    open.textContent = t.mod.open
+    const keep = document.createElement('button')
+    keep.type = 'button'
+    keep.className = 'btn outline small'
+    keep.textContent = t.mod.keep
+    keep.addEventListener('click', () => void act(c, 'keep', li))
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.className = 'btn danger small'
+    remove.textContent = t.mod.remove
+    remove.addEventListener('click', () => void act(c, 'remove', li))
+    actions.append(open, keep, remove)
+    const msg = document.createElement('p')
+    msg.className = 'message'
+    msg.dataset.message = ''
+    msg.setAttribute('role', 'alert')
+    msg.hidden = true
+    li.append(head, text, actions, msg)
+    return li
+  }
+  await load()
 }
 
 function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {

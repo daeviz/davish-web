@@ -767,6 +767,19 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <p class="message" data-message role="alert" hidden />
                           </li>
+                          <li class="item-wrap">
+                            <div class="item">
+                              <span class="item-icon">
+                                <Icon name="message-circle" />
+                              </span>
+                              <div class="item-text">
+                                <strong>{a.profile.replyMail}</strong>
+                                <span class="muted" data-reply-mail-state />
+                              </div>
+                              <button class="btn outline small" type="button" data-reply-mail-toggle />
+                            </div>
+                            <p class="message" data-message role="alert" hidden />
+                          </li>
                         </ul>
                       </section>
                     </section>

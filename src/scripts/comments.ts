@@ -342,9 +342,23 @@ function start(root: HTMLElement) {
     return sec
   }
 
+  // A link to one comment (the mail about a reply): "#comment-<id>", and for
+  // the changelog "?release=<version>". That thread loads at once, then the
+  // page goes to the comment.
+  const target = /^#comment-[0-9a-f-]{36}$/.test(location.hash) ? location.hash.slice(1) : ''
+  const reveal = async (load: () => Promise<void>) => {
+    await load()
+    const c = document.getElementById(target)
+    if (!c) return
+    c.classList.add('linked')
+    c.scrollIntoView({ block: 'center' })
+  }
+
   // A page with one thread: load it when it comes near the screen.
   const page = root.querySelector<HTMLElement>('[data-comments]')
-  if (page && root.dataset.thread) {
+  if (page && root.dataset.thread && target) {
+    void reveal(thread(page, root.dataset.thread))
+  } else if (page && root.dataset.thread) {
     const load = thread(page, root.dataset.thread)
     const seen = new IntersectionObserver(
       (entries) => {
@@ -373,6 +387,11 @@ function start(root: HTMLElement) {
       box.append(sec)
       end.after(box)
       const load = thread(sec, sec.dataset.thread!)
+      if (target && new URLSearchParams(location.search).get('release') === version.toLowerCase()) {
+        sec.dataset.loaded = '1'
+        box.open = true
+        void reveal(load)
+      }
       box.addEventListener('toggle', () => box.open && !sec.dataset.loaded && ((sec.dataset.loaded = '1'), void load()), {
         once: false,
       })

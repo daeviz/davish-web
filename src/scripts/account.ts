@@ -47,6 +47,9 @@ interface Account {
   cover_url?: string
   avatar_uploaded: boolean
   avatar_upload: boolean
+  /** Two-step verification is on, and how many recovery codes are left. */
+  two_factor?: boolean
+  recovery_codes_left?: number
 }
 
 interface Device {
@@ -165,6 +168,8 @@ function say(text: string, kind: 'error' | 'ok' = 'error', near?: Element) {
 
 function explain(e: unknown, codes: Record<string, string> = {}): string {
   if (!(e instanceof ApiError)) return t.failed
+  if (e.code === 'cancelled') return ''
+  if (e.code === 'invalid_code') return t.twoFactor.wrong
   if (e.code === 'rate_limited') return fill(t.limited, { s: e.retryAfter || 60 })
   return codes[e.code] ?? (e.code === 'offline' ? t.offline : t.failed)
 }
@@ -221,6 +226,86 @@ function onSubmit(form: HTMLFormElement, run: (data: FormData) => Promise<void>)
 }
 
 /**
+ * A place that asks for a second-step code: the app's 6 digits, or a
+ * recovery code after "Use a recovery code". Returns what to send.
+ */
+function codeStep(scope: Element) {
+  const app = el<HTMLElement>('[data-tf-app]', scope)
+  const rec = el<HTMLElement>('[data-tf-recovery]', scope)
+  const lead = scope.querySelector<HTMLElement>('[data-tf-lead]')
+  const toggle = scope.querySelector<HTMLButtonElement>('[data-tf-switch]')
+  const set = (recovery: boolean) => {
+    app.hidden = recovery
+    rec.hidden = !recovery
+    if (lead) lead.textContent = (recovery ? lead.dataset.recovery : lead.dataset.app) ?? ''
+    if (toggle) toggle.textContent = (recovery ? toggle.dataset.app : toggle.dataset.recovery) ?? ''
+    el<HTMLInputElement>('input', recovery ? rec : app).required = true
+    el<HTMLInputElement>('input', recovery ? app : rec).required = false
+    el<HTMLInputElement>('input', recovery ? rec : app).focus()
+  }
+  toggle?.addEventListener('click', () => set(app.hidden === false))
+  return {
+    reset: () => {
+      scope.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.value = ''))
+      set(false)
+    },
+    body: (data: FormData) =>
+      app.hidden ? { recovery_code: String(data.get('recovery_code') ?? '') } : { code: String(data.get('code') ?? '') },
+  }
+}
+
+/**
+ * Asks for a second-step code before a sensitive action, in the page's
+ * dialog. Resolves true once the API accepted one, false when cancelled.
+ */
+let askOpen: Promise<boolean> | null = null
+function askSecondStep(): Promise<boolean> {
+  const dialog = root.querySelector<HTMLDialogElement>('[data-tf-dialog]')
+  if (!dialog) return Promise.resolve(false)
+  return (askOpen ??= new Promise<boolean>((resolve) => {
+    const form = el<HTMLFormElement>('[data-tf-verify]', dialog)
+    const step = codeStep(form)
+    step.reset()
+    say('', 'error', form)
+    const finish = (ok: boolean) => {
+      dialog.close()
+      form.onsubmit = null
+      askOpen = null
+      resolve(ok)
+    }
+    el('[data-tf-cancel]', dialog).onclick = () => finish(false)
+    dialog.oncancel = (ev) => {
+      ev.preventDefault()
+      finish(false)
+    }
+    form.onsubmit = (ev) => {
+      ev.preventDefault()
+      const data = new FormData(form)
+      void busy(form, async () => {
+        try {
+          await call('POST', '/v1/account/2fa/verify', step.body(data))
+          finish(true)
+        } catch (e) {
+          say(explain(e), 'error', form)
+        }
+      })
+    }
+    dialog.showModal()
+  }))
+}
+
+/** A call that may want the second step again first (403 two_factor_required). */
+async function guarded<T>(method: string, path: string, body?: unknown): Promise<T> {
+  try {
+    return await call<T>(method, path, body)
+  } catch (e) {
+    if (!(e instanceof ApiError && e.code === 'two_factor_required')) throw e
+    if (!(await askSecondStep())) throw new ApiError(0, 'cancelled')
+    return call<T>(method, path, body)
+  }
+}
+
+/**
  * Shows the "Continue with GitHub" buttons the API offers. They are plain
  * links: the browser goes to the provider through the API and comes back to
  * `back` on this site, signed in.
@@ -274,12 +359,45 @@ async function signInPage() {
   if (user) return show('signed')
 
   keepNext()
+
+  // The second step: after the password here, or after GitHub or Google
+  // (the API sends the browser back with ?two_factor=1).
+  const stepBox = el('[data-view="two-factor"]')
+  const stepForm = el<HTMLFormElement>('[data-tf-signin]', stepBox)
+  const step = codeStep(stepForm.parentElement!)
+  const secondStep = () => {
+    show('two-factor')
+    step.reset()
+  }
+  onSubmit(stepForm, async (data) => {
+    try {
+      await call('POST', '/v1/auth/2fa', step.body(data))
+      location.assign(target)
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'expired') {
+        show('form')
+        return say(t.twoFactor.expired)
+      }
+      say(explain(e))
+    }
+  })
+  if (params.get('two_factor') === '1') {
+    const rest = new URLSearchParams(params)
+    rest.delete('two_factor')
+    history.replaceState(null, '', location.pathname + (rest.size ? `?${rest}` : ''))
+    return secondStep()
+  }
+
   await providers(target)
   show('form')
-  const form = el<HTMLFormElement>('form')
+  const form = el<HTMLFormElement>('[data-view="form"] form')
   onSubmit(form, async (data) => {
     try {
-      await call('POST', '/v1/auth/login', { email: data.get('email'), password: data.get('password') })
+      const r = await call<{ two_factor?: boolean }>('POST', '/v1/auth/login', {
+        email: data.get('email'),
+        password: data.get('password'),
+      })
+      if (r?.two_factor) return secondStep()
       location.assign(target)
     } catch (e) {
       say(explain(e, { invalid_credentials: t.signIn.wrong, invalid_request: t.signIn.wrong }))
@@ -362,8 +480,10 @@ async function linkPage() {
     busy(button.parentElement!, async () => {
       say('')
       try {
-        const r = await call<{ csrf: string }>('POST', '/v1/auth/link-provider', { token })
-        csrf = r.csrf
+        const r = await call<{ csrf?: string; two_factor?: boolean }>('POST', '/v1/auth/link-provider', { token })
+        // Connected; signing in still wants the second step.
+        if (r.two_factor) return location.assign(`${page('sign-in')}?two_factor=1&next=${encodeURIComponent(page('account'))}`)
+        csrf = r.csrf ?? ''
         show('done')
       } catch (e) {
         if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
@@ -383,7 +503,7 @@ async function deleteLinkPage() {
   const form = el<HTMLFormElement>('[data-delete]')
   onSubmit(form, async (data) => {
     try {
-      await call('DELETE', '/v1/account', { confirm: data.get('confirm'), token })
+      await guarded('DELETE', '/v1/account', { confirm: data.get('confirm'), token })
       show('gone')
     } catch (e) {
       if (e instanceof ApiError && e.code === 'invalid_token') return show('bad')
@@ -498,6 +618,7 @@ async function accountPage() {
     el('[data-devices-count]').textContent = String(account.devices)
     el('[data-records-count]').textContent = String(account.records)
 
+    drawTwoFactor(account)
     el('[data-password-state]').textContent = account.has_password ? t.home.passwordSet : t.home.passwordNone
     el('[data-password-open]').textContent = account.has_password ? t.home.change : t.home.set
     el('[data-current]').hidden = !account.has_password
@@ -752,7 +873,7 @@ async function accountPage() {
     const body: Record<string, unknown> = { new_email: email }
     if (account.has_password) body.password = data.get('password')
     try {
-      await call('POST', '/v1/account/email', body)
+      await guarded('POST', '/v1/account/email', body)
       closeMail()
       await render()
       say(fill(t.profile.sent, { email }), 'ok', mailForm)
@@ -822,6 +943,8 @@ async function accountPage() {
   })
 
 
+  wireTwoFactor(() => render())
+
   // Deleting opens behind its own button, then asks again.
   const delBody = el('[data-delete-body]')
   const delOpen = el<HTMLButtonElement>('[data-delete-open]')
@@ -840,7 +963,7 @@ async function accountPage() {
   )
   onSubmit(del, async (data) => {
     try {
-      await call('DELETE', '/v1/account', { password: data.get('password'), confirm: data.get('confirm') })
+      await guarded('DELETE', '/v1/account', { password: data.get('password'), confirm: data.get('confirm') })
       clearHint()
       show('gone')
     } catch (e) {
@@ -853,7 +976,7 @@ async function accountPage() {
     busy(request.parentElement!, async () => {
       say('', 'error', request)
       try {
-        await call('POST', '/v1/account/delete-request')
+        await guarded('POST', '/v1/account/delete-request')
         say(t.remove.linkSent, 'ok', request)
       } catch (e) {
         say(explain(e), 'error', request)
@@ -1070,3 +1193,132 @@ function revealPasswords() {
 }
 
 start()
+
+/** The security section's two-step verification card, from the account. */
+function drawTwoFactor(a: Account) {
+  const card = root.querySelector<HTMLElement>('[data-tf-card]')
+  if (!card) return
+  const on = a.two_factor === true
+  const state = el('[data-tf-state]', card)
+  state.textContent = on
+    ? `${state.dataset.on} ${fill(state.dataset.left ?? '', { n: a.recovery_codes_left ?? 0 })}`
+    : (state.dataset.off ?? '')
+  el('[data-tf-on]', card).hidden = !on
+  el('[data-tf-start]', card).hidden = on
+  el('[data-tf-new]', card).hidden = !on
+  el('[data-tf-off]', card).hidden = !on
+}
+
+function wireTwoFactor(refresh: () => Promise<void>) {
+  const card = root.querySelector<HTMLElement>('[data-tf-card]')
+  if (!card) return
+  const actions = el('[data-tf-actions]', card)
+  const setup = el<HTMLFormElement>('[data-tf-setup]', card)
+  const codesBox = el('[data-tf-codes]', card)
+  const kept = el<HTMLInputElement>('[data-tf-kept]', card)
+  const done = el<HTMLButtonElement>('[data-tf-done]', card)
+  let codes: string[] = []
+
+  const showCodes = (list: string[]) => {
+    codes = list
+    el('[data-tf-code-list]', card).replaceChildren(
+      ...list.map((c) => {
+        const li = document.createElement('li')
+        li.textContent = c
+        return li
+      }),
+    )
+    kept.checked = false
+    done.disabled = true
+    setup.hidden = true
+    actions.hidden = true
+    codesBox.hidden = false
+  }
+  kept.addEventListener('change', () => (done.disabled = !kept.checked))
+  done.addEventListener('click', async () => {
+    codes = []
+    el('[data-tf-code-list]', card).replaceChildren()
+    codesBox.hidden = true
+    actions.hidden = false
+    await refresh()
+  })
+  const copy = el<HTMLButtonElement>('[data-tf-copy]', card)
+  const copyLabel = copy.textContent ?? ''
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(codes.join('\n'))
+      copy.textContent = copy.dataset.done ?? copyLabel
+      setTimeout(() => (copy.textContent = copyLabel), 2000)
+    } catch {}
+  })
+  el('[data-tf-download]', card).addEventListener('click', () => {
+    const text = `Davish recovery codes (${location.host}, ${new Date().toISOString().slice(0, 10)})\n\n${codes.join('\n')}\n`
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'davish-recovery-codes.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  })
+
+  const start = el<HTMLButtonElement>('[data-tf-start]', card)
+  start.addEventListener('click', () =>
+    busy(actions, async () => {
+      say('', 'error', card)
+      try {
+        const r = await call<{ secret: string; uri: string; qr: string }>('POST', '/v1/account/2fa/setup')
+        el<HTMLImageElement>('[data-tf-qr]', card).src = r.qr
+        el('[data-tf-key]', card).textContent = r.secret
+        el<HTMLAnchorElement>('[data-tf-uri]', card).href = r.uri
+        setup.reset()
+        setup.hidden = false
+        actions.hidden = true
+        el<HTMLInputElement>('[name=code]', setup).focus()
+      } catch (e) {
+        say(explain(e), 'error', card)
+      }
+    }),
+  )
+  el('[data-tf-setup-cancel]', card).addEventListener('click', () => {
+    setup.hidden = true
+    actions.hidden = false
+  })
+  onSubmit(setup, async (data) => {
+    try {
+      const r = await call<{ recovery_codes: string[] }>('POST', '/v1/account/2fa/enable', { code: data.get('code') })
+      showCodes(r.recovery_codes)
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'expired') {
+        setup.hidden = true
+        actions.hidden = false
+        return say(t.twoFactor.setupExpired, 'error', card)
+      }
+      say(explain(e), 'error', card)
+    }
+  })
+
+  const fresh = el<HTMLButtonElement>('[data-tf-new]', card)
+  fresh.addEventListener('click', () =>
+    busy(actions, async () => {
+      say('', 'error', card)
+      try {
+        showCodes((await guarded<{ recovery_codes: string[] }>('POST', '/v1/account/2fa/recovery-codes')).recovery_codes)
+      } catch (e) {
+        say(explain(e), 'error', card)
+      }
+    }),
+  )
+  const off = el<HTMLButtonElement>('[data-tf-off]', card)
+  off.addEventListener('click', () => {
+    if (!confirm(off.dataset.confirm)) return
+    void busy(actions, async () => {
+      say('', 'error', card)
+      try {
+        await guarded('POST', '/v1/account/2fa/disable')
+        await refresh()
+      } catch (e) {
+        say(explain(e), 'error', card)
+      }
+    })
+  })
+}

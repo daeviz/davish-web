@@ -50,6 +50,8 @@ interface Account {
   /** Two-step verification is on, and how many recovery codes are left. */
   two_factor?: boolean
   recovery_codes_left?: number
+  /** Whether a reply to one of the account's comments is e-mailed. */
+  reply_mail?: boolean
 }
 
 interface Device {
@@ -672,6 +674,8 @@ async function accountPage() {
       : t.profile.linksNone
     el('[data-public-state]').textContent = account.public_profile ? t.profile.publicOn : t.profile.publicOff
     el('[data-public-toggle]').textContent = account.public_profile ? t.profile.turnOff : t.profile.turnOn
+    el('[data-reply-mail-state]').textContent = account.reply_mail ? t.profile.replyMailOn : t.profile.replyMailOff
+    el('[data-reply-mail-toggle]').textContent = account.reply_mail ? t.twoFactor.turnOff : t.twoFactor.turnOn
 
     el('[data-delete-lead]').textContent = fill(t.remove.lead, { d: account.devices, r: account.records })
     el('[data-delete]').hidden = !account.has_password
@@ -849,6 +853,19 @@ async function accountPage() {
         await render()
       } catch (e) {
         say(explain(e, { username_required: t.profile.needUsername }), 'error', toggle)
+      }
+    }),
+  )
+
+  const replyToggle = el<HTMLButtonElement>('[data-reply-mail-toggle]')
+  replyToggle.addEventListener('click', () =>
+    busy(replyToggle.closest('li')!, async () => {
+      say('', 'error', replyToggle)
+      try {
+        await call('PUT', '/v1/account/notifications', { reply_mail: !account.reply_mail })
+        await render()
+      } catch (e) {
+        say(explain(e), 'error', replyToggle)
       }
     }),
   )

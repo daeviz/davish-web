@@ -14,7 +14,7 @@ const owner = {
   contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)', ar: '\u2066me@dangth.dev\u2069 أو \u2066daevizsh@gmail.com\u2069' },
   host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam', ar: 'خادم افتراضي خاص (VPS) في فيتنام' },
 }
-const updated = '2026-12-08'
+const updated = '2026-12-09'
 
 interface Props {
   locale: 'en' | 'vi' | 'ar'
@@ -63,6 +63,7 @@ const en = {
         'the name you show, if you set one (or, when you make the account with GitHub or Google, the name on that account; you can change or remove it);',
         'a hash of your login password (Argon2id), never the password itself; or, if you sign in with GitHub or Google, that account’s id and e-mail address;',
         'website sessions, each ending after 30 days unused and 90 days at most;',
+        'if you turn on two-step verification: your authenticator app’s secret, encrypted with a key kept apart from the database, the last time step a code was used for, and your recovery codes as keyed hashes only. Turning it off deletes them;',
         'your devices: the name, system and Davish version each one reports, when it was connected, when it was last seen (no IP address) and whether it was signed out;',
         'your synced data, encrypted on your computer before it is sent: for each record an id, its size, a version and when it changed, never what kind of record it is or anything in it; earlier versions are kept for a while so a change can be undone;',
         'your encryption keys, themselves encrypted with your sync passphrase, which the server never receives;',
@@ -151,6 +152,7 @@ const vi: typeof en = {
         'họ tên bạn hiển thị, nếu bạn đặt (hoặc, khi bạn tạo tài khoản bằng GitHub hay Google, tên trên tài khoản đó; bạn sửa hoặc xóa được);',
         'bản băm mật khẩu đăng nhập (Argon2id), không bao giờ là mật khẩu; hoặc, nếu bạn đăng nhập bằng GitHub hay Google, id và địa chỉ e-mail của tài khoản đó;',
         'phiên đăng nhập web, mỗi phiên hết sau 30 ngày không dùng và tối đa 90 ngày;',
+        'nếu bạn bật xác minh hai bước: khóa bí mật của ứng dụng xác thực, được mã hóa bằng một khóa giữ riêng khỏi cơ sở dữ liệu, bước thời gian gần nhất đã dùng mã, và các mã khôi phục, chỉ ở dạng băm có khóa. Tắt xác minh hai bước sẽ xóa chúng;',
         'thiết bị của bạn: tên, hệ điều hành và phiên bản Davish mỗi máy báo, lúc kết nối, lần cuối thấy (không lưu IP) và đã đăng xuất hay chưa;',
         'dữ liệu đã sync, được mã hóa trên máy bạn trước khi gửi: với mỗi bản ghi là id, kích thước, số phiên bản và lúc thay đổi, không bao giờ biết đó là loại bản ghi gì hay nội dung bên trong; các phiên bản cũ được giữ một thời gian để có thể hoàn tác;',
         'các khóa mã hóa, chính chúng được mã hóa bằng passphrase sync mà máy chủ không bao giờ nhận;',
@@ -238,6 +240,7 @@ const ar: typeof en = {
         'عنوان بريدك الإلكتروني وهل هو مؤكَّد؛',
         'بصمة (hash) لكلمة مرور تسجيل الدخول (Argon2id) ولا يحتفظ بكلمة المرور نفسها أبدًا؛ أو، إن سجّلت الدخول عبر GitHub أو Google، معرّف ذلك الحساب وعنوانه البريدي؛',
         'جلسات الموقع، وتنتهي كل جلسة بعد 30 يومًا دون استخدام وبعد 90 يومًا على الأكثر؛',
+        'إن فعّلت التحقق بخطوتين: سرّ تطبيق المصادقة مشفّرًا بمفتاح محفوظ بمعزل عن قاعدة البيانات، وآخر خطوة زمنية استُخدم لها رمز، ورموز الاسترداد بصيغة تجزئة بمفتاح فقط. وإيقافه يحذفها؛',
         'أجهزتك: الاسم والنظام وإصدار Davish الذي يبلّغ به كل جهاز، ووقت اتصاله، ووقت آخر ظهور له (دون عنوان IP)، وهل سُجّل خروجه؛',
         'بياناتك المتزامنة، وهي مشفّرة على حاسوبك قبل إرسالها: لكل سجل معرّف وحجم ونسخة ووقت تغيّره، ولا نوع السجل ولا أي شيء من محتواه أبدًا؛ وتُحفظ النسخ السابقة مدة من الزمن ليمكن التراجع عن أي تغيير؛',
         'مفاتيح التشفير الخاصة بك، وهي نفسها مشفّرة بعبارة مرور المزامنة التي لا يتلقاها الخادم أبدًا؛',

@@ -173,6 +173,36 @@ const wide = view === 'account' || view === 'account/devices'
                     </a>
                   </p>
                 </section>
+                {view === 'sign-in' && (
+                  <section data-view="two-factor" data-tf-step hidden>
+                    <p class="intro" data-tf-lead data-app={a.twoFactor.signInLead} data-recovery={a.twoFactor.recoveryLead}>
+                      {a.twoFactor.signInLead}
+                    </p>
+                    <form data-tf-signin>
+                      <label data-tf-app>
+                      {a.twoFactor.code}
+                      <input name="code" class="code tf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+                    </label>
+                    <label data-tf-recovery hidden>
+                      {a.twoFactor.recoveryCode}
+                      <input name="recovery_code" class="code tf-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="13" />
+                    </label>
+                      <button class="btn primary wide-btn" type="submit">
+                        {a.twoFactor.cont}
+                      </button>
+                    </form>
+                    <p class="switch">
+                      <button class="link-btn" type="button" data-tf-switch data-app={a.twoFactor.useApp} data-recovery={a.twoFactor.useRecovery}>
+                        {a.twoFactor.useRecovery}
+                      </button>
+                    </p>
+                    <p class="switch">
+                      <a href={page('sign-in')} data-keep-next>
+                        {a.twoFactor.again}
+                      </a>
+                    </p>
+                  </section>
+                )}
               </>
             )}
 
@@ -852,6 +882,78 @@ const wide = view === 'account' || view === 'account/devices'
                 ))}
               </ul>
                       </section>
+                      <section class="card" data-tf-card>
+                        <div class="card-head">
+                          <h2>{a.twoFactor.title}</h2>
+                          <span class="chip ok" data-tf-on hidden>
+                            {a.twoFactor.on}
+                          </span>
+                        </div>
+                        <p class="muted" data-tf-state data-off={a.twoFactor.offLead} data-on={a.twoFactor.onLead} data-left={a.twoFactor.codesLeft} />
+                        <div class="pair start" data-tf-actions>
+                          <button class="btn primary small" type="button" data-tf-start hidden>
+                            {a.twoFactor.turnOn}
+                          </button>
+                          <button class="btn outline small" type="button" data-tf-new hidden>
+                            {a.twoFactor.newCodes}
+                          </button>
+                          <button class="btn outline small danger-outline" type="button" data-tf-off hidden data-confirm={a.twoFactor.confirmOff}>
+                            {a.twoFactor.turnOff}
+                          </button>
+                        </div>
+                        <form class="stack-sm" data-tf-setup hidden>
+                          <p>{a.twoFactor.scan}</p>
+                          <div class="tf-qr-row">
+                            <img class="tf-qr" data-tf-qr alt="" width="180" height="180" />
+                            <div class="stack-sm">
+                              <span class="muted small">{a.twoFactor.key}</span>
+                              <code class="tf-key" data-tf-key />
+                              <a class="small" data-tf-uri>
+                                {a.twoFactor.openApp}
+                              </a>
+                            </div>
+                          </div>
+                          <label>
+                            {a.twoFactor.code}
+                            <input name="code" class="code tf-code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7" />
+                          </label>
+                          <div class="pair start">
+                            <button class="btn primary small" type="submit">
+                              {a.twoFactor.enable}
+                            </button>
+                            <button class="btn outline small" type="button" data-tf-setup-cancel>
+                              {a.home.cancel}
+                            </button>
+                          </div>
+                        </form>
+                        <div class="stack-sm" data-tf-codes hidden>
+                          <h3 class="tf-title">{a.twoFactor.codesTitle}</h3>
+                          <p class="muted">{a.twoFactor.codesLead}</p>
+                          <ul class="tf-code-list" data-tf-code-list />
+                          <div class="pair start">
+                            <button class="btn outline small" type="button" data-tf-copy data-done={a.twoFactor.copied}>
+                              {a.twoFactor.copy}
+                            </button>
+                            <button class="btn outline small" type="button" data-tf-download>
+                              {a.twoFactor.download}
+                            </button>
+                          </div>
+                          <p class="result warn">
+                            <Icon name="alert-triangle" size={20} />
+                            <span>{a.twoFactor.noReset}</span>
+                          </p>
+                          <label class="check">
+                            <input type="checkbox" data-tf-kept />
+                            <span>{a.twoFactor.kept}</span>
+                          </label>
+                          <div class="pair start">
+                            <button class="btn primary small" type="button" data-tf-done disabled>
+                              {a.twoFactor.done}
+                            </button>
+                          </div>
+                        </div>
+                        <p class="message" data-message role="alert" hidden />
+                      </section>
                       <section class="card danger-zone" id="delete">
                         <h2>{a.remove.heading}</h2>
                         <div class="card-head">
@@ -941,6 +1043,35 @@ const wide = view === 'account' || view === 'account/devices'
           </>
         )
       }
+      {/* Asked before a sensitive action when two-step verification is on. */}
+      <dialog class="tf-dialog" data-tf-dialog aria-labelledby="tf-dialog-title">
+        <form class="stack-sm" data-tf-step data-tf-verify>
+          <h2 id="tf-dialog-title">{a.twoFactor.title}</h2>
+          <p class="muted" data-tf-lead data-app={a.twoFactor.confirmLead} data-recovery={a.twoFactor.recoveryLead}>
+            {a.twoFactor.confirmLead}
+          </p>
+          <label data-tf-app>
+                      {a.twoFactor.code}
+                      <input name="code" class="code tf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+                    </label>
+                    <label data-tf-recovery hidden>
+                      {a.twoFactor.recoveryCode}
+                      <input name="recovery_code" class="code tf-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="13" />
+                    </label>
+          <p class="message" data-message role="alert" hidden />
+          <div class="pair start">
+            <button class="btn primary small" type="submit">
+              {a.twoFactor.cont}
+            </button>
+            <button class="btn outline small" type="button" data-tf-cancel>
+              {a.home.cancel}
+            </button>
+          </div>
+          <button class="link-btn tf-switch" type="button" data-tf-switch data-app={a.twoFactor.useApp} data-recovery={a.twoFactor.useRecovery}>
+            {a.twoFactor.useRecovery}
+          </button>
+        </form>
+      </dialog>
     </main>
     <Footer locale={locale} />
   </div>
@@ -1944,5 +2075,76 @@ const wide = view === 'account' || view === 'account/devices'
     .card {
       padding: 22px 18px;
     }
+  }
+  /* Two-step verification */
+  .tf-qr-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+  .tf-qr {
+    width: 180px;
+    height: 180px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+    image-rendering: pixelated;
+  }
+  .tf-key {
+    font: 600 15px var(--mono);
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+  }
+  .tf-code {
+    letter-spacing: 0.2em;
+  }
+  .tf-title {
+    margin: 0;
+    font-size: 16px;
+  }
+  .tf-code-list {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 8px 40px;
+    margin: 0;
+    padding: 14px 18px;
+    list-style: none;
+    border-radius: 12px;
+    background: var(--raise);
+    font: 600 15px var(--mono);
+    letter-spacing: 0.04em;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+  label.check input {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    accent-color: var(--accent);
+  }
+  .tf-dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--fg);
+    box-shadow: var(--shadow);
+  }
+  .tf-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .tf-dialog h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+  .tf-dialog .tf-switch {
+    justify-self: start;
+    font-size: 14px;
   }
 </style>

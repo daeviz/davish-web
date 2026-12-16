@@ -1,6 +1,8 @@
 ---
 // The list of posts in one language (ADR 0036); a post not written in it
 // is listed in English.
+import { Image } from 'astro:assets'
+
 import { dicts, locales } from '../i18n'
 import Base from '../layouts/Base.astro'
 import { blogPath, listIn, posts, type BlogLang } from '../lib/blog'
@@ -32,7 +34,14 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'medium' })
           <ul class="posts">
             {list.map((p) => (
               <li>
-                <a href={blogPath(p.lang, p.slug)} hreflang={p.lang === locale ? undefined : hreflangOf(p.lang)}>
+                <a
+                  href={blogPath(p.lang, p.slug)}
+                  hreflang={p.lang === locale ? undefined : hreflangOf(p.lang)}
+                  class:list={[p.data.cover && 'has-cover']}
+                >
+                  {p.data.cover && (
+                    <Image class="thumb" src={p.data.cover} alt="" width={400} height={225} fit="cover" loading="lazy" />
+                  )}
                   <h2>
                     {p.data.title}
                     {p.lang !== locale && <span class="draft">{nameOf(p.lang)}</span>}

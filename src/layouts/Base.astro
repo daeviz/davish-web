@@ -21,15 +21,17 @@ interface Props {
   langs?: Locale[]
   /** Keep the page out of search results (the account pages). */
   noindex?: boolean
+  /** The picture shown when the page is shared (a path on the site); the site's own when left out. */
+  image?: string
 }
-const { locale, suffix = '', title, description, langs, noindex } = Astro.props
+const { locale, suffix = '', title, description, langs, noindex, image: ownImage } = Astro.props
 const t = dicts[locale]
 const pageTitle = title ?? t.title
 const pageDescription = description ?? t.description
 const site = Astro.site ?? new URL('https://davish.app')
 const here = locales.find((l) => l.id === locale)!
 const ogOwn: Partial<Record<Locale, typeof og>> = { vi: ogVi, zh: ogZh }
-const image = new URL((ogOwn[locale] ?? og).src, site).href
+const image = new URL(ownImage ?? (ogOwn[locale] ?? og).src, site).href
 ---
 
 <!doctype html>

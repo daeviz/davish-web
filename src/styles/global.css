@@ -1436,6 +1436,37 @@ p {
   line-height: 1.25;
 }
 
+/* A post with a cover: its picture beside the text, above it on a phone. */
+.posts a.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-areas: "title thumb" "text thumb" "meta thumb";
+  column-gap: 24px;
+  align-content: start;
+}
+.posts a.has-cover h2 { grid-area: title; }
+.posts a.has-cover p { grid-area: text; }
+.posts a.has-cover .meta { grid-area: meta; }
+.posts .thumb {
+  grid-area: thumb;
+  width: 200px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+@media (max-width: 640px) {
+  .posts a.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "thumb" "title" "text" "meta";
+  }
+  .posts .thumb {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+}
+
 .posts a:hover h2 {
   color: var(--accent);
 }
@@ -1453,7 +1484,41 @@ p {
   font-size: 14px;
 }
 
-.blog-post .meta a,
+/* The author, once their profile is found (src/scripts/blog-author.ts). */
+.blog-post .meta .author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+.blog-post .meta a.author[href]:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+.blog-post .meta .author-pic {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 50%;
+  flex: none;
+}
+.blog-post .meta .author-pic[hidden],
+.blog-post .meta .author-pic img[hidden] {
+  display: none;
+}
+.blog-post .meta .author-pic > span,
+.blog-post .meta .author-pic img,
+.blog-post .meta .author-pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blog-post .meta a:not(.author),
 .blog .write a,
 .blog-post .write a,
 .blog-post .back a {

@@ -197,6 +197,7 @@ export const en = {
     edit: "Edit your profile",
     links: "Links",
     website: "Website",
+    posts: "Blog posts",
   },
   notFound: {
     maybe: "You might be looking for:",

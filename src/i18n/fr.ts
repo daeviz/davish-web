@@ -225,6 +225,7 @@ export const fr: Dict = {
     edit: "Modifier votre profil",
     links: "Liens",
     website: "Site web",
+    posts: "Articles du blog",
   },
   notFound: {
     maybe: "Vous cherchez peut-être :",

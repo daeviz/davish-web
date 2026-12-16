@@ -196,6 +196,7 @@ export const vi: Dict = {
     edit: "Sửa hồ sơ của bạn",
     links: "Liên kết",
     website: "Website",
+    posts: "Bài viết",
   },
   notFound: {
     maybe: "Có thể bạn muốn xem:",

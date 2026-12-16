@@ -218,6 +218,7 @@ export const ko: Dict = {
     edit: "내 프로필 편집",
     links: "링크",
     website: "웹사이트",
+    posts: "블로그 글",
   },
   notFound: {
     maybe: "이런 페이지를 찾으셨나요:",

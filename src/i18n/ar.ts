@@ -198,6 +198,7 @@ export const ar: Dict = {
     edit: "تعديل ملفك الشخصي",
     links: "الروابط",
     website: "الموقع",
+    posts: "مقالات المدونة",
   },
   notFound: {
     maybe: "ربما تبحث عن:",

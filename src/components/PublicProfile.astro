@@ -4,6 +4,8 @@
 // for accounts that turned their profile on, and never with an e-mail. Text
 // from the API goes on the page as text, never as HTML; links open with
 // rel="nofollow ugc noopener", and the page is kept out of search results.
+import { getImage } from 'astro:assets'
+
 import { dicts, locales, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import { blogPath, posts } from '../lib/blog'
@@ -23,16 +25,23 @@ const base = locales.find((l) => l.id === locale)!.path
 // in. The script shows those of the profile's own GitHub account.
 const all = (await posts()).filter((p) => p.data.github)
 const rank = (l: string) => (l === locale ? 0 : l === 'en' ? 1 : 2)
-const written = [...new Set(all.map((p) => p.slug))]
-  .map((s) => all.filter((p) => p.slug === s).sort((a, b) => rank(a.lang) - rank(b.lang))[0]!)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .map((p) => ({
-    github: p.data.github,
-    title: p.data.title,
-    href: blogPath(p.lang, p.slug),
-    lang: p.lang === locale ? '' : (locales.find((l) => l.id === p.lang)?.hreflang ?? p.lang),
-    date: p.data.date.toISOString(),
-  }))
+const written = await Promise.all(
+  [...new Set(all.map((p) => p.slug))]
+    .map((s) => all.filter((p) => p.slug === s).sort((a, b) => rank(a.lang) - rank(b.lang))[0]!)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map(async (p) => ({
+      github: p.data.github,
+      title: p.data.title,
+      description: p.data.description,
+      href: blogPath(p.lang, p.slug),
+      lang: p.lang === locale ? '' : (locales.find((l) => l.id === p.lang)?.hreflang ?? p.lang),
+      date: p.data.date.toISOString(),
+      // A small copy of the cover, made at build; "" draws Davish's wallpaper.
+      thumb: p.data.cover
+        ? (await getImage({ src: p.data.cover, width: 320, height: 168, fit: 'cover', format: 'webp' })).src
+        : '',
+    })),
+)
 const icons: Record<string, string> = {
   github: 'brand-github',
   x: 'brand-x',
@@ -77,8 +86,8 @@ const icons: Record<string, string> = {
         <div class="body">
           <p class="bio" data-bio hidden></p>
           <ul class="links" data-links hidden></ul>
-          <section class="posts" data-posts hidden>
-            <h2>{p.posts}</h2>
+          <section class="writing" data-posts hidden aria-labelledby="writing-title">
+            <h2 id="writing-title">{p.posts} <span class="count" data-post-count></span></h2>
             <ul data-post-list></ul>
           </section>
           <p class="report">
@@ -246,35 +255,109 @@ const icons: Record<string, string> = {
     display: block;
     color: var(--fg-muted);
   }
-  .posts {
-    margin: 28px 0 0;
+  /* The person's blog posts. Not .posts: that is the blog list's class in
+     global.css, whose borders and padding would land here too. */
+  .writing {
+    margin: 36px 0 0;
   }
-  .posts h2 {
-    margin: 0 0 10px;
-    font: 650 17px var(--display);
+  .writing h2 {
+    margin: 0 0 6px;
+    font: 650 18px/1.3 var(--display);
   }
-  .posts ul {
-    display: grid;
-    gap: 2px;
+  .writing .count {
+    margin-inline-start: 4px;
+    color: var(--fg-subtle);
+    font-weight: 500;
+  }
+  .writing ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .posts :global(a) {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line);
-    color: var(--fg);
-    font-weight: 550;
+  .writing :global(li + li) {
+    border-top: 1px solid var(--line);
   }
-  .posts :global(time) {
-    flex: none;
+  .writing :global(a) {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    padding: 18px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .writing :global(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+  .writing :global(.thumb) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  /* No cover: Davish's wallpaper, as on a profile without a cover. */
+  .writing :global(.thumb.plain) {
+    background-color: #cdd7ea;
+    background-image:
+      radial-gradient(circle at 18% 22%, #8fb2ff 0, transparent 46%),
+      radial-gradient(circle at 82% 30%, #f2a7c3 0, transparent 42%),
+      radial-gradient(circle at 60% 92%, #8fd3c4 0, transparent 48%);
+  }
+  :global([data-theme='dark']) .writing :global(.thumb.plain) {
+    background-color: #161b27;
+    background-image:
+      radial-gradient(circle at 18% 22%, #2c3d63 0, transparent 46%),
+      radial-gradient(circle at 82% 30%, #4a2f42 0, transparent 42%),
+      radial-gradient(circle at 60% 92%, #234740 0, transparent 48%);
+  }
+  .writing :global(.title) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--fg);
+    font: 650 18px/1.35 var(--display);
+    transition: color 0.15s;
+  }
+  .writing :global(a:hover .title) {
+    color: var(--accent);
+  }
+  .writing :global(.desc) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 6px 0 0;
+    color: var(--fg-muted);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .writing :global(time) {
+    display: block;
+    margin-top: 8px;
     color: var(--fg-subtle);
     font-size: 13px;
-    font-weight: 400;
+  }
+  @media (max-width: 560px) {
+    .writing :global(a) {
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 14px;
+    }
+    .writing :global(.desc) {
+      -webkit-line-clamp: 1;
+    }
+    .writing :global(.title) {
+      font-size: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .writing :global(.title) {
+      transition: none;
+    }
   }
   .report {
     margin: 12px 0 0;

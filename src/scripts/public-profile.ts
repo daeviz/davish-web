@@ -112,6 +112,13 @@ function drawPosts(githubID: number | undefined) {
       time.dateTime = w.date
       time.textContent = day.format(new Date(w.date))
       text.append(title, desc, time)
+      // A post in another language than the page's: its own language and
+      // direction, so a Vietnamese title in an Arabic page reads and cuts
+      // ("…") left to right.
+      if (w.lang) {
+        text.lang = w.lang
+        text.dir = 'auto'
+      }
       a.append(thumb, text)
       li.append(a)
       return li

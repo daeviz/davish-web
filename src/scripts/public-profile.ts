@@ -27,9 +27,11 @@ interface Profile {
 interface Written {
   github: number
   title: string
+  description: string
   href: string
   lang: string // hreflang when the post is not in the page's language, else ""
   date: string
+  thumb: string // a path on the site, or "" for none
 }
 
 const root = document.querySelector<HTMLElement>('[data-public]')!
@@ -75,7 +77,7 @@ function drawPosts(githubID: number | undefined) {
   if (!githubID) return
   const all = JSON.parse(el('[data-written]').textContent || '[]') as Written[]
   // A post's date is a day, kept as UTC midnight: read in UTC, as the blog does.
-  const day = new Intl.DateTimeFormat(root.dataset.lang, { dateStyle: 'medium', timeZone: 'UTC' })
+  const day = new Intl.DateTimeFormat(root.dataset.lang, { dateStyle: 'long', timeZone: 'UTC' })
   const items = all
     .filter((w) => w.github === githubID && w.href.startsWith('/'))
     .map((w) => {
@@ -83,16 +85,39 @@ function drawPosts(githubID: number | undefined) {
       const a = document.createElement('a')
       a.href = w.href
       if (w.lang) a.hreflang = w.lang
+      // The site's own picture of the cover, or Davish's wallpaper.
+      let thumb: HTMLElement
+      if (w.thumb.startsWith('/')) {
+        const img = document.createElement('img')
+        img.src = w.thumb
+        img.alt = ''
+        img.width = 160
+        img.height = 84
+        img.loading = 'lazy'
+        thumb = img
+      } else {
+        thumb = document.createElement('span')
+        thumb.classList.add('plain')
+      }
+      thumb.classList.add('thumb')
+      thumb.setAttribute('aria-hidden', 'true')
+      const text = document.createElement('span')
       const title = document.createElement('span')
+      title.className = 'title'
       title.textContent = w.title
+      const desc = document.createElement('p')
+      desc.className = 'desc'
+      desc.textContent = w.description
       const time = document.createElement('time')
       time.dateTime = w.date
       time.textContent = day.format(new Date(w.date))
-      a.append(title, time)
+      text.append(title, desc, time)
+      a.append(thumb, text)
       li.append(a)
       return li
     })
   el('[data-post-list]').replaceChildren(...items)
+  el('[data-post-count]').textContent = String(items.length)
   el('[data-posts]').hidden = items.length === 0
 }
 

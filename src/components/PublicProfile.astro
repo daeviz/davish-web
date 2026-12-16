@@ -6,6 +6,7 @@
 // rel="nofollow ugc noopener", and the page is kept out of search results.
 import { dicts, locales, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
+import { blogPath, posts } from '../lib/blog'
 import Footer from './Footer.astro'
 import Icon from './Icon.astro'
 import Nav from './Nav.astro'
@@ -17,6 +18,21 @@ const { locale } = Astro.props
 const t = dicts[locale]
 const p = t.pub
 const base = locales.find((l) => l.id === locale)!.path
+// The posts that name their author's GitHub account, each once: in this
+// language when written in it, else English, else the first it was written
+// in. The script shows those of the profile's own GitHub account.
+const all = (await posts()).filter((p) => p.data.github)
+const rank = (l: string) => (l === locale ? 0 : l === 'en' ? 1 : 2)
+const written = [...new Set(all.map((p) => p.slug))]
+  .map((s) => all.filter((p) => p.slug === s).sort((a, b) => rank(a.lang) - rank(b.lang))[0]!)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map((p) => ({
+    github: p.data.github,
+    title: p.data.title,
+    href: blogPath(p.lang, p.slug),
+    lang: p.lang === locale ? '' : (locales.find((l) => l.id === p.lang)?.hreflang ?? p.lang),
+    date: p.data.date.toISOString(),
+  }))
 const icons: Record<string, string> = {
   github: 'brand-github',
   x: 'brand-x',
@@ -61,10 +77,15 @@ const icons: Record<string, string> = {
         <div class="body">
           <p class="bio" data-bio hidden></p>
           <ul class="links" data-links hidden></ul>
+          <section class="posts" data-posts hidden>
+            <h2>{p.posts}</h2>
+            <ul data-post-list></ul>
+          </section>
           <p class="report">
             <a data-report href="mailto:daevizsh@gmail.com"><Icon name="flag" size={14} /> {p.report}</a>
           </p>
         </div>
+        <script type="application/json" data-written set:html={JSON.stringify(written).replace(/</g, '\\u003c')} />
         <template data-icons>
           {
             Object.entries(icons).map(([k, name]) => (
@@ -216,8 +237,44 @@ const icons: Record<string, string> = {
     border-color: var(--line-strong);
     text-decoration: none;
   }
+  /* The glyph's wrapper is inline, so its SVG sat on the text baseline with
+     descender room below it and showed higher than the handle. */
+  .links :global([data-icon]) {
+    display: flex;
+  }
   .links :global(.icon) {
+    display: block;
     color: var(--fg-muted);
+  }
+  .posts {
+    margin: 28px 0 0;
+  }
+  .posts h2 {
+    margin: 0 0 10px;
+    font: 650 17px var(--display);
+  }
+  .posts ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .posts :global(a) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--fg);
+    font-weight: 550;
+  }
+  .posts :global(time) {
+    flex: none;
+    color: var(--fg-subtle);
+    font-size: 13px;
+    font-weight: 400;
   }
   .report {
     margin: 12px 0 0;

@@ -195,6 +195,7 @@ export const zh: Dict = {
     edit: "编辑你的主页",
     links: "链接",
     website: "网站",
+    posts: "博客文章",
   },
   notFound: {
     maybe: "你可能在找：",

@@ -15,6 +15,10 @@ const blog = defineCollection({
       description: z.string().min(1).max(300),
       date: z.coerce.date(),
       author: z.string().min(1),
+      /** The author's numeric GitHub id: the blog repo's check matches it
+          to whoever opened the post's issue or pull request, and a public
+          profile lists the posts of the GitHub account it links to. */
+      github: z.number().int().positive().optional(),
       /** Merged but not published yet. */
       draft: z.boolean().default(false),
       cover: image().optional(),

@@ -298,6 +298,7 @@ export const fr: Dict = {
       denied: "La connexion a été annulée. Rien n’a été associé.",
       expired: "Cette connexion a pris trop de temps ou a été ouverte dans un autre navigateur. Recommencez.",
       providerFailed: "Le service de connexion ne répond pas. Réessayez dans un instant.",
+      providerTaken: "Ce compte GitHub ou Google est déjà relié à un autre compte Davish. Déconnectez-le chez le service, connectez-vous avec le bon compte, puis reliez-le à nouveau.",
       unverified: "Ce compte n’a pas d’adresse e-mail confirmée chez le service. Confirmez-en une là-bas, ou connectez-vous avec e-mail et mot de passe.",
       linkSent: "Cette adresse a déjà un compte Davish. Nous lui avons envoyé un message : ouvrez le lien qu’il contient pour associer cette connexion.",
     },

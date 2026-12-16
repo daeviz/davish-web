@@ -356,6 +356,7 @@ async function signInPage() {
     oauth_state: t.signIn.expired,
     oauth_failed: t.signIn.providerFailed,
     email_unverified: t.signIn.unverified,
+    provider_taken: t.signIn.providerTaken,
   }
   if (error) say(errors[error] ?? t.failed)
   if (info === 'link_sent') say(t.signIn.linkSent, 'ok')

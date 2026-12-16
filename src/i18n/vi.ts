@@ -269,6 +269,7 @@ export const vi: Dict = {
       denied: 'Đã hủy đăng nhập. Không có gì được kết nối.',
       expired: 'Lần đăng nhập đó quá lâu hoặc được mở ở trình duyệt khác. Hãy làm lại từ đầu.',
       providerFailed: 'Bên cung cấp đăng nhập không trả lời. Thử lại sau giây lát.',
+      providerTaken: 'Tài khoản GitHub hoặc Google đó đã kết nối với một tài khoản Davish khác. Hãy đăng xuất nó ở bên cung cấp, đăng nhập đúng tài khoản rồi kết nối lại.',
       unverified: 'Tài khoản đó chưa có địa chỉ e-mail đã xác thực ở bên cung cấp. Hãy xác thực ở đó, hoặc đăng nhập bằng e-mail và mật khẩu.',
       linkSent: 'Địa chỉ đó đã có tài khoản Davish. Chúng tôi đã gửi thư tới địa chỉ đó: mở đường link trong thư để kết nối cách đăng nhập này.',
     },

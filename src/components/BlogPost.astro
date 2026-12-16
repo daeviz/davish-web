@@ -2,7 +2,7 @@
 // One post (ADR 0036), with links to the same post in the other languages
 // it is written in. Switching to a language it is not written in leads to
 // the English post.
-import { Image } from 'astro:assets'
+import { getImage, Image } from 'astro:assets'
 import { render } from 'astro:content'
 
 import { dicts, locales } from '../i18n'
@@ -27,6 +27,11 @@ const t = dicts[locale]
 const b = t.blog
 const { Content } = await render(post)
 const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
+const base = locales.find((l) => l.id === locale)!.path
+// The cover is also the picture shown when the post is shared.
+const shared = post.data.cover
+  ? (await getImage({ src: post.data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src
+  : undefined
 ---
 
 <Base
@@ -35,6 +40,7 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
   title={`${post.data.title} · Davish`}
   description={post.data.description}
   langs={langs}
+  image={shared}
 >
   <div class="frame fill">
     <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={langs} fallback={english} />
@@ -42,7 +48,22 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
       <p class="back"><a href={blogPath(locale)}>{locale === 'ar' ? '→' : '←'} {b.back}</a></p>
       <h1>{post.data.title}</h1>
       <p class="meta">
-        {post.data.author} · <time datetime={post.data.date.toISOString()}>{day.format(post.data.date)}</time>
+        {
+          post.data.github ? (
+            // The author's name and picture from their Davish profile, by the
+            // GitHub id in the header; the header's name until then, or when
+            // they have no public profile linked to that GitHub account.
+            <a class="author" data-author={post.data.github} data-base={base}>
+              <span class="author-pic" aria-hidden="true" hidden>
+                <img data-author-img alt="" width="22" height="22" referrerpolicy="no-referrer" hidden />
+                <span data-author-identicon></span>
+              </span>
+              <span data-author-name>{post.data.author}</span>
+            </a>
+          ) : (
+            post.data.author
+          )
+        } · <time datetime={post.data.date.toISOString()}>{day.format(post.data.date)}</time>
         {
           others.length > 0 && (
             <>
@@ -71,6 +92,9 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
     </main>
     <Footer locale={locale} />
   </div>
+  <script>
+    import '../scripts/blog-author'
+  </script>
   <script is:inline>
     document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
       window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),

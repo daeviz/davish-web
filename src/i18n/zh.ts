@@ -268,6 +268,7 @@ export const zh: Dict = {
       denied: '登录已取消，没有连接任何内容。',
       expired: '这次登录用时过长，或是在另一个浏览器中打开的。请重新开始。',
       providerFailed: '登录服务没有响应，请稍后再试。',
+      providerTaken: '该 GitHub 或 Google 账户已连接到另一个 Davish 账户。请在对方网站退出它，登录正确的账户后再连接。',
       unverified: '该账号在登录服务那里没有已验证的邮箱。请先在那里验证，或使用邮箱和密码登录。',
       linkSent: '这个地址已经有 Davish 账号。我们已向它发送了一封邮件：打开其中的链接即可连接这种登录方式。',
     },

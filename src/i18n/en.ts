@@ -270,6 +270,7 @@ export const en = {
       denied: 'The sign-in was cancelled. Nothing was connected.',
       expired: 'That sign-in took too long or was opened in another browser. Start again.',
       providerFailed: 'The sign-in provider did not answer. Try again in a moment.',
+      providerTaken: 'That GitHub or Google account is already connected to another Davish account. Sign out of it at the provider, sign in with the right one, and connect again.',
       unverified: 'That account has no confirmed e-mail address with the provider. Confirm one there, or sign in with e-mail and password.',
       linkSent: 'That address already has a Davish account. We sent a message to it: open the link there to connect this sign-in.',
     },

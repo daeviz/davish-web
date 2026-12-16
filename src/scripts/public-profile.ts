@@ -20,6 +20,16 @@ interface Profile {
   member_since: string // YYYY-MM
   links: Link[]
   identicon: string // SHA-256 of the account's id, hex
+  github_id?: number // the GitHub account the profile links to, when it is the account's own
+}
+
+/** A blog post that names its author's GitHub account, put on the page at build. */
+interface Written {
+  github: number
+  title: string
+  href: string
+  lang: string // hreflang when the post is not in the page's language, else ""
+  date: string
 }
 
 const root = document.querySelector<HTMLElement>('[data-public]')!
@@ -58,6 +68,32 @@ function linkItem(l: Link): HTMLLIElement | null {
   a.append(text)
   li.append(a)
   return li
+}
+
+/** The blog posts written from the profile's own GitHub account. */
+function drawPosts(githubID: number | undefined) {
+  if (!githubID) return
+  const all = JSON.parse(el('[data-written]').textContent || '[]') as Written[]
+  // A post's date is a day, kept as UTC midnight: read in UTC, as the blog does.
+  const day = new Intl.DateTimeFormat(root.dataset.lang, { dateStyle: 'medium', timeZone: 'UTC' })
+  const items = all
+    .filter((w) => w.github === githubID && w.href.startsWith('/'))
+    .map((w) => {
+      const li = document.createElement('li')
+      const a = document.createElement('a')
+      a.href = w.href
+      if (w.lang) a.hreflang = w.lang
+      const title = document.createElement('span')
+      title.textContent = w.title
+      const time = document.createElement('time')
+      time.dateTime = w.date
+      time.textContent = day.format(new Date(w.date))
+      a.append(title, time)
+      li.append(a)
+      return li
+    })
+  el('[data-post-list]').replaceChildren(...items)
+  el('[data-posts]').hidden = items.length === 0
 }
 
 async function start() {
@@ -112,6 +148,7 @@ async function start() {
   const items = (p.links ?? []).map(linkItem).filter((x): x is HTMLLIElement => x !== null)
   el('[data-links]').replaceChildren(...items)
   el('[data-links]').hidden = items.length === 0
+  drawPosts(p.github_id)
   el<HTMLAnchorElement>('[data-report]').href =
     `mailto:daevizsh@gmail.com?subject=${encodeURIComponent(`Report @${p.username}`)}`
   show('found')

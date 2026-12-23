@@ -251,6 +251,7 @@ export const zh: Dict = {
     offline: '无法连接账号服务器，请稍后再试。',
     failed: '账户服务器暂时无法完成此操作，请稍后重试。',
     limited: '尝试次数过多，请等待 {s} 秒后再试。',
+    verifyFirst: '请先确认你的电子邮件地址：打开我们发给你的链接，或在本页重新发送。',
     noscript: '此页面需要 JavaScript。',
     or: '或',
     withProvider: '使用 {p} 继续',

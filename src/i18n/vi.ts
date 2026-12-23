@@ -252,6 +252,7 @@ export const vi: Dict = {
     offline: 'Không kết nối được máy chủ tài khoản. Thử lại sau giây lát.',
     failed: 'Máy chủ tài khoản chưa làm được việc này. Thử lại sau giây lát nhé.',
     limited: 'Thử quá nhiều lần. Đợi {s} giây rồi thử lại.',
+    verifyFirst: 'Hãy xác nhận e-mail trước: mở liên kết đã gửi cho bạn, hoặc gửi lại từ trang này.',
     noscript: 'Trang này cần JavaScript.',
     or: 'hoặc',
     withProvider: 'Tiếp tục với {p}',

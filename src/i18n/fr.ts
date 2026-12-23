@@ -281,6 +281,7 @@ export const fr: Dict = {
     offline: "Le serveur de comptes est injoignable. Réessayez dans un instant.",
     failed: 'Le serveur de comptes n’a pas pu le faire pour l’instant. Réessayez dans un instant.',
     limited: "Trop de tentatives. Attendez {s} secondes et réessayez.",
+    verifyFirst: 'Confirmez d\'abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé, ou renvoyez-le depuis cette page.',
     noscript: "Cette page a besoin de JavaScript.",
     or: "ou",
     withProvider: "Continuer avec {p}",

@@ -253,6 +253,7 @@ export const en = {
     offline: 'The account server cannot be reached. Try again in a moment.',
     failed: 'The account server could not do this just now. Try again in a moment.',
     limited: 'Too many tries. Wait {s} seconds and try again.',
+    verifyFirst: 'Confirm your e-mail address first: open the link we sent you, or send it again from this page.',
     noscript: 'This page needs JavaScript.',
     or: 'or',
     withProvider: 'Continue with {p}',

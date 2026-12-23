@@ -175,6 +175,8 @@ function explain(e: unknown, codes: Record<string, string> = {}): string {
   if (e.code === 'cancelled') return ''
   if (e.code === 'invalid_code') return t.twoFactor.wrong
   if (e.code === 'rate_limited') return fill(t.limited, { s: e.retryAfter || 60 })
+  // Pictures, the cover and the public profile wait for a confirmed address.
+  if (e.code === 'email_not_verified') return t.verifyFirst
   return codes[e.code] ?? (e.code === 'offline' ? t.offline : t.failed)
 }
 

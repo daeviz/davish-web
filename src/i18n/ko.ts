@@ -274,6 +274,7 @@ export const ko: Dict = {
     offline: "계정 서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
     failed: '계정 서버가 지금 이 작업을 처리하지 못했습니다. 잠시 후 다시 시도하세요.',
     limited: "시도 횟수가 너무 많습니다. {s}초 후 다시 시도하세요.",
+    verifyFirst: '먼저 이메일 주소를 확인하세요. 보내드린 링크를 열거나 이 페이지에서 다시 보내세요.',
     noscript: "이 페이지에는 JavaScript가 필요합니다.",
     or: "또는",
     withProvider: "{p}(으)로 계속",

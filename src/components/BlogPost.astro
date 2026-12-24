@@ -42,7 +42,7 @@ const shared = post.data.cover
   langs={langs}
   image={shared}
 >
-  <div class="frame fill">
+  <div class="page-frame fill">
     <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={langs} fallback={english} />
     <main class="changelog blog-post">
       <p class="back"><a href={blogPath(locale)}>{locale === 'ar' ? '→' : '←'} {b.back}</a></p>

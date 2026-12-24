@@ -40,7 +40,7 @@ const words = Object.fromEntries(
       if (m) location.replace('/' + (m[1] ? m[1] + '/' : '') + 'u/?' + m[2].toLowerCase())
     })()
   </script>
-  <div class="frame fill">
+  <div class="page-frame fill">
     <Nav locale="en" suffix="404/" />
     <main class="nf" data-words={JSON.stringify(words)}>
       <div class="term" dir="ltr" aria-hidden="true">

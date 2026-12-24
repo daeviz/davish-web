@@ -63,7 +63,7 @@ const wide = view === 'account' || view === 'account/devices'
 ---
 
 <Base locale={locale} suffix={`${view}/`} title={`${titles[view]} · Davish`} description={a.optional} noindex>
-  <div class="frame fill">
+  <div class="page-frame fill">
     <Nav locale={locale} suffix={`${view}/`} />
     <main
       class:list={['account', { wide }]}

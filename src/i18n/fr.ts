@@ -154,6 +154,14 @@ export const fr: Dict = {
     unsigned:
       "Davish n’est pas encore signé numériquement ; macOS et Windows affichent donc un avertissement la première fois. Le guide d’installation sur GitHub explique comment l’ouvrir.",
     guide: "Guide d’installation",
+    phone: {
+      title: "Davish sur votre téléphone",
+      lead: "Les mêmes apps, disposées pour un téléphone : un écran d’accueil par serveur avec des widgets en direct, un Terminal avec touches en plus et tmux, Files, Services, Docker, Logs, et les alertes en notifications. Aperçu.",
+      android: "Android 8 ou plus récent. Pas sur Google Play : Android demande une fois d’autoriser l’installation.",
+      ios: "iPhone sous iOS 16 ou plus récent : signez l’IPA avec votre propre identifiant Apple dans un outil de sideload, ou compilez-le dans Xcode.",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: "téléchargements de l’app",

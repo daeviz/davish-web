@@ -118,7 +118,7 @@ export const vi: Dict = {
   },
   download: {
     title: 'Tải Davish',
-    lead: 'Miễn phí cho macOS, Windows và Linux. Server chỉ cần OpenSSH có SFTP.',
+    lead: 'Miễn phí cho macOS, Windows, Linux và cả điện thoại. Server chỉ cần OpenSSH có SFTP.',
     platforms: {
       macos: { name: 'macOS', note: 'macOS 12 trở lên, Apple silicon và Intel' },
       windows: { name: 'Windows', note: 'Windows 10 trở lên, 64-bit' },
@@ -131,6 +131,14 @@ export const vi: Dict = {
     unsigned:
       'Davish chưa được ký số nên macOS và Windows sẽ cảnh báo lần đầu. Hướng dẫn cài trên GitHub chỉ cách mở.',
     guide: 'Hướng dẫn cài',
+    phone: {
+      title: "Davish trên điện thoại",
+      lead: "Vẫn các app đó, sắp xếp cho điện thoại: màn hình chính cho mỗi server với widget trực tiếp, Terminal có hàng phím phụ và tmux, Files, Services, Docker, Logs, cảnh báo thành thông báo. Bản xem trước.",
+      android: "Android 8 trở lên. Không có trên Google Play: Android hỏi một lần để cho phép cài.",
+      ios: "iPhone iOS 16 trở lên: ký file IPA bằng Apple ID của bạn trong công cụ sideload, hoặc build bằng Xcode.",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: 'lượt tải app',

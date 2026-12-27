@@ -117,7 +117,7 @@ export const en = {
   },
   download: {
     title: 'Download Davish',
-    lead: 'Free for macOS, Windows and Linux. Your server only needs OpenSSH with SFTP.',
+    lead: 'Free for macOS, Windows and Linux, and on your phone. Your server only needs OpenSSH with SFTP.',
     platforms: {
       macos: { name: 'macOS', note: 'macOS 12 or later, Apple silicon and Intel' },
       windows: { name: 'Windows', note: 'Windows 10 or later, 64-bit' },
@@ -130,6 +130,14 @@ export const en = {
     unsigned:
       'Davish is not code-signed yet, so macOS and Windows warn the first time. The install guide on GitHub shows how to open it.',
     guide: 'Install guide',
+    phone: {
+      title: "Davish on your phone",
+      lead: "The same apps, laid out for a phone: a home screen per server with live widgets, Terminal with extra keys and tmux, Files, Services, Docker, Logs, and alerts as notifications. Preview.",
+      android: "Android 8 or later. Not on Google Play: Android asks once to allow the install.",
+      ios: "iPhone with iOS 16 or later: sign the IPA with your own Apple ID in a sideloading tool, or build it in Xcode.",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: 'downloads of the app',

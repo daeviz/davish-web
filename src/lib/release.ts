@@ -8,13 +8,13 @@ export interface Release {
   /** When it came out, as an ISO date. */
   date: string
   notes: string
-  files: Record<'macos' | 'macosZip' | 'windows' | 'windowsZip' | 'windowsArm' | 'linux' | 'sums', string>
+  files: Record<'macos' | 'macosZip' | 'windows' | 'windowsZip' | 'windowsArm' | 'linux' | 'android' | 'ios' | 'sums', string>
 }
 
 const latest = `${repo}/releases/latest`
 
 function fallback(): Release {
-  const f = { macos: latest, macosZip: latest, windows: latest, windowsZip: latest, windowsArm: '', linux: latest, sums: latest }
+  const f = { macos: latest, macosZip: latest, windows: latest, windowsZip: latest, windowsArm: '', linux: latest, android: '', ios: '', sums: latest }
   return { version: '', date: '', notes: latest, files: f }
 }
 
@@ -49,6 +49,10 @@ async function load(): Promise<Release> {
         // Empty before the first release that has it (#294): the link is left out.
         windowsArm: r.assets.find((a) => a.name.endsWith('-windows-arm64-setup.exe'))?.browser_download_url ?? '',
         linux: pick('-linux-amd64.tar.gz'),
+        // The phone app (1.19.0 on): empty when a release has none, and the
+        // button is left out.
+        android: r.assets.find((a) => a.name.endsWith('-android.apk'))?.browser_download_url ?? '',
+        ios: r.assets.find((a) => a.name.endsWith('-ios-unsigned.ipa'))?.browser_download_url ?? '',
         sums: pick('SHA256SUMS.txt'),
       },
     }

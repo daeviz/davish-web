@@ -293,6 +293,38 @@ const platforms = [
           ))
         }
       </div>
+      {
+        (r.files.android || r.files.ios) && (
+          <div class="phone" data-reveal>
+            <div class="phone-shot">
+              <Shot light={shot('phone-home.jpg')} alt={t.download.phone.title} widths={[300, 450]} sizes="220px" />
+            </div>
+            <div class="phone-text">
+              <h3>
+                <Icon name="device-mobile" size={22} />
+                {t.download.phone.title}
+              </h3>
+              <p>{t.download.phone.lead}</p>
+              <div class="phone-btns">
+                {r.files.android && (
+                  <a class="btn primary" href={r.files.android}>
+                    <Icon name="brand-android" size={18} />
+                    {t.download.phone.androidBtn}
+                  </a>
+                )}
+                {r.files.ios && (
+                  <a class="btn" href={r.files.ios}>
+                    <Icon name="brand-apple" size={18} />
+                    {t.download.phone.iosBtn}
+                  </a>
+                )}
+              </div>
+              <p class="small">{t.download.phone.android}</p>
+              <p class="small">{t.download.phone.ios}</p>
+            </div>
+          </div>
+        )
+      }
       <p class="note">
         {t.download.unsigned} <a href={`${docs}start/install/`}>{t.download.guide}</a>
       </p>

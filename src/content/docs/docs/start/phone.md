@@ -24,6 +24,10 @@ With a free Apple ID the signature lasts 7 days. Then the app won't open until y
 1. On the computer, open **All servers** and choose **Send to phone**. A QR code appears with the servers listed and the jump servers they need.
 2. On the phone, tap **Scan from computer** on the welcome screen (or in All servers later) and point the camera at the code.
 
+![All servers → Send to phone on the computer: a QR code with the servers, no password or key](../../../../assets/docs/desk-servers-qr-en.jpg)
+
+![On the phone: Scan from computer on the welcome screen, the camera on the code, then the servers on the home screen](../../../../assets/docs/phone-servers-en.jpg)
+
 The code carries names, addresses and users only: no password, passphrase, key or key path. So the phone can't log in yet; the next steps give it a key of its own.
 
 ## 3. Log in once with the password
@@ -35,12 +39,16 @@ Open the server on the phone. If it logs in with a password, type it when asked.
 1. Open **Keys** and go to the **On this phone** tab (swipe the row of tabs if it is out of sight).
 2. Tap **+**, then **Create a key on this phone**. Keep **Ed25519**, give it a name, and a passphrase if you like.
 
+![On the phone: SSH keys → On this phone, + → Create a key on this phone, then the new key](../../../../assets/docs/phone-key-make-en.jpg)
+
 The private key stays in the app's storage on the phone; its passphrase, if any, goes to the phone's keychain.
 
 ## 5. Put the key on the server and use it
 
 1. Tap the new key, then **Copy to server**. Davish shows the command that adds the key's public line to `~/.ssh/authorized_keys` and runs it once you confirm.
 2. Tap **Use to log in to this server**. From now on the phone logs in with its key, and the password is no longer needed for it.
+
+![Copy to server shows the command before it runs; then Use to log in to this server](../../../../assets/docs/phone-key-server-en.jpg)
 
 To take the phone's access away later, remove that line in **Keys → Server logins**, from the phone or the computer.
 
@@ -54,6 +62,8 @@ Already have a key on the computer that the server knows? Send it to the phone w
 4. The key appears on the phone. Tap it, then **Use to log in to this server**.
 
 ![The QR code for sending a key, on the computer](../../../../assets/docs/keyx-1-qr-en.jpg)
+
+![On the phone: the camera on the computer’s code, then the six digits to type on the computer](../../../../assets/docs/phone-keyx-en.jpg)
 
 ![Typing the phone's six digits on the computer](../../../../assets/docs/keyx-2-confirm-en.jpg)
 

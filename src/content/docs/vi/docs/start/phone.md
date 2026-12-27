@@ -24,6 +24,10 @@ Với Apple ID miễn phí, chữ ký có hạn 7 ngày. Hết hạn thì app kh
 1. Trên máy tính, mở **Tất cả server** và chọn **Gửi sang điện thoại**. Một mã QR hiện ra, chứa các server đang liệt kê và các máy nhảy chúng cần.
 2. Trên điện thoại, bấm **Quét từ máy tính** ở màn hình chào (hoặc trong Tất cả server về sau) rồi đưa camera vào mã.
 
+![Tất cả server → Gửi sang điện thoại trên máy tính: mã QR chứa các server, không có mật khẩu hay khóa](../../../../../assets/docs/desk-servers-qr-vi.jpg)
+
+![Trên điện thoại: Quét từ máy tính ở màn hình chào, đưa camera vào mã, rồi các server hiện ở màn hình chính](../../../../../assets/docs/phone-servers-vi.jpg)
+
 Mã chỉ chứa tên, địa chỉ và user: không có mật khẩu, passphrase, khóa hay đường dẫn file khóa. Vì vậy điện thoại chưa đăng nhập được; các bước sau cho nó một khóa riêng.
 
 ## 3. Đăng nhập một lần bằng mật khẩu
@@ -35,12 +39,16 @@ Mở server trên điện thoại. Nếu server đăng nhập bằng mật khẩ
 1. Mở **Khóa SSH** và chuyển sang tab **Trên máy này** (vuốt hàng tab nếu không thấy).
 2. Bấm **+**, chọn **Tạo key trên máy này**. Giữ **Ed25519**, đặt tên, thêm passphrase nếu muốn.
 
+![Trên điện thoại: Khóa SSH → Trên máy này, + → Tạo key trên máy này, rồi khóa vừa tạo](../../../../../assets/docs/phone-key-make-vi.jpg)
+
 Khóa riêng nằm trong bộ nhớ của app trên điện thoại; passphrase (nếu có) nằm trong keychain của điện thoại.
 
 ## 5. Đưa khóa lên server và dùng nó
 
 1. Bấm vào khóa vừa tạo, rồi **Đưa lên server**. Davish hiện lệnh thêm dòng public key vào `~/.ssh/authorized_keys` và chạy khi bạn xác nhận.
 2. Bấm **Dùng để đăng nhập server này**. Từ giờ điện thoại đăng nhập bằng khóa của nó, không cần mật khẩu nữa.
+
+![Đưa lên server hiện lệnh trước khi chạy; sau đó Dùng để đăng nhập server này](../../../../../assets/docs/phone-key-server-vi.jpg)
 
 Muốn thu hồi quyền vào của điện thoại về sau, xóa dòng đó trong **Khóa SSH → Đăng nhập server**, từ điện thoại hay máy tính đều được.
 
@@ -54,6 +62,8 @@ Muốn thu hồi quyền vào của điện thoại về sau, xóa dòng đó tr
 4. Khóa hiện trên điện thoại. Chạm vào nó, rồi **Dùng để đăng nhập server này**.
 
 ![Mã QR gửi khóa trên máy tính](../../../../../assets/docs/keyx-1-qr-vi.jpg)
+
+![Trên điện thoại: camera đưa vào mã trên máy tính, rồi 6 số để gõ trên máy tính](../../../../../assets/docs/phone-keyx-vi.jpg)
 
 ![Gõ 6 số của điện thoại trên máy tính](../../../../../assets/docs/keyx-2-confirm-vi.jpg)
 

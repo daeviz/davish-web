@@ -1,6 +1,6 @@
 ---
 title: Connect from your phone
-description: Install Davish on an iPhone or Android phone, bring your servers over with a QR code, make a key on the phone and log in with it.
+description: Install Davish on an iPhone or Android phone, bring your servers over with a QR code, then make a key on the phone or send one from the computer.
 sidebar:
   order: 2.5
 ---
@@ -43,6 +43,30 @@ The private key stays in the app's storage on the phone; its passphrase, if any,
 2. Tap **Use to log in to this server**. From now on the phone logs in with its key, and the password is no longer needed for it.
 
 To take the phone's access away later, remove that line in **Keys → Server logins**, from the phone or the computer.
+
+## Send a key from the computer (no copying files)
+
+Already have a key on the computer that the server knows? Send it to the phone with a QR code. Nothing leaves the computer until you confirm, and only the phone in your hand can open it.
+
+1. On the computer, open **SSH keys → On this computer**, pick the key and choose **Send to phone**. A code appears for three minutes. It holds no key.
+2. On the phone, open **SSH keys → On this phone**, tap the camera (**Receive from computer**) and scan the code. The phone shows six digits.
+3. The computer names the phone that asked. Type the six digits shown on the phone and press **Send the key**.
+4. The key appears on the phone. Tap it, then **Use to log in to this server**.
+
+![The QR code for sending a key, on the computer](../../../../assets/docs/keyx-1-qr-en.jpg)
+
+![Typing the phone's six digits on the computer](../../../../assets/docs/keyx-2-confirm-en.jpg)
+
+![The key is on its way to the phone](../../../../assets/docs/keyx-3-sent-en.jpg)
+
+How it stays with the right phone:
+
+- You type the phone's digits; there is no one-tap approve. Three wrong tries end the transfer.
+- If a second device scans the same code, the computer stops and sends nothing, and says the code may have been seen.
+- The key is sealed for that phone alone before it leaves. It passes through davish.app, which cannot read it and forgets it within three minutes.
+- A key with a passphrase keeps it: the phone asks for it when the key is used.
+
+A key made on the phone (step 4 above) is still the safest choice: its private half never leaves the phone.
 
 ## No password on the server?
 

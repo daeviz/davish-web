@@ -1,6 +1,6 @@
 ---
 title: Kết nối từ điện thoại
-description: Cài Davish trên iPhone hoặc Android, chuyển server sang bằng mã QR, tạo khóa trên điện thoại và đăng nhập bằng khóa đó.
+description: Cài Davish trên iPhone hoặc Android, chuyển server sang bằng mã QR, rồi tạo khóa trên điện thoại hoặc gửi khóa từ máy tính sang.
 sidebar:
   order: 2.5
 ---
@@ -43,6 +43,30 @@ Khóa riêng nằm trong bộ nhớ của app trên điện thoại; passphrase 
 2. Bấm **Dùng để đăng nhập server này**. Từ giờ điện thoại đăng nhập bằng khóa của nó, không cần mật khẩu nữa.
 
 Muốn thu hồi quyền vào của điện thoại về sau, xóa dòng đó trong **Khóa SSH → Đăng nhập server**, từ điện thoại hay máy tính đều được.
+
+## Gửi khóa từ máy tính sang (không phải chép file)
+
+Đã có sẵn một khóa trên máy tính mà server nhận? Gửi nó sang điện thoại bằng mã QR. Chưa xác nhận thì chưa có gì rời máy tính, và chỉ chiếc điện thoại trên tay bạn mở được khóa.
+
+1. Trên máy tính, mở **Khóa SSH → Trên máy này**, chọn khóa rồi chọn **Gửi sang điện thoại**. Một mã hiện ra trong 3 phút, mã không chứa khóa.
+2. Trên điện thoại, mở **Khóa SSH → Trên máy này**, chạm nút máy ảnh (**Nhận từ máy tính**) rồi quét mã. Điện thoại hiện 6 số.
+3. Máy tính hiện tên điện thoại đang xin nhận. Gõ 6 số đang hiện trên điện thoại rồi bấm **Gửi khóa**.
+4. Khóa hiện trên điện thoại. Chạm vào nó, rồi **Dùng để đăng nhập server này**.
+
+![Mã QR gửi khóa trên máy tính](../../../../../assets/docs/keyx-1-qr-vi.jpg)
+
+![Gõ 6 số của điện thoại trên máy tính](../../../../../assets/docs/keyx-2-confirm-vi.jpg)
+
+![Khóa đang được gửi tới điện thoại](../../../../../assets/docs/keyx-3-sent-vi.jpg)
+
+Vì sao không gửi nhầm thiết bị:
+
+- Bạn phải gõ 6 số của điện thoại, không có nút duyệt một chạm. Sai 3 lần thì dừng.
+- Nếu có thiết bị thứ hai quét cùng mã, máy tính dừng lại, không gửi gì và báo mã có thể đã bị nhìn thấy.
+- Khóa được mã hóa riêng cho đúng điện thoại đó trước khi rời máy. Nó đi qua davish.app, nơi không đọc được và xóa nó trong vòng 3 phút.
+- Khóa có passphrase thì vẫn giữ passphrase: điện thoại hỏi khi dùng khóa.
+
+Khóa tạo ngay trên điện thoại (bước 4 ở trên) vẫn là cách an toàn nhất: khóa riêng không bao giờ rời máy.
 
 ## Server không có mật khẩu?
 

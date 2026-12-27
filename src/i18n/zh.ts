@@ -118,7 +118,7 @@ export const zh: Dict = {
   },
   download: {
     title: '下载 Davish',
-    lead: '免费支持 macOS、Windows 和 Linux。服务器只需要带 SFTP 的 OpenSSH。',
+    lead: '免费支持 macOS、Windows、Linux 和手机。服务器只需要带 SFTP 的 OpenSSH。',
     platforms: {
       macos: { name: 'macOS', note: 'macOS 12 或更高版本，Apple 芯片和 Intel' },
       windows: { name: 'Windows', note: 'Windows 10 或更高版本，64 位' },
@@ -130,6 +130,14 @@ export const zh: Dict = {
     notes: '更新说明',
     unsigned: 'Davish 暂未进行代码签名，macOS 和 Windows 首次打开时会提示。GitHub 上的安装说明介绍了如何打开。',
     guide: '安装说明',
+    phone: {
+      title: "手机上的 Davish",
+      lead: "同样的应用，为手机重新排布：每台服务器一个主屏幕和实时小组件，带额外按键和 tmux 的终端、文件、服务、Docker、日志，告警以通知显示。预览版。",
+      android: "Android 8 或更高版本。不在 Google Play 上：Android 会询问一次是否允许安装。",
+      ios: "iOS 16 或更高版本的 iPhone：用你自己的 Apple ID 在侧载工具中签名 IPA，或在 Xcode 中构建。",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: '次下载',

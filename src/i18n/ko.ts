@@ -149,6 +149,14 @@ export const ko: Dict = {
     unsigned:
       "Davish는 아직 코드 서명이 되어 있지 않아서 macOS와 Windows가 처음 실행할 때 경고를 보여 줘요. 여는 방법은 GitHub의 설치 가이드에 있어요.",
     guide: "설치 가이드",
+    phone: {
+      title: "휴대폰의 Davish",
+      lead: "같은 앱을 휴대폰에 맞게 배치했습니다: 서버마다 실시간 위젯이 있는 홈 화면, 보조 키와 tmux가 있는 터미널, 파일, 서비스, Docker, 로그, 알림으로 오는 경고. 미리보기.",
+      android: "Android 8 이상. Google Play에 없으며, 설치 허용을 한 번 묻습니다.",
+      ios: "iOS 16 이상의 iPhone: 사이드로딩 도구에서 본인 Apple ID로 IPA에 서명하거나 Xcode로 빌드하세요.",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: "앱 다운로드",

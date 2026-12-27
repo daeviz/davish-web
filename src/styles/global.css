@@ -1013,6 +1013,72 @@ p {
   background: color-mix(in srgb, var(--accent) 6%, var(--panel));
 }
 
+/* The phone app, under the three desktops */
+.phone {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  max-width: 880px;
+  margin: 28px auto 0;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.phone-shot {
+  flex: 0 0 200px;
+}
+
+.phone-shot img {
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
+}
+
+.phone-text h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.phone-text p {
+  margin: 0 0 10px;
+}
+
+.phone-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.phone .small {
+  font-size: 14px;
+  color: var(--fg-subtle);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 700px) {
+  .phone {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .phone-shot {
+    flex-basis: auto;
+    width: 180px;
+  }
+
+  .phone-text h3,
+  .phone-btns {
+    justify-content: center;
+  }
+}
+
 .note {
   max-width: 700px;
   margin: 26px auto 0;

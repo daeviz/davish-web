@@ -118,7 +118,7 @@ export const ar: Dict = {
   },
   download: {
     title: 'تنزيل Davish',
-    lead: 'مجاني لأنظمة macOS وWindows وLinux. كل ما يحتاجه خادمك هو OpenSSH مع SFTP.',
+    lead: 'مجاني لأنظمة macOS وWindows وLinux وعلى هاتفك أيضًا. كل ما يحتاجه خادمك هو OpenSSH مع SFTP.',
     platforms: {
       macos: { name: 'macOS', note: 'macOS 12 أو أحدث، معالجات Apple silicon وIntel' },
       windows: { name: 'Windows', note: 'Windows 10 أو أحدث، 64 بت' },
@@ -131,6 +131,14 @@ export const ar: Dict = {
     unsigned:
       'Davish غير موقَّع رقميًا بعد، لذا يحذّر macOS وWindows عند أول تشغيل. يوضح دليل التثبيت على GitHub كيف تفتحه.',
     guide: 'دليل التثبيت',
+    phone: {
+      title: "Davish على هاتفك",
+      lead: "التطبيقات نفسها مرتّبة للهاتف: شاشة رئيسية لكل خادم مع أدوات حية، وطرفية بمفاتيح إضافية وtmux، والملفات والخدمات وDocker والسجلات، والتنبيهات كإشعارات. نسخة تجريبية.",
+      android: "Android 8 أو أحدث. غير متوفر على Google Play: يطلب Android مرة واحدة السماح بالتثبيت.",
+      ios: "iPhone بنظام iOS 16 أو أحدث: وقّع ملف IPA بمعرّف Apple الخاص بك في أداة تحميل جانبي، أو ابنه في Xcode.",
+      androidBtn: "Android (APK)",
+      iosBtn: "iPhone (IPA)",
+    },
   },
   stats: {
     downloads: 'تنزيل للتطبيق',

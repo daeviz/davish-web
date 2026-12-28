@@ -461,6 +461,8 @@ export const en = {
       added: 'connected {d}',
       seen: 'last seen {d}',
       seenAgo: 'last seen {d}',
+      systemsOf: "Systems {name} connected to",
+      systemsHint: "To see which types of system a device connected to (Ubuntu, Windows…), turn it on in the Davish app on that device: Settings → Account. Server names stay in the app.",
       revokedAt: 'signed out {d}',
       byUser: 'signed out from your account',
       bySelf: 'signed out on the device',

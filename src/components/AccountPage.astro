@@ -1044,6 +1044,7 @@ const wide = view === 'account' || view === 'account/devices'
                       <p class="muted" data-none hidden>
                         {a.devices.none}
                       </p>
+                      <p class="muted">{a.devices.systemsHint}</p>
                     </section>
                     <section class="card" data-revoked-block hidden>
                       <div class="card-head">
@@ -1642,6 +1643,28 @@ const wide = view === 'account' || view === 'account/devices'
     width: 44px;
     height: 44px;
     color: var(--fg);
+  }
+  /* The types of system it connected to, under it. */
+  .items :global(.systems) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .items :global(.systems li) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--raise);
+    font-size: 13px;
+  }
+  .items :global(.systems svg) {
+    width: 15px;
+    height: 15px;
   }
   /* A removed device: faded icon and title, its text still readable. */
   .items :global(.item.gone .item-icon) {

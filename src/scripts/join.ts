@@ -47,6 +47,10 @@ function show() {
   part('owner')!.textContent = str(inv.ownerName) || '—'
   part('group')!.textContent = str(inv.group)
   part('person')!.textContent = str(inv.person) || '—'
+  // Open in Davish: the same invitation behind davish://, which Davish
+  // registers and reads into its Access app (it checks the signature).
+  const open = root.querySelector<HTMLAnchorElement>('[data-open]')
+  if (open) open.href = 'davish://join' + location.hash
   part('ok')?.removeAttribute('hidden')
 }
 

@@ -1,9 +1,9 @@
 ---
 // Where a Davish Access group invitation link lands (app ADR 0054, step 3):
 // https://davish.app/join#DAVISH-ACCESS1:ginvite.… The invitation is after
-// "#", so the browser never sends it to this site. Davish does not open
-// from a web link yet, so the page says how to get the invitation into the
-// app: install Davish, then paste the link in Access → My access. It shows
+// "#", so the browser never sends it to this site. Davish opens it with
+// davish://join#… (Open in Davish), or the person pastes the link in
+// Access → My access. It shows
 // who invites and into which group as the link says it; Davish checks the
 // signature, and the person checks the safety number with the inviter.
 import { locales, type Locale } from '../i18n'
@@ -31,6 +31,8 @@ const text = {
       'Open Davish, then Access → My access, and paste this link under “Add from an invitation”. On a phone you can also scan the code the person shows you.',
       'Davish shows a 12-digit safety number. The person who invited you will ask for it by phone or chat: give it only to them.',
     ],
+    open: 'Open in Davish',
+    openHint: 'Open in Davish needs a recent Davish. If nothing opens, paste the link as in step 2.',
     download: 'Download Davish',
     copy: 'Copy the link',
     copied: 'Copied',
@@ -52,6 +54,8 @@ const text = {
       'Mở Davish, vào Quyền truy cập → Quyền của tôi, dán link này vào ô “Thêm từ lời mời”. Trên điện thoại, bạn cũng có thể quét mã người đó đưa.',
       'Davish hiện 12 số an toàn. Người mời sẽ hỏi số này qua điện thoại hoặc chat: chỉ đọc cho đúng người đó.',
     ],
+    open: 'Mở trong Davish',
+    openHint: 'Nút Mở trong Davish cần bản Davish mới. Nếu không có gì mở ra, dán link như bước 2.',
     download: 'Tải Davish',
     copy: 'Sao chép link',
     copied: 'Đã sao chép',
@@ -73,6 +77,8 @@ const text = {
       '打开 Davish，进入“访问 → 我的访问”，把这个链接粘贴到“从邀请添加”中。在手机上也可以扫描对方出示的二维码。',
       'Davish 会显示 12 位安全码。邀请人会通过电话或聊天询问：只告诉对方本人。',
     ],
+    open: '在 Davish 中打开',
+    openHint: '“在 Davish 中打开”需要较新的 Davish。如果没有打开，请按第 2 步粘贴链接。',
     download: '下载 Davish',
     copy: '复制链接',
     copied: '已复制',
@@ -94,6 +100,8 @@ const text = {
       'Davish를 열고 접근 → 내 접근에서 “초대에서 추가”에 이 링크를 붙여 넣으세요. 휴대폰에서는 상대가 보여 주는 코드를 스캔해도 됩니다.',
       'Davish가 12자리 안전 번호를 보여 줍니다. 초대한 사람이 전화나 채팅으로 물어볼 것입니다. 그 사람에게만 알려 주세요.',
     ],
+    open: 'Davish에서 열기',
+    openHint: 'Davish에서 열기는 최신 Davish가 필요합니다. 아무것도 열리지 않으면 2단계처럼 링크를 붙여 넣으세요.',
     download: 'Davish 내려받기',
     copy: '링크 복사',
     copied: '복사됨',
@@ -115,6 +123,8 @@ const text = {
       'Ouvrez Davish, puis Accès → Mes accès, et collez ce lien dans «\u00a0Ajouter depuis une invitation\u00a0». Sur un téléphone, vous pouvez aussi scanner le code que la personne vous montre.',
       'Davish affiche un numéro de sécurité à 12 chiffres. La personne qui vous invite vous le demandera par téléphone ou messagerie\u00a0: ne le donnez qu’à elle.',
     ],
+    open: 'Ouvrir dans Davish',
+    openHint: 'Ouvrir dans Davish demande une version récente de Davish. Si rien ne s’ouvre, collez le lien comme à l’étape 2.',
     download: 'Télécharger Davish',
     copy: 'Copier le lien',
     copied: 'Copié',
@@ -136,6 +146,8 @@ const text = {
       'افتح Davish ثم الوصول ← وصولي، والصق هذا الرابط في «إضافة من دعوة». ويمكنك على الهاتف مسح الرمز الذي يعرضه الشخص.',
       'يعرض Davish رقم أمان من 12 خانة. سيسألك عنه من دعاك هاتفيًا أو بالمحادثة: لا تعطه لغيره.',
     ],
+    open: 'فتح في Davish',
+    openHint: 'يتطلب «فتح في Davish» إصدارًا حديثًا من Davish. إن لم يُفتح شيء، الصق الرابط كما في الخطوة 2.',
     download: 'تنزيل Davish',
     copy: 'نسخ الرابط',
     copied: 'نُسخ',
@@ -172,9 +184,12 @@ const c = text[locale]
           {c.steps.map((s) => <li>{s}</li>)}
         </ol>
         <div class="actions">
-          <a class="btn primary" href={`${home}#download`}>{c.download}</a>
+          <!-- Its href is set from the address by the script: davish://join#… -->
+          <a class="btn primary" href="#" data-open>{c.open}</a>
+          <a class="btn outline" href={`${home}#download`}>{c.download}</a>
           <button class="btn outline" type="button" data-copy data-done={c.copied}>{c.copy}</button>
         </div>
+        <p class="muted small">{c.openHint}</p>
       </section>
 
       <p class="muted small">{c.private}</p>

@@ -1132,22 +1132,29 @@ async function moderationSection() {
   await load()
 }
 
-/** The systems by the names people know; the app sends Go's (runtime.GOOS). */
+/** The systems by the names people know: Go's (runtime.GOOS), and Linux distributions. */
 const OS_NAMES: Record<string, string> = {
   darwin: 'macOS',
   windows: 'Windows',
   linux: 'Linux',
   ios: 'iOS',
   android: 'Android',
+  ubuntu: 'Ubuntu',
+  debian: 'Debian',
+  fedora: 'Fedora',
+  arch: 'Arch Linux',
+  opensuse: 'openSUSE',
+  linuxmint: 'Linux Mint',
+  kali: 'Kali Linux',
 }
 const osName = (os: string) => OS_NAMES[os] ?? os
-/** Each system's logo; Linux has none of its own here, so a terminal. */
-const OS_ICONS: Record<string, string> = {
-  darwin: 'apple',
-  ios: 'apple',
-  windows: 'windows',
-  android: 'android',
-  linux: 'linux',
+/** The system's logo (src/data/os-logos.ts), or a plain device's. */
+function osLogo(os: string): Node {
+  const key = os === 'darwin' || os === 'ios' ? 'apple' : os
+  const found = [...document.querySelectorAll<HTMLTemplateElement>('[data-os-logo]')].find(
+    (x) => x.dataset.osLogo === key,
+  )
+  return (found ?? el<HTMLTemplateElement>('[data-os-logo=other]')).content.cloneNode(true)
 }
 
 /** When the device last talked to the account server, in words. */
@@ -1173,19 +1180,15 @@ function deviceRow(d: Device, onRevoke?: (d: Device, b: HTMLButtonElement) => vo
   const row = document.createElement('div')
   row.className = 'item' + (d.revoked_at ? ' gone' : '')
   const icon = document.createElement('span')
-  icon.className = 'item-icon'
-  const kind = d.os === 'ios' || d.os === 'android' ? 'phone' : 'computer'
-  icon.append(el<HTMLTemplateElement>(`[data-device-icon=${kind}]`).content.cloneNode(true))
+  icon.className = 'item-icon os'
+  icon.append(osLogo(d.os))
   const info = document.createElement('div')
   info.className = 'item-text'
   const name = document.createElement('strong')
   name.textContent = d.name
   const meta = document.createElement('span')
-  meta.className = 'muted os'
-  if (OS_ICONS[d.os]) {
-    meta.append(el<HTMLTemplateElement>(`[data-os-icon=${OS_ICONS[d.os]}]`).content.cloneNode(true))
-  }
-  meta.append(`${osName(d.os)} · Davish ${d.app_version}`)
+  meta.className = 'muted'
+  meta.textContent = `${osName(d.os)} · Davish ${d.app_version}`
   const when2 = document.createElement('span')
   when2.className = 'muted'
   const reasons: Record<string, string> = {

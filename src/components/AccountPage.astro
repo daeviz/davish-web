@@ -5,6 +5,7 @@
 // follows docs/WEB.md in davish-api. The HTML is static;
 // src/scripts/account.ts talks to the API. Nothing about the person's servers
 // is ever shown here, and no page asks for the sync passphrase.
+import { osLogos } from '../data/os-logos'
 import { dicts, locales, type Locale } from '../i18n'
 import Base from '../layouts/Base.astro'
 import Footer from './Footer.astro'
@@ -1050,23 +1051,17 @@ const wide = view === 'account' || view === 'account/devices'
                       </div>
                       <ul class="items" data-revoked />
                     </section>
-                    <template data-device-icon="computer">
-                      <Icon name="device-laptop" />
-                    </template>
-                    <template data-device-icon="phone">
-                      <Icon name="device-mobile" />
-                    </template>
-                    <template data-os-icon="apple">
-                      <Icon name="brand-apple" size={15} />
-                    </template>
-                    <template data-os-icon="windows">
-                      <Icon name="brand-windows" size={15} />
-                    </template>
-                    <template data-os-icon="android">
-                      <Icon name="brand-android" size={15} />
-                    </template>
-                    <template data-os-icon="linux">
-                      <Icon name="terminal-2" size={15} />
+                    {
+                      Object.entries(osLogos).map(([key, { d, color }]) => (
+                        <template data-os-logo={key}>
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill={color ?? 'currentColor'} aria-hidden="true">
+                            <path d={d} />
+                          </svg>
+                        </template>
+                      ))
+                    }
+                    <template data-os-logo="other">
+                      <Icon name="devices" />
                     </template>
                   </section>
 
@@ -1642,10 +1637,11 @@ const wide = view === 'account' || view === 'account/devices'
     font-size: 15px;
     overflow-wrap: anywhere;
   }
-  /* The system's logo before its name. */
-  .items :global(.os .icon) {
-    vertical-align: -2px;
-    margin-inline-end: 5px;
+  /* A device's: its system's logo. */
+  .items :global(.item-icon.os) {
+    width: 44px;
+    height: 44px;
+    color: var(--fg);
   }
   /* A removed device: faded icon and title, its text still readable. */
   .items :global(.item.gone .item-icon) {
@@ -2089,6 +2085,10 @@ const wide = view === 'account' || view === 'account/devices'
     /* Room for the words on a phone: the row icons go. */
     .items :global(.item-icon) {
       display: none;
+    }
+    /* But not a device's logo, which says what it is. */
+    .items :global(.item-icon.os) {
+      display: grid;
     }
     /* A long button (a device's) goes under the words instead of
        squeezing them into a column; short ones stay on the line. */

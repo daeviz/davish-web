@@ -136,7 +136,7 @@ export const en = {
       android: "Android 8 or later. Not on Google Play: Android asks once to allow the install.",
       ios: "iPhone with iOS 16 or later: sign the IPA with your own Apple ID in a sideloading tool, or build it in Xcode.",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

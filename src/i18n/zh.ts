@@ -136,7 +136,7 @@ export const zh: Dict = {
       android: "Android 8 或更高版本。不在 Google Play 上：Android 会询问一次是否允许安装。",
       ios: "iOS 16 或更高版本的 iPhone：用你自己的 Apple ID 在侧载工具中签名 IPA，或在 Xcode 中构建。",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

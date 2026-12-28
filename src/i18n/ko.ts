@@ -155,7 +155,7 @@ export const ko: Dict = {
       android: "Android 8 이상. Google Play에 없으며, 설치 허용을 한 번 묻습니다.",
       ios: "iOS 16 이상의 iPhone: 사이드로딩 도구에서 본인 Apple ID로 IPA에 서명하거나 Xcode로 빌드하세요.",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

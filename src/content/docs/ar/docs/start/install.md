@@ -42,7 +42,7 @@ x86-64 مع GTK 3 وWebKitGTK 4.1 (على Debian وUbuntu: `libgtk-3-0` و`libwe
 
 يحوي الأرشيف أيضًا `davish.png` و`install-desktop.sh`. شغّل `./install-desktop.sh` مرة واحدة لإضافة Davish إلى قائمة تطبيقاتك مع أيقونته. هذا مهم على Wayland (KDE وGNOME)، حيث تأتي أيقونة النافذة من ملف سطح مكتب وليس من البرنامج نفسه: بدونه لا تظهر أيقونة في النافذة ولا في شريط المهام. شغّل Davish من القائمة بعد ذلك. يكتب السكربت ملفًا واحدًا هو `~/.local/share/applications/Davish.desktop`، ويوجّهه إلى المجلد الذي شُغّل منه (شغّله مرة أخرى إن نقلتَ المجلد)، ويزيله الأمر `./install-desktop.sh --remove`. ولا يحتاج إلى root.
 
-## Android وiPhone (نسخة تجريبية)
+## Android وiOS (نسخة تجريبية)
 
 **Android 8 أو أحدث.** نزّل `Davish-…-android.apk` من [أحدث إصدار](https://github.com/2hjaito/davish/releases/latest) على الهاتف وافتحه؛ يطلب Android مرة واحدة السماح بالتثبيت من المتصفح أو مدير الملفات. التطبيق غير متوفر على Google Play. كل APK موقّع بمفتاح المشروع، ولا يُثبَّت الجديد فوق القديم إلا إذا تطابق التوقيع. للتحقق من الملف، يعرض الأمر `apksigner verify --print-certs` بصمة SHA-256 للشهادة لمقارنتها بالسطر في ملاحظات الإصدار.
 

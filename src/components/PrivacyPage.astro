@@ -14,7 +14,7 @@ const owner = {
   contact: { en: 'me@dangth.dev (or daevizsh@gmail.com)', vi: 'me@dangth.dev (hoặc daevizsh@gmail.com)', ar: '\u2066me@dangth.dev\u2069 أو \u2066daevizsh@gmail.com\u2069' },
   host: { en: 'a virtual private server in Vietnam', vi: 'một máy chủ ảo riêng (VPS) đặt tại Việt Nam', ar: 'خادم افتراضي خاص (VPS) في فيتنام' },
 }
-const updated = '2026-12-09'
+const updated = '2026-12-28'
 
 interface Props {
   locale: 'en' | 'vi' | 'ar'
@@ -65,6 +65,7 @@ const en = {
         'website sessions, each ending after 30 days unused and 90 days at most;',
         'if you turn on two-step verification: your authenticator app’s secret, encrypted with a key kept apart from the database, the last time step a code was used for, and your recovery codes as keyed hashes only. Turning it off deletes them;',
         'your devices: the name, system and Davish version each one reports, when it was connected, when it was last seen (no IP address) and whether it was signed out;',
+        'only if you turn it on for a device, in the app: which types of system it connected to (Ubuntu, Windows…), never a server’s name, address or how many there are. Turning it off or signing the device out deletes this;',
         'your synced data, encrypted on your computer before it is sent: for each record an id, its size, a version and when it changed, never what kind of record it is or anything in it; earlier versions are kept for a while so a change can be undone;',
         'your encryption keys, themselves encrypted with your sync passphrase, which the server never receives;',
         'your profile picture, if you upload one: it is kept at Cloudinary as a 256-pixel square (not the original file), under a random name; the server keeps only that name. If you sign in with GitHub or Google, the link to the picture they show is kept instead, and your browser loads it from them.',
@@ -154,6 +155,7 @@ const vi: typeof en = {
         'phiên đăng nhập web, mỗi phiên hết sau 30 ngày không dùng và tối đa 90 ngày;',
         'nếu bạn bật xác minh hai bước: khóa bí mật của ứng dụng xác thực, được mã hóa bằng một khóa giữ riêng khỏi cơ sở dữ liệu, bước thời gian gần nhất đã dùng mã, và các mã khôi phục, chỉ ở dạng băm có khóa. Tắt xác minh hai bước sẽ xóa chúng;',
         'thiết bị của bạn: tên, hệ điều hành và phiên bản Davish mỗi máy báo, lúc kết nối, lần cuối thấy (không lưu IP) và đã đăng xuất hay chưa;',
+        'chỉ khi bạn bật cho một thiết bị, trong app: thiết bị đó đã kết nối những loại hệ điều hành nào (Ubuntu, Windows…), không bao giờ có tên, địa chỉ hay số lượng server. Tắt đi hoặc đăng xuất thiết bị thì thông tin này bị xóa;',
         'dữ liệu đã sync, được mã hóa trên máy bạn trước khi gửi: với mỗi bản ghi là id, kích thước, số phiên bản và lúc thay đổi, không bao giờ biết đó là loại bản ghi gì hay nội dung bên trong; các phiên bản cũ được giữ một thời gian để có thể hoàn tác;',
         'các khóa mã hóa, chính chúng được mã hóa bằng passphrase sync mà máy chủ không bao giờ nhận;',
         'ảnh đại diện, nếu bạn tải lên: lưu ở Cloudinary dưới dạng ảnh vuông 256 pixel (không phải file gốc), với một tên ngẫu nhiên; máy chủ chỉ giữ tên đó. Nếu bạn đăng nhập bằng GitHub hoặc Google, máy chủ giữ link tới ảnh họ hiển thị, và trình duyệt của bạn tải ảnh từ họ.',
@@ -242,6 +244,7 @@ const ar: typeof en = {
         'جلسات الموقع، وتنتهي كل جلسة بعد 30 يومًا دون استخدام وبعد 90 يومًا على الأكثر؛',
         'إن فعّلت التحقق بخطوتين: سرّ تطبيق المصادقة مشفّرًا بمفتاح محفوظ بمعزل عن قاعدة البيانات، وآخر خطوة زمنية استُخدم لها رمز، ورموز الاسترداد بصيغة تجزئة بمفتاح فقط. وإيقافه يحذفها؛',
         'أجهزتك: الاسم والنظام وإصدار Davish الذي يبلّغ به كل جهاز، ووقت اتصاله، ووقت آخر ظهور له (دون عنوان IP)، وهل سُجّل خروجه؛',
+        'فقط إذا فعّلت ذلك لجهاز ما من داخل التطبيق: أنواع الأنظمة التي اتصل بها (Ubuntu وWindows…)، وليس اسم أي خادم أو عنوانه أو عدد الخوادم أبدًا. إيقاف ذلك أو تسجيل خروج الجهاز يحذف هذه المعلومة؛',
         'بياناتك المتزامنة، وهي مشفّرة على حاسوبك قبل إرسالها: لكل سجل معرّف وحجم ونسخة ووقت تغيّره، ولا نوع السجل ولا أي شيء من محتواه أبدًا؛ وتُحفظ النسخ السابقة مدة من الزمن ليمكن التراجع عن أي تغيير؛',
         'مفاتيح التشفير الخاصة بك، وهي نفسها مشفّرة بعبارة مرور المزامنة التي لا يتلقاها الخادم أبدًا؛',
         'صورة ملفك الشخصي إن رفعتها: تُحفظ في Cloudinary على شكل مربع بعرض 256 بكسل (لا الملف الأصلي) وباسم عشوائي، ولا يحتفظ الخادم إلا بهذا الاسم. وإن سجّلت الدخول عبر GitHub أو Google فيُحفظ بدلًا من ذلك رابط الصورة التي يعرضانها، ويحمّلها متصفحك منهما.',

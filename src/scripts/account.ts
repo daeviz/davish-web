@@ -65,6 +65,8 @@ interface Device {
   last_seen_at: string
   revoked_at: string | null
   revoked_reason: string | null
+  /** The types of system it connected to, when its person shows them. */
+  systems?: string[]
 }
 
 interface Pending {
@@ -1146,11 +1148,18 @@ const OS_NAMES: Record<string, string> = {
   opensuse: 'openSUSE',
   linuxmint: 'Linux Mint',
   kali: 'Kali Linux',
+  centos: 'CentOS',
+  rocky: 'Rocky Linux',
+  almalinux: 'AlmaLinux',
+  rhel: 'Red Hat',
+  alpine: 'Alpine',
+  raspberrypi: 'Raspberry Pi OS',
+  macos: 'macOS',
 }
 const osName = (os: string) => OS_NAMES[os] ?? os
 /** The system's logo (src/data/os-logos.ts), or a plain device's. */
 function osLogo(os: string): Node {
-  const key = os === 'darwin' || os === 'ios' ? 'apple' : os
+  const key = os === 'darwin' || os === 'macos' || os === 'ios' ? 'apple' : os
   const found = [...document.querySelectorAll<HTMLTemplateElement>('[data-os-logo]')].find(
     (x) => x.dataset.osLogo === key,
   )
@@ -1171,6 +1180,19 @@ function drawRecent(devices: Device[]) {
     .slice(0, 3)
   el('[data-recent]').replaceChildren(...recent.map((d) => deviceRow(d)))
   el('[data-recent-block]').hidden = recent.length === 0
+}
+
+/** The types of system a device connected to: a logo and a name each. */
+function systemsList(d: Device): HTMLUListElement {
+  const ul = document.createElement('ul')
+  ul.className = 'systems'
+  ul.setAttribute('aria-label', fill(t.devices.systemsOf, { name: d.name }))
+  for (const s of d.systems ?? []) {
+    const li = document.createElement('li')
+    li.append(osLogo(s), osName(s))
+    ul.append(li)
+  }
+  return ul
 }
 
 /** A device's row; without onRevoke, the short one of the overview. */
@@ -1204,6 +1226,7 @@ function deviceRow(d: Device, onRevoke?: (d: Device, b: HTMLButtonElement) => vo
   // The exact time, for a relative one.
   if (!d.revoked_at) when2.title = when(d.last_seen_at)
   info.append(name, meta, when2)
+  if (onRevoke && !d.revoked_at && d.systems?.length) info.append(systemsList(d))
   row.append(icon, info)
   if (onRevoke && !d.revoked_at) {
     const b = document.createElement('button')

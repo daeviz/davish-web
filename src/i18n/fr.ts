@@ -489,6 +489,8 @@ export const fr: Dict = {
       added: "connecté le {d}",
       seen: "vu le {d}",
       seenAgo: "vu {d}",
+      systemsOf: "Systèmes auxquels {name} s’est connecté",
+      systemsHint: "Pour voir à quels types de système un appareil s’est connecté (Ubuntu, Windows…), activez-le dans l’app Davish sur cet appareil : Réglages → Compte. Les noms des serveurs restent dans l’app.",
       revokedAt: "déconnecté le {d}",
       byUser: "déconnecté depuis votre compte",
       bySelf: "déconnecté sur l’appareil",

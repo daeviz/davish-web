@@ -459,6 +459,8 @@ export const zh: Dict = {
       added: '连接于 {d}',
       seen: '最近活动 {d}',
       seenAgo: '最近活动 {d}',
+      systemsOf: "{name} 连接过的系统",
+      systemsHint: "要查看设备连接过哪些类型的系统（Ubuntu、Windows 等），请在该设备的 Davish 应用中开启：设置 → 账户。服务器名称只在应用中显示。",
       revokedAt: '退出于 {d}',
       byUser: '从你的账号退出',
       bySelf: '在设备上退出',

@@ -482,6 +482,8 @@ export const ko: Dict = {
       added: "{d} 연결",
       seen: "마지막 접속 {d}",
       seenAgo: "마지막 접속 {d}",
+      systemsOf: "{name}에서 연결한 시스템",
+      systemsHint: "기기가 연결한 시스템의 종류(Ubuntu, Windows 등)를 보려면 그 기기의 Davish 앱에서 켜세요: 설정 → 계정. 서버 이름은 앱에서만 보입니다.",
       revokedAt: "{d} 로그아웃",
       byUser: "계정에서 로그아웃함",
       bySelf: "기기에서 로그아웃함",

@@ -460,6 +460,8 @@ export const vi: Dict = {
       added: 'kết nối {d}',
       seen: 'thấy lần cuối {d}',
       seenAgo: 'thấy lần cuối {d}',
+      systemsOf: "Các hệ điều hành {name} đã kết nối",
+      systemsHint: "Muốn xem một thiết bị đã kết nối những loại hệ điều hành nào (Ubuntu, Windows…), hãy bật trong app Davish trên thiết bị đó: Cài đặt → Tài khoản. Tên server chỉ xem được trong app.",
       revokedAt: 'đăng xuất {d}',
       byUser: 'đăng xuất từ tài khoản của bạn',
       bySelf: 'đăng xuất trên chính thiết bị',

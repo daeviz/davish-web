@@ -25,6 +25,8 @@ const views = [
   'device',
   // A public profile: it reads the API, and shows pictures from Cloudinary.
   'u',
+  // A Davish Access group invitation: it reads the link's # part only.
+  'join',
 ]
 const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/', 'ar/']
 

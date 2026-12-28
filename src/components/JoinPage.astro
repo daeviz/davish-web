@@ -1,0 +1,239 @@
+---
+// Where a Davish Access group invitation link lands (app ADR 0054, step 3):
+// https://davish.app/join#DAVISH-ACCESS1:ginvite.… The invitation is after
+// "#", so the browser never sends it to this site. Davish does not open
+// from a web link yet, so the page says how to get the invitation into the
+// app: install Davish, then paste the link in Access → My access. It shows
+// who invites and into which group as the link says it; Davish checks the
+// signature, and the person checks the safety number with the inviter.
+import { locales, type Locale } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Footer from './Footer.astro'
+import Nav from './Nav.astro'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const home = locales.find((l) => l.id === locale)!.path
+
+const text = {
+  en: {
+    title: 'An invitation to Davish Access',
+    description: 'Someone invited you to view a server with Davish. Here is how to accept.',
+    lead: 'Someone invited you into an access group in Davish: time-limited, view-only access to their servers, with no password or key shared.',
+    from: 'From',
+    group: 'Group',
+    as: 'Invited as',
+    asWritten: 'As the link says. Davish checks that it really comes from them.',
+    steps: [
+      'Install Davish on your computer or phone.',
+      'Open Davish, then Access → My access, and paste this link under “Add from an invitation”. On a phone you can also scan the code the person shows you.',
+      'Davish shows a 12-digit safety number. The person who invited you will ask for it by phone or chat: give it only to them.',
+    ],
+    download: 'Download Davish',
+    copy: 'Copy the link',
+    copied: 'Copied',
+    missing: 'This link is incomplete. Ask the person who invited you to send it again.',
+    expired: 'This invitation has expired. Ask the person who invited you for a new one.',
+    private: 'The invitation stays in your browser: the part of the link after # is never sent to davish.app. It holds no password, key or server address, and works once.',
+    unexpected: 'Not expecting this? You can ignore it.',
+  },
+  vi: {
+    title: 'Lời mời vào Davish Access',
+    description: 'Có người mời bạn xem server của họ bằng Davish. Đây là cách nhận lời mời.',
+    lead: 'Có người mời bạn vào một nhóm truy cập trong Davish: quyền xem server của họ trong thời gian giới hạn, không cần đưa mật khẩu hay khóa.',
+    from: 'Từ',
+    group: 'Nhóm',
+    as: 'Được mời với tên',
+    asWritten: 'Theo nội dung link. Davish sẽ kiểm tra link có đúng do người đó tạo không.',
+    steps: [
+      'Cài Davish trên máy tính hoặc điện thoại.',
+      'Mở Davish, vào Quyền truy cập → Quyền của tôi, dán link này vào ô “Thêm từ lời mời”. Trên điện thoại, bạn cũng có thể quét mã người đó đưa.',
+      'Davish hiện 12 số an toàn. Người mời sẽ hỏi số này qua điện thoại hoặc chat: chỉ đọc cho đúng người đó.',
+    ],
+    download: 'Tải Davish',
+    copy: 'Sao chép link',
+    copied: 'Đã sao chép',
+    missing: 'Link này không đủ. Nhờ người mời gửi lại.',
+    expired: 'Lời mời này đã hết hạn. Nhờ người mời tạo lời mời mới.',
+    private: 'Lời mời chỉ nằm trong trình duyệt của bạn: phần sau dấu # của link không bao giờ được gửi tới davish.app. Link không chứa mật khẩu, khóa hay địa chỉ server, và chỉ dùng được một lần.',
+    unexpected: 'Không chờ lời mời này? Bạn có thể bỏ qua.',
+  },
+  zh: {
+    title: 'Davish Access 邀请',
+    description: '有人邀请你用 Davish 查看他们的服务器。以下是接受邀请的方法。',
+    lead: '有人邀请你加入 Davish 中的一个访问组：在限定时间内只读访问他们的服务器，无需共享密码或密钥。',
+    from: '来自',
+    group: '组',
+    as: '受邀姓名',
+    asWritten: '以上为链接中的内容。Davish 会核实它确实来自对方。',
+    steps: [
+      '在电脑或手机上安装 Davish。',
+      '打开 Davish，进入“访问 → 我的访问”，把这个链接粘贴到“从邀请添加”中。在手机上也可以扫描对方出示的二维码。',
+      'Davish 会显示 12 位安全码。邀请人会通过电话或聊天询问：只告诉对方本人。',
+    ],
+    download: '下载 Davish',
+    copy: '复制链接',
+    copied: '已复制',
+    missing: '这个链接不完整。请邀请人重新发送。',
+    expired: '这个邀请已过期。请邀请人重新创建。',
+    private: '邀请只保留在你的浏览器中：链接中 # 之后的部分不会发送到 davish.app。它不含密码、密钥或服务器地址，只能使用一次。',
+    unexpected: '没有在等这个邀请？可以忽略。',
+  },
+  ko: {
+    title: 'Davish Access 초대',
+    description: '누군가 Davish로 서버를 볼 수 있게 초대했습니다. 초대를 받는 방법입니다.',
+    lead: '누군가 Davish의 접근 그룹에 초대했습니다. 비밀번호나 키를 공유하지 않고 정해진 시간 동안 서버를 읽기 전용으로 볼 수 있습니다.',
+    from: '보낸 사람',
+    group: '그룹',
+    as: '초대된 이름',
+    asWritten: '링크에 적힌 내용입니다. Davish가 정말 그 사람이 보낸 것인지 확인합니다.',
+    steps: [
+      '컴퓨터나 휴대폰에 Davish를 설치하세요.',
+      'Davish를 열고 접근 → 내 접근에서 “초대에서 추가”에 이 링크를 붙여 넣으세요. 휴대폰에서는 상대가 보여 주는 코드를 스캔해도 됩니다.',
+      'Davish가 12자리 안전 번호를 보여 줍니다. 초대한 사람이 전화나 채팅으로 물어볼 것입니다. 그 사람에게만 알려 주세요.',
+    ],
+    download: 'Davish 내려받기',
+    copy: '링크 복사',
+    copied: '복사됨',
+    missing: '이 링크는 완전하지 않습니다. 초대한 사람에게 다시 보내 달라고 하세요.',
+    expired: '이 초대는 만료되었습니다. 초대한 사람에게 새로 만들어 달라고 하세요.',
+    private: '초대는 브라우저에만 남습니다. 링크의 # 뒤 부분은 davish.app으로 전송되지 않습니다. 비밀번호, 키, 서버 주소가 없고 한 번만 쓸 수 있습니다.',
+    unexpected: '기다리던 초대가 아닌가요? 무시해도 됩니다.',
+  },
+  fr: {
+    title: 'Une invitation à Davish Access',
+    description: 'Quelqu’un vous invite à consulter un serveur avec Davish. Voici comment accepter.',
+    lead: 'Quelqu’un vous invite dans un groupe d’accès Davish\u00a0: un accès en lecture seule et limité dans le temps à ses serveurs, sans partager de mot de passe ni de clé.',
+    from: 'De',
+    group: 'Groupe',
+    as: 'Invité sous le nom',
+    asWritten: 'Tel qu’écrit dans le lien. Davish vérifie qu’il vient bien de cette personne.',
+    steps: [
+      'Installez Davish sur votre ordinateur ou votre téléphone.',
+      'Ouvrez Davish, puis Accès → Mes accès, et collez ce lien dans «\u00a0Ajouter depuis une invitation\u00a0». Sur un téléphone, vous pouvez aussi scanner le code que la personne vous montre.',
+      'Davish affiche un numéro de sécurité à 12 chiffres. La personne qui vous invite vous le demandera par téléphone ou messagerie\u00a0: ne le donnez qu’à elle.',
+    ],
+    download: 'Télécharger Davish',
+    copy: 'Copier le lien',
+    copied: 'Copié',
+    missing: 'Ce lien est incomplet. Demandez à la personne qui vous invite de le renvoyer.',
+    expired: 'Cette invitation a expiré. Demandez-en une nouvelle à la personne qui vous invite.',
+    private: 'L’invitation reste dans votre navigateur\u00a0: la partie du lien après # n’est jamais envoyée à davish.app. Elle ne contient ni mot de passe, ni clé, ni adresse de serveur, et ne sert qu’une fois.',
+    unexpected: 'Vous n’attendiez pas cette invitation\u00a0? Vous pouvez l’ignorer.',
+  },
+  ar: {
+    title: 'دعوة إلى Davish Access',
+    description: 'دعاك شخص إلى عرض خادم باستخدام Davish. إليك طريقة قبول الدعوة.',
+    lead: 'دعاك شخص إلى مجموعة وصول في Davish: عرض خوادمه للقراءة فقط ولمدة محدودة، دون مشاركة كلمة مرور أو مفتاح.',
+    from: 'من',
+    group: 'المجموعة',
+    as: 'مدعو باسم',
+    asWritten: 'كما ورد في الرابط. يتحقق Davish من أنه صادر فعلًا عن هذا الشخص.',
+    steps: [
+      'ثبّت Davish على حاسوبك أو هاتفك.',
+      'افتح Davish ثم الوصول ← وصولي، والصق هذا الرابط في «إضافة من دعوة». ويمكنك على الهاتف مسح الرمز الذي يعرضه الشخص.',
+      'يعرض Davish رقم أمان من 12 خانة. سيسألك عنه من دعاك هاتفيًا أو بالمحادثة: لا تعطه لغيره.',
+    ],
+    download: 'تنزيل Davish',
+    copy: 'نسخ الرابط',
+    copied: 'نُسخ',
+    missing: 'هذا الرابط غير مكتمل. اطلب ممن دعاك إرساله مجددًا.',
+    expired: 'انتهت صلاحية هذه الدعوة. اطلب ممن دعاك دعوة جديدة.',
+    private: 'تبقى الدعوة في متصفحك: لا يُرسل جزء الرابط بعد # إلى davish.app. ولا تحتوي كلمة مرور أو مفتاحًا أو عنوان خادم، وتُستخدم مرة واحدة.',
+    unexpected: 'لم تكن تنتظر هذه الدعوة؟ يمكنك تجاهلها.',
+  },
+}
+const c = text[locale]
+---
+
+<Base locale={locale} suffix="join/" title={`${c.title} · Davish`} description={c.description} noindex>
+  <div class="page-frame">
+    <Nav locale={locale} suffix="join/" />
+    <main class="changelog join" data-join>
+      <h1>{c.title}</h1>
+      <p class="lead">{c.lead}</p>
+
+      <p class="problem" data-missing hidden>{c.missing}</p>
+      <p class="problem" data-expired hidden>{c.expired}</p>
+
+      <section data-ok hidden>
+        <dl class="facts">
+          <dt>{c.from}</dt>
+          <dd data-owner></dd>
+          <dt>{c.group}</dt>
+          <dd class="mono" data-group></dd>
+          <dt>{c.as}</dt>
+          <dd data-person></dd>
+        </dl>
+        <p class="muted small">{c.asWritten}</p>
+        <ol class="steps">
+          {c.steps.map((s) => <li>{s}</li>)}
+        </ol>
+        <div class="actions">
+          <a class="btn primary" href={`${home}#download`}>{c.download}</a>
+          <button class="btn outline" type="button" data-copy data-done={c.copied}>{c.copy}</button>
+        </div>
+      </section>
+
+      <p class="muted small">{c.private}</p>
+      <p class="muted small">{c.unexpected}</p>
+    </main>
+    <Footer locale={locale} />
+  </div>
+  <script is:inline>
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
+      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+    )
+  </script>
+</Base>
+
+<script>
+  import '../scripts/join'
+</script>
+
+<style>
+  .lead {
+    color: var(--fg-muted);
+    line-height: 1.65;
+    margin: 12px 0 24px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0 0 6px;
+  }
+  .facts dt {
+    color: var(--fg-muted);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .steps {
+    margin: 24px 0;
+    padding-inline-start: 22px;
+    display: grid;
+    gap: 10px;
+    line-height: 1.65;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .problem {
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .small {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

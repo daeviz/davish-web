@@ -557,6 +557,15 @@ const wide = view === 'account' || view === 'account/devices'
                             </div>
                             <ul class="summary" data-methods-summary />
                           </section>
+                          <section class="card" data-recent-block hidden>
+                            <div class="card-head">
+                              <h2>{a.devices.active}</h2>
+                              <a class="manage" href="#devices">
+                                {a.devices.title} {locale === 'ar' ? '←' : '→'}
+                              </a>
+                            </div>
+                            <ul class="items" data-recent />
+                          </section>
                         </div>
                         <aside class="col-side">
                           <h2 class="side-title">{a.home.stats}</h2>
@@ -1046,6 +1055,18 @@ const wide = view === 'account' || view === 'account/devices'
                     </template>
                     <template data-device-icon="phone">
                       <Icon name="device-mobile" />
+                    </template>
+                    <template data-os-icon="apple">
+                      <Icon name="brand-apple" size={15} />
+                    </template>
+                    <template data-os-icon="windows">
+                      <Icon name="brand-windows" size={15} />
+                    </template>
+                    <template data-os-icon="android">
+                      <Icon name="brand-android" size={15} />
+                    </template>
+                    <template data-os-icon="linux">
+                      <Icon name="terminal-2" size={15} />
                     </template>
                   </section>
 
@@ -1620,6 +1641,11 @@ const wide = view === 'account' || view === 'account/devices'
   .items :global(.item-text strong) {
     font-size: 15px;
     overflow-wrap: anywhere;
+  }
+  /* The system's logo before its name. */
+  .items :global(.os .icon) {
+    vertical-align: -2px;
+    margin-inline-end: 5px;
   }
   /* A removed device: faded icon and title, its text still readable. */
   .items :global(.item.gone .item-icon) {

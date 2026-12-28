@@ -148,6 +148,14 @@ const el = <T extends HTMLElement = HTMLElement>(sel: string, scope: ParentNode 
   scope.querySelector<T>(sel)!
 const when = (iso: string) =>
   new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+/** How long ago, for the last week ("5 minutes ago"); null before that. */
+function ago(iso: string): string | null {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000)
+  const [n, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    s < 60 ? [0, 'second'] : s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day']
+  if (unit === 'day' && n >= 7) return null
+  return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-Math.floor(n), unit)
+}
 const page = (name: string) => `${base}${name}/`
 
 /** The message box nearest to an element: the first one up its ancestors. */
@@ -689,6 +697,10 @@ async function accountPage() {
   }
   await render()
   show('home')
+  // The overview does without its device list when this fails.
+  void call<{ devices: Device[] }>('GET', '/v1/devices')
+    .then((r) => drawRecent(r.devices))
+    .catch(() => {})
   panels({
     devices: () => void devicesSection().catch((e: unknown) => say(explain(e))),
     moderation: () => void moderationSection().catch((e: unknown) => say(explain(e))),
@@ -1129,8 +1141,33 @@ const OS_NAMES: Record<string, string> = {
   android: 'Android',
 }
 const osName = (os: string) => OS_NAMES[os] ?? os
+/** Each system's logo; Linux has none of its own here, so a terminal. */
+const OS_ICONS: Record<string, string> = {
+  darwin: 'apple',
+  ios: 'apple',
+  windows: 'windows',
+  android: 'android',
+  linux: 'linux',
+}
 
-function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {
+/** When the device last talked to the account server, in words. */
+function seenText(d: Device): string {
+  const rel = ago(d.last_seen_at)
+  return rel ? fill(t.devices.seenAgo, { d: rel }) : fill(t.devices.seen, { d: when(d.last_seen_at) })
+}
+
+/** The overview's devices: the three seen last. */
+function drawRecent(devices: Device[]) {
+  const recent = devices
+    .filter((d) => !d.revoked_at)
+    .sort((a, b) => Date.parse(b.last_seen_at) - Date.parse(a.last_seen_at))
+    .slice(0, 3)
+  el('[data-recent]').replaceChildren(...recent.map((d) => deviceRow(d)))
+  el('[data-recent-block]').hidden = recent.length === 0
+}
+
+/** A device's row; without onRevoke, the short one of the overview. */
+function deviceRow(d: Device, onRevoke?: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {
   const li = document.createElement('li')
   li.className = 'item-wrap'
   const row = document.createElement('div')
@@ -1144,8 +1181,11 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
   const name = document.createElement('strong')
   name.textContent = d.name
   const meta = document.createElement('span')
-  meta.className = 'muted'
-  meta.textContent = `${osName(d.os)} · Davish ${d.app_version}`
+  meta.className = 'muted os'
+  if (OS_ICONS[d.os]) {
+    meta.append(el<HTMLTemplateElement>(`[data-os-icon=${OS_ICONS[d.os]}]`).content.cloneNode(true))
+  }
+  meta.append(`${osName(d.os)} · Davish ${d.app_version}`)
   const when2 = document.createElement('span')
   when2.className = 'muted'
   const reasons: Record<string, string> = {
@@ -1155,10 +1195,14 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
   }
   when2.textContent = d.revoked_at
     ? [fill(t.devices.revokedAt, { d: when(d.revoked_at) }), reasons[d.revoked_reason ?? '']].filter(Boolean).join(', ')
-    : [fill(t.devices.added, { d: when(d.created_at) }), fill(t.devices.seen, { d: when(d.last_seen_at) })].join(' · ')
+    : onRevoke
+      ? [seenText(d), fill(t.devices.added, { d: when(d.created_at) })].join(' · ')
+      : seenText(d)
+  // The exact time, for a relative one.
+  if (!d.revoked_at) when2.title = when(d.last_seen_at)
   info.append(name, meta, when2)
   row.append(icon, info)
-  if (!d.revoked_at) {
+  if (onRevoke && !d.revoked_at) {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'btn outline small'
@@ -1183,6 +1227,7 @@ async function devicesSection() {
     el('[data-none]').hidden = active.length > 0
     el('[data-revoked-block]').hidden = gone.length === 0
     el('[data-reuse]').hidden = !gone.some((d) => d.revoked_reason === 'token_reuse')
+    drawRecent(devices)
   }
   const revoke = async (d: Device, b: HTMLButtonElement) => {
     if (!confirm(fill(t.devices.confirm, { name: d.name, os: osName(d.os) }))) return

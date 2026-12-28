@@ -1120,6 +1120,16 @@ async function moderationSection() {
   await load()
 }
 
+/** The systems by the names people know; the app sends Go's (runtime.GOOS). */
+const OS_NAMES: Record<string, string> = {
+  darwin: 'macOS',
+  windows: 'Windows',
+  linux: 'Linux',
+  ios: 'iOS',
+  android: 'Android',
+}
+const osName = (os: string) => OS_NAMES[os] ?? os
+
 function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => void): HTMLLIElement {
   const li = document.createElement('li')
   li.className = 'item-wrap'
@@ -1127,14 +1137,15 @@ function deviceRow(d: Device, onRevoke: (d: Device, b: HTMLButtonElement) => voi
   row.className = 'item' + (d.revoked_at ? ' gone' : '')
   const icon = document.createElement('span')
   icon.className = 'item-icon'
-  icon.append(el<HTMLTemplateElement>('[data-device-icon]').content.cloneNode(true))
+  const kind = d.os === 'ios' || d.os === 'android' ? 'phone' : 'computer'
+  icon.append(el<HTMLTemplateElement>(`[data-device-icon=${kind}]`).content.cloneNode(true))
   const info = document.createElement('div')
   info.className = 'item-text'
   const name = document.createElement('strong')
   name.textContent = d.name
   const meta = document.createElement('span')
   meta.className = 'muted'
-  meta.textContent = `${d.os} · Davish ${d.app_version}`
+  meta.textContent = `${osName(d.os)} · Davish ${d.app_version}`
   const when2 = document.createElement('span')
   when2.className = 'muted'
   const reasons: Record<string, string> = {
@@ -1174,7 +1185,7 @@ async function devicesSection() {
     el('[data-reuse]').hidden = !gone.some((d) => d.revoked_reason === 'token_reuse')
   }
   const revoke = async (d: Device, b: HTMLButtonElement) => {
-    if (!confirm(fill(t.devices.confirm, { name: d.name, os: d.os }))) return
+    if (!confirm(fill(t.devices.confirm, { name: d.name, os: osName(d.os) }))) return
     say('')
     b.disabled = true
     try {
@@ -1204,7 +1215,7 @@ async function devicePage() {
     try {
       const p = await call<Pending>('GET', `/v1/auth/device/lookup?user_code=${encodeURIComponent(code)}`)
       el('[data-name]').textContent = p.device_name
-      el('[data-os]').textContent = p.os
+      el('[data-os]').textContent = osName(p.os)
       el('[data-version]').textContent = p.app_version
       el('[data-code]').textContent = code
       el('[data-expires]').textContent = fill(t.device.expires, { m: Math.max(1, Math.round(p.expires_in / 60)) })

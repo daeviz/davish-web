@@ -6,6 +6,7 @@ export const fr: Dict = {
   description:
     "Terminal, fichiers, Docker, journaux, bases de données et bien plus, via un simple SSH, dans une seule app de bureau pour macOS, Windows et Linux. Rien à installer sur le serveur.",
   nav: {
+    menu: 'Menu',
     features: "Fonctionnalités",
     security: "Sécurité",
     download: "Télécharger",

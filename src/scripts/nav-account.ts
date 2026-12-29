@@ -18,6 +18,8 @@ function init(box: HTMLElement) {
 
   const paint = (h: Hint | null) => {
     box.classList.toggle('signed', h !== null)
+    // The whole bar changes with it (see Nav.astro); Base.astro sets it before paint.
+    document.documentElement.classList.toggle('signed-in', h !== null)
     menu.hidden = h === null
     if (!h) return
     if (h.avatar) photo.src = h.avatar

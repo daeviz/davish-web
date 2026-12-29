@@ -6,6 +6,7 @@ export const ko: Dict = {
   description:
     "터미널, 파일, Docker, 로그, 데이터베이스까지 SSH만으로. macOS, Windows, Linux용 데스크톱 앱 하나면 충분해요. 서버에는 아무것도 설치하지 않아요.",
   nav: {
+    menu: '메뉴',
     features: "기능",
     security: "보안",
     download: "다운로드",

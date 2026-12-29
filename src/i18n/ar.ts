@@ -5,7 +5,7 @@ export const ar: Dict = {
   title: 'Davish: سطح مكتب لخوادم Linux الخاصة بك',
   description:
     'الطرفية والملفات وDocker والسجلات وقواعد البيانات وغيرها عبر SSH العادي، في تطبيق سطح مكتب واحد لأنظمة macOS وWindows وLinux. لا شيء يُثبَّت على الخادم.',
-  nav: { features: 'الميزات', security: 'الأمان', download: 'تنزيل', docs: 'التوثيق', theme: 'فاتح أو داكن', changelog: 'سجل التغييرات', blog: 'المدونة', account: 'الحساب', devices: "الأجهزة", signOut: "تسجيل الخروج" },
+  nav: { menu: 'القائمة', features: 'الميزات', security: 'الأمان', download: 'تنزيل', docs: 'التوثيق', theme: 'فاتح أو داكن', changelog: 'سجل التغييرات', blog: 'المدونة', account: 'الحساب', devices: "الأجهزة", signOut: "تسجيل الخروج" },
   hero: {
     title: 'سطح مكتب لخوادم Linux الخاصة بك.',
     lead: 'الطرفية والملفات والخدمات وDocker والسجلات وقواعد البيانات وgit عبر SSH العادي، في مكان واحد يشبه نظام التشغيل.',

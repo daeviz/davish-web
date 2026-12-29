@@ -32,6 +32,25 @@ const account = `${here.path}account/`
 const accountPages = ['account/', 'account/devices/', 'sign-in/', 'register/', 'device/']
 const devices = `${here.path}account/#devices`
 const signIn = `${here.path}sign-in/`
+// Someone signed in has the app already: their account comes first, and what
+// introduces Davish (features, docs, Discord, GitHub) is left to the footer.
+// Both sets are in the page; html.signed-in (Base.astro) picks one.
+const page = (href: string, at: string) => ({ href, current: suffix === at })
+type Item = { text: string; when?: 'in' | 'out'; href: string; current?: boolean }
+const items: Item[] = [
+  { text: t.nav.features, when: 'out', href: `${home}#features` },
+  { text: t.nav.docs, when: 'out', href: docs },
+  { text: t.nav.account, when: 'in', ...page(account, 'account/') },
+  { text: t.nav.devices, when: 'in', href: devices },
+  { text: t.nav.download, href: `${home}#download` },
+  { text: t.nav.changelog, ...page(changelog, 'changelog/') },
+  { text: t.nav.blog, href: blog, current: suffix.startsWith('blog/') },
+]
+/** Only in the small screens' menu: the bar has no room for their icons. */
+const more: Item[] = [
+  { text: 'Discord', when: 'out', href: links.discord },
+  { text: 'GitHub', when: 'out', href: links.repo },
+]
 ---
 
 <header class="nav">
@@ -40,11 +59,13 @@ const signIn = `${here.path}sign-in/`
     <span>Davish</span>
   </a>
   <nav class="links" aria-label="Main">
-    <a href={`${home}#features`}>{t.nav.features}</a>
-    <a href={docs}>{t.nav.docs}</a>
-    <a href={`${home}#download`}>{t.nav.download}</a>
-    <a href={changelog}>{t.nav.changelog}</a>
-    <a href={blog}>{t.nav.blog}</a>
+    {
+      items.map((i) => (
+        <a href={i.href} data-when={i.when} aria-current={i.current ? 'page' : undefined}>
+          {i.text}
+        </a>
+      ))
+    }
   </nav>
   <div class="actions">
     <div class="lang">
@@ -70,8 +91,8 @@ const signIn = `${here.path}sign-in/`
       <span class="sun"><Icon name="sun" size={17} /></span>
       <span class="moon"><Icon name="moon" size={17} /></span>
     </button>
-    <a class="nav-btn nav-discord" href={links.discord} aria-label="Discord"><Icon name="brand-discord" /></a>
-    <a class="nav-btn" href={links.repo} aria-label={s.stars !== undefined ? `GitHub ${fmt.format(s.stars)}` : 'GitHub'}>
+    <a class="nav-btn nav-discord" data-when="out" href={links.discord} aria-label="Discord"><Icon name="brand-discord" /></a>
+    <a class="nav-btn nav-github" data-when="out" href={links.repo} aria-label={s.stars !== undefined ? `GitHub ${fmt.format(s.stars)}` : 'GitHub'}>
       <Icon name="brand-github" />
       {s.stars !== undefined && <span class="mono">{fmt.format(s.stars)}</span>}
     </a>
@@ -96,11 +117,27 @@ const signIn = `${here.path}sign-in/`
         <li><button type="button" data-nav-signout>{t.nav.signOut}</button></li>
       </ul>
     </div>
-    <a class="nav-btn get" href={`${home}#download`}><Icon name="download" size={17} /><span>{t.nav.download}</span></a>
+    <a class="nav-btn get" data-when="out" href={`${home}#download`}><Icon name="download" size={17} /><span>{t.nav.download}</span></a>
+    <details class="nav-menu" data-nav-more>
+      <summary class="nav-btn" aria-label={t.nav.menu} title={t.nav.menu}>
+        <span class="open"><Icon name="menu-2" size={20} /></span>
+        <span class="close"><Icon name="x" size={20} /></span>
+      </summary>
+      <nav aria-label={t.nav.menu}>
+        {
+          [...items, ...more].map((i) => (
+            <a href={i.href} data-when={i.when} aria-current={i.current ? 'page' : undefined}>
+              {i.text}
+            </a>
+          ))
+        }
+      </nav>
+    </details>
   </div>
 </header>
 
 <script>
   import '../scripts/nav-account'
   import '../scripts/nav-lang'
+  import '../scripts/nav-menu'
 </script>

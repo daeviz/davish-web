@@ -45,13 +45,15 @@ const image = new URL(ownImage ?? (ogOwn[locale] ?? og).src, site).href
     {noindex && <meta name="robots" content="noindex" />}
     <script is:inline>
       // Before paint: JavaScript is on, and the theme the visitor chose
-      // (shared with the docs) or the system's.
+      // (shared with the docs) or the system's. Also whether someone signed
+      // in here (src/scripts/signed-in.ts), so the top bar does not change after paint.
       ;(() => {
         const r = document.documentElement
         r.classList.add('js')
         let saved = ''
         try {
           saved = localStorage.getItem('starlight-theme') || ''
+          if (JSON.parse(localStorage.getItem('davish.account'))?.id) r.classList.add('signed-in')
         } catch {}
         const dark = matchMedia('(prefers-color-scheme: dark)')
         const apply = () =>

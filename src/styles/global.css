@@ -283,6 +283,10 @@ p {
   font-size: 15.5px;
 }
 
+.links a[aria-current] {
+  color: var(--fg);
+}
+
 .links a:hover {
   color: var(--fg);
   text-decoration: none;
@@ -338,8 +342,9 @@ p {
 .acct.signed .nav-avatar {
   display: grid !important;
 }
-/* Signed in, the visitor has the app already: no Download button. */
-.actions:has(.acct.signed) .nav-btn.get {
+/* The bar holds both sets of links; which one shows depends on being signed in. */
+html:not(.signed-in) .nav [data-when='in'],
+html.signed-in .nav [data-when='out'] {
   display: none;
 }
 .acct.signed .nav-btn.account {
@@ -402,6 +407,50 @@ p {
 
 .theme span {
   display: flex;
+}
+
+/* Where the links have no room: the same ones in a menu under the bar. */
+.nav-menu {
+  display: none;
+}
+.nav-menu summary {
+  list-style: none;
+}
+.nav-menu summary::-webkit-details-marker {
+  display: none;
+}
+.nav-menu summary span {
+  display: flex;
+}
+.nav-menu:not([open]) .close,
+.nav-menu[open] .open {
+  display: none;
+}
+.nav-menu nav {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  padding: 8px 16px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.nav-menu nav a {
+  padding: 13px 8px;
+  border-radius: 10px;
+  color: var(--fg);
+  font-size: 17px;
+}
+.nav-menu nav a:hover {
+  background: var(--raise);
+  text-decoration: none;
+}
+.nav-menu nav a[aria-current] {
+  color: var(--accent);
 }
 
 /* Languages open on hover, or on focus from the keyboard. */
@@ -479,15 +528,28 @@ p {
 }
 
 /* The account link keeps only its icon before the nav runs out of room. */
-@media (max-width: 1200px) {
+@media (max-width: 1340px) {
   .nav-btn.account .label {
     display: none;
+  }
+}
+
+/* Signed out, the bar holds more: French needs this much room. */
+@media (max-width: 1200px) {
+  html:not(.signed-in) .links {
+    display: none;
+  }
+  html:not(.signed-in) .nav-menu {
+    display: block;
   }
 }
 
 @media (max-width: 1060px) {
   .links {
     display: none;
+  }
+  .nav-menu {
+    display: block;
   }
 }
 
@@ -500,10 +562,10 @@ p {
     gap: 2px;
   }
   .nav-btn.nav-discord,
-  .nav-btn .mono,
+  .nav-btn.nav-github,
   .lang .nav-btn span,
   .nav-btn.account .label,
-  .nav-btn.get span {
+  .nav-btn.get {
     display: none;
   }
 }

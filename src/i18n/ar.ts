@@ -137,7 +137,7 @@ export const ar: Dict = {
       android: "Android 8 أو أحدث. غير متوفر على Google Play: يطلب Android مرة واحدة السماح بالتثبيت.",
       ios: "iPhone بنظام iOS 16 أو أحدث: وقّع ملف IPA بمعرّف Apple الخاص بك في أداة تحميل جانبي، أو ابنه في Xcode.",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

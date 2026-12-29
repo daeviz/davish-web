@@ -42,7 +42,7 @@ x86-64 with GTK 3 and WebKitGTK 4.1 (on Debian and Ubuntu: `libgtk-3-0` and `lib
 
 The archive also holds `davish.png` and `install-desktop.sh`. Run `./install-desktop.sh` once to add Davish to your application menu with its icon. This matters on Wayland (KDE, GNOME), where a window's icon comes from a desktop entry and not from the program itself: without it, the window and the taskbar show no icon. Start Davish from the menu afterwards. The script writes one file, `~/.local/share/applications/Davish.desktop`, points it at the folder it is run from (run it again if you move the folder), and `./install-desktop.sh --remove` takes it away. It needs no root.
 
-## Android and iPhone (preview)
+## Android and iOS (preview)
 
 **Android 8 or later.** Download `Davish-…-android.apk` from the [latest release](https://github.com/2hjaito/davish/releases/latest) on the phone and open it; Android asks once to allow installing from your browser or file manager. It is not on Google Play. Each APK is signed with the project's key, and a new one installs over the last only because the signature matches. To check a downloaded APK, `apksigner verify --print-certs` shows the certificate SHA-256 printed in the release notes.
 

@@ -160,7 +160,7 @@ export const fr: Dict = {
       android: "Android 8 ou plus récent. Pas sur Google Play : Android demande une fois d’autoriser l’installation.",
       ios: "iPhone sous iOS 16 ou plus récent : signez l’IPA avec votre propre identifiant Apple dans un outil de sideload, ou compilez-le dans Xcode.",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

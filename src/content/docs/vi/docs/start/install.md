@@ -42,7 +42,7 @@ x86-64, có GTK 3 và WebKitGTK 4.1 (trên Debian và Ubuntu: `libgtk-3-0` và `
 
 Gói cũng có `davish.png` và `install-desktop.sh`. Chạy `./install-desktop.sh` một lần để thêm Davish vào menu ứng dụng cùng icon. Việc này cần thiết trên Wayland (KDE, GNOME), nơi icon của cửa sổ lấy từ một mục desktop chứ không phải từ chính chương trình: không có nó thì cửa sổ và thanh tác vụ không hiện icon. Sau đó hãy mở Davish từ menu. Script chỉ ghi một file, `~/.local/share/applications/Davish.desktop`, trỏ tới thư mục nơi bạn chạy nó (chạy lại nếu bạn dời thư mục), và `./install-desktop.sh --remove` gỡ nó đi. Không cần root.
 
-## Android và iPhone (bản xem trước)
+## Android và iOS (bản xem trước)
 
 **Android 8 trở lên.** Tải `Davish-…-android.apk` từ [bản phát hành mới nhất](https://github.com/2hjaito/davish/releases/latest) ngay trên điện thoại rồi mở; Android hỏi một lần để cho phép cài từ trình duyệt hoặc trình quản lý file. App không có trên Google Play. Mỗi APK đều ký bằng khóa của dự án, và APK mới chỉ cài đè được bản cũ khi chữ ký khớp. Muốn kiểm tra file đã tải, `apksigner verify --print-certs` hiện SHA-256 của chứng chỉ, so với dòng in trong ghi chú phát hành.
 

@@ -137,7 +137,7 @@ export const vi: Dict = {
       android: "Android 8 trở lên. Không có trên Google Play: Android hỏi một lần để cho phép cài.",
       ios: "iPhone iOS 16 trở lên: ký file IPA bằng Apple ID của bạn trong công cụ sideload, hoặc build bằng Xcode.",
       androidBtn: "Android (APK)",
-      iosBtn: "iPhone (IPA)",
+      iosBtn: "iOS (IPA)",
     },
   },
   stats: {

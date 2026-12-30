@@ -1374,7 +1374,7 @@ html.signed-in .nav [data-when='out'] {
 }
 
 :root[data-theme='dark'] .theme .moon {
-  display: block;
+  display: flex;
 }
 
 /* What people say: three open, the rest folded; translations folded too. */

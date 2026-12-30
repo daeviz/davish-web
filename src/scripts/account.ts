@@ -1363,12 +1363,6 @@ function start() {
   }
   if (toPreferredLanguage()) return
 
-  // The theme button in the top bar (the landing page wires it inline).
-  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-    const w = window as unknown as { __setTheme?: (t: string) => void }
-    w.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
-  })
-
   revealPasswords()
   pages[root.dataset.account!]!().catch((e: unknown) => {
     show('')

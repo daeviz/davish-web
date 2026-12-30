@@ -197,11 +197,6 @@ const c = text[locale]
     </main>
     <Footer locale={locale} />
   </div>
-  <script is:inline>
-    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
-      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
-    )
-  </script>
 </Base>
 
 <script>

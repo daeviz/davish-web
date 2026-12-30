@@ -8,7 +8,7 @@ import { docsSchema, i18nSchema } from '@astrojs/starlight/schema'
 // scripts/blog.mjs (ADR 0036): posts/<slug>/<lang>.md in any of the site's
 // languages, images beside them.
 const blog = defineCollection({
-  loader: glob({ base: './.blog/posts', pattern: '*/{en,vi,zh,ko,fr,ar}.md' }),
+  loader: glob({ base: './.blog/posts', pattern: '*/{en,vi,zh,ko,fr,ar,ru,ja}.md' }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1).max(120),

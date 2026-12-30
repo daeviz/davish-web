@@ -14,6 +14,11 @@ const group = (en, vi, zh, ko, fr, ar, dir) => ({
 
 export default defineConfig({
   site: 'https://davish.app',
+  // Posts that moved: this one is now part of the phone post.
+  redirects: {
+    '/blog/ssh-key-by-qr': '/blog/davish-on-your-phone/',
+    '/vi/blog/ssh-key-by-qr': '/vi/blog/davish-on-your-phone/',
+  },
   // .app/ may be a link to a working copy of the app (scripts/app.mjs);
   // the dev server reads its screenshots there.
   vite: { server: { fs: { allow: ['.', ...(existsSync('.app') ? [realpathSync('.app')] : [])] } } },

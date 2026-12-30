@@ -381,9 +381,6 @@ const platforms = [
           demo.querySelectorAll('.pane').forEach((p) => (p.hidden = p.id !== `pane-${b.dataset.tab}`))
         }),
       )
-      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
-        window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
-      )
 
       // Slide content up as it comes into view.
       const io =

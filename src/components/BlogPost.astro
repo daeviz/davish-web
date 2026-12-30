@@ -95,9 +95,4 @@ const shared = post.data.cover
   <script>
     import '../scripts/blog-author'
   </script>
-  <script is:inline>
-    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
-      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
-    )
-  </script>
 </Base>

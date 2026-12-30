@@ -11,6 +11,10 @@
   --sl-font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 
+:lang(ru) {
+  --sl-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
 :lang(ar) {
   --sl-font: 'Be Vietnam Pro', 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
 }

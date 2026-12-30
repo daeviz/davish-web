@@ -4,7 +4,7 @@
 // moved to the new language, a profile's ?name) and the section (#devices). A profile shown as /u/name
 // goes to /<lang>/u/?name. A link to another page (a post's fallback to
 // English, a page not written in that language) is left as it is.
-const prefix = /^\/(?:vi|zh|ko|fr|ar)(?=\/)/
+const prefix = /^\/(?:vi|zh|ko|fr|ar|ru)(?=\/)/
 const bare = (path: string) => path.replace(prefix, '') || '/'
 
 function carry(a: HTMLAnchorElement) {

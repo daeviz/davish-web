@@ -4,10 +4,11 @@ import { zh } from './zh'
 import { ko } from './ko'
 import { fr } from './fr'
 import { ar } from './ar'
+import { ru } from './ru'
 
-export type Locale = 'en' | 'vi' | 'zh' | 'ko' | 'fr' | 'ar'
+export type Locale = 'en' | 'vi' | 'zh' | 'ko' | 'fr' | 'ar' | 'ru'
 
-export const dicts: Record<Locale, Dict> = { en, vi, zh, ko, fr, ar }
+export const dicts: Record<Locale, Dict> = { en, vi, zh, ko, fr, ar, ru }
 
 /** Each locale's path and the name it goes by in its own language. */
 export const locales: { id: Locale; path: string; name: string; hreflang: string }[] = [
@@ -17,4 +18,5 @@ export const locales: { id: Locale; path: string; name: string; hreflang: string
   { id: 'ko', path: '/ko/', name: '한국어', hreflang: 'ko' },
   { id: 'fr', path: '/fr/', name: 'Français', hreflang: 'fr' },
   { id: 'ar', path: '/ar/', name: 'العربية', hreflang: 'ar' },
+  { id: 'ru', path: '/ru/', name: 'Русский', hreflang: 'ru' },
 ]

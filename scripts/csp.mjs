@@ -28,7 +28,7 @@ const views = [
   // A Davish Access group invitation: it reads the link's # part only.
   'join',
 ]
-const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/', 'ar/']
+const langs = ['', 'vi/', 'zh/', 'ko/', 'fr/', 'ar/', 'ru/']
 
 const hash = (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
 const inline = (html, tag) =>

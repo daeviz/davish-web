@@ -8,7 +8,7 @@ import Comments from '../Comments.astro'
 
 const route = Astro.locals.starlightRoute
 const locale = (route.locale ?? 'en') as Locale
-const path = route.id.replace(/^(vi|zh|ko|fr|ar|ru)\//, '').replace(/\/index$/, '')
+const path = route.id.replace(/^(vi|zh|ko|fr|ar|ru|ja)\//, '').replace(/\/index$/, '')
 const thread = path.startsWith('docs') ? (path === 'docs' ? 'docs/index' : path.toLowerCase()) : undefined
 ---
 

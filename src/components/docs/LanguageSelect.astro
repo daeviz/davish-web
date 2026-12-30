@@ -12,10 +12,11 @@ const langs = [
   { id: 'fr', prefix: '/fr', name: 'Français', hreflang: 'fr' },
   { id: 'ar', prefix: '/ar', name: 'العربية', hreflang: 'ar' },
   { id: 'ru', prefix: '/ru', name: 'Русский', hreflang: 'ru' },
+  { id: 'ja', prefix: '/ja', name: '日本語', hreflang: 'ja' },
 ] as const
 const current = Astro.locals.starlightRoute.locale ?? 'en'
 const here = langs.find((l) => l.id === current) ?? langs[0]
-const rest = Astro.url.pathname.replace(/^\/(vi|zh|ko|fr|ar|ru)(?=\/)/, '')
+const rest = Astro.url.pathname.replace(/^\/(vi|zh|ko|fr|ar|ru|ja)(?=\/)/, '')
 ---
 
 <div class="lang">

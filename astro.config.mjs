@@ -6,9 +6,9 @@ import { existsSync, realpathSync } from 'node:fs'
 import { satteri } from '@astrojs/markdown-satteri'
 import { blogSafe } from './src/lib/blog-safe.mjs'
 
-const group = (en, vi, zh, ko, fr, ar, ru, dir) => ({
+const group = (en, vi, zh, ko, fr, ar, ru, ja, dir) => ({
   label: en,
-  translations: { vi, 'zh-CN': zh, ko, fr, ar, ru },
+  translations: { vi, 'zh-CN': zh, ko, fr, ar, ru, ja },
   items: [{ autogenerate: { directory: `docs/${dir}` } }],
 })
 
@@ -26,7 +26,7 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [blogSafe] }) },
   integrations: [
     starlight({
-      title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish', ar: 'توثيق Davish', ru: 'Документация Davish' },
+      title: { en: 'Davish Docs', vi: 'Tài liệu Davish', 'zh-CN': 'Davish 文档', ko: 'Davish 문서', fr: 'Documentation Davish', ar: 'توثيق Davish', ru: 'Документация Davish', ja: 'Davish ドキュメント' },
       favicon: '/favicon.svg',
       // The site has its own 404 (src/pages/404.astro): a terminal, and the
       // way from davish.app/u/<name> to a public profile.
@@ -40,6 +40,7 @@ export default defineConfig({
         fr: { label: 'Français', lang: 'fr' },
         ar: { label: 'العربية', lang: 'ar', dir: 'rtl' },
         ru: { label: 'Русский', lang: 'ru' },
+        ja: { label: '日本語', lang: 'ja' },
       },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/2hjaito/davish' },
@@ -56,11 +57,11 @@ export default defineConfig({
         Footer: './src/components/docs/Footer.astro',
       },
       sidebar: [
-        group('Get started', 'Bắt đầu', '入门', '시작하기', 'Prise en main', 'ابدأ', 'Начало работы', 'start'),
-        group('On the server', 'Trên server', '服务器上', '서버에서', 'Sur le serveur', 'على الخادم', 'На сервере', 'on-the-server'),
-        group('Services and apps', 'Dịch vụ và ứng dụng', '服务与应用', '서비스와 앱', 'Services et apps', 'الخدمات والتطبيقات', 'Службы и приложения', 'services-and-apps'),
-        group('Network and security', 'Mạng và bảo mật', '网络与安全', '네트워크와 보안', 'Réseau et sécurité', 'الشبكة والأمان', 'Сеть и безопасность', 'network-and-security'),
-        group('The desktop', 'Desktop', '桌面', '데스크톱', 'Le bureau', 'سطح المكتب', 'Рабочий стол', 'the-desktop'),
+        group('Get started', 'Bắt đầu', '入门', '시작하기', 'Prise en main', 'ابدأ', 'Начало работы', 'はじめに', 'start'),
+        group('On the server', 'Trên server', '服务器上', '서버에서', 'Sur le serveur', 'على الخادم', 'На сервере', 'サーバー上で', 'on-the-server'),
+        group('Services and apps', 'Dịch vụ và ứng dụng', '服务与应用', '서비스와 앱', 'Services et apps', 'الخدمات والتطبيقات', 'Службы и приложения', 'サービスとアプリ', 'services-and-apps'),
+        group('Network and security', 'Mạng và bảo mật', '网络与安全', '네트워크와 보안', 'Réseau et sécurité', 'الشبكة والأمان', 'Сеть и безопасность', 'ネットワークとセキュリティ', 'network-and-security'),
+        group('The desktop', 'Desktop', '桌面', '데스크톱', 'Le bureau', 'سطح المكتب', 'Рабочий стол', 'デスクトップ', 'the-desktop'),
       ],
     }),
   ],

@@ -8,6 +8,7 @@ import { links, release } from '../lib/release'
 import { contributors } from '../lib/contributors'
 import { stats } from '../lib/stats'
 import AppIcon from './AppIcon.astro'
+import Desk from './Desk.astro'
 import Footer from './Footer.astro'
 import Icon from './Icon.astro'
 import Nav from './Nav.astro'
@@ -143,6 +144,7 @@ const platforms = [
             ))
           }
         </div>
+        <Desk label={t.hero.shotAlt} />
       </div>
     </section>
 

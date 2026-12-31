@@ -1,0 +1,64 @@
+---
+// The hero's desktop: a small, made-up Davish that works in the page. The
+// frame, the menu bar and the Dock are here; src/lib/desk.ts opens the
+// windows. Everything in it is sample data, nothing leaves the page.
+// Without JavaScript, and on phones, the screenshots show instead.
+import '../styles/desk.css'
+import { APPS, PINNED } from '../lib/desk-apps'
+import AppIcon from './AppIcon.astro'
+import Icon from './Icon.astro'
+
+interface Props {
+  label: string
+}
+const { label } = Astro.props
+const icons = [
+  'server', 'folder', 'file-text', 'home', 'arrow-up', 'player-play', 'player-stop', 'refresh',
+  'git-branch', 'table', 'shield-check', 'alert-triangle', 'circle-check', 'box', 'layout-grid', 'list', 'cpu',
+  'user', 'keyboard', 'contrast-2', 'gauge', 'app-window', 'layout-bottombar', 'bell', 'lock', 'robot', 'minus', 'plus',
+  'device-sd-card', 'server-2', 'arrows-down-up', 'terminal-2',
+]
+---
+
+<div class="desk-wrap" data-desk-wrap>
+  <div class="desk" data-desk dir="ltr" lang="en" role="group" aria-label={label}>
+    <div class="dk-bar">
+      <Icon name="server" size={15} />
+      <b>Davish</b>
+      <span class="dk-host"><i></i><span data-host>dangth-vps</span></span>
+      <b data-front>Monitor</b>
+      <span class="dk-menus" aria-hidden="true"><span>File</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></span>
+      <span class="dk-stats" aria-hidden="true">
+        <span data-reading="cpu">CPU <b data-stat="cpu">35%</b></span>
+        <span data-reading="mem">RAM <b data-stat="mem">34%</b></span>
+        <span data-reading="disk" hidden>Disk <b>62%</b></span>
+        <span data-reading="net" hidden>Net <b data-stat="net"></b></span>
+        <span data-stat="clock"></span>
+      </span>
+    </div>
+    <div class="dk-windows" data-windows></div>
+    <div class="dk-pad" data-pad hidden></div>
+    <div class="dk-dock" data-dock>
+      {
+        ['launchpad', ...PINNED].map((id) => (
+          <div class="dk-slot" data-slot={id}>
+            <button type="button" class="dk-tile" data-launch={id} aria-label={APPS[id].title}>
+              <AppIcon id={id} size={46} />
+            </button>
+            <span class="dk-tip">{APPS[id].title}</span>
+            <span class="dk-dot" />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <template data-desk-icons>
+    {icons.map((n) => <i data-n={n}><Icon name={n} size={16} /></i>)}
+    {Object.keys(APPS).map((id) => <i data-app={id}><AppIcon id={id} size={46} /></i>)}
+  </template>
+</div>
+
+<script>
+  import { startDesk } from '../lib/desk'
+  startDesk()
+</script>
